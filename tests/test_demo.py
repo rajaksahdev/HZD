@@ -37,6 +37,7 @@ def test_steps_run_inputs_before_models_before_runs():
         "official",
         "voice",  # after alerts: renders one sent alert in three languages
         "assistant",  # after the runs and alerts it answers from
+        "delivery",  # after voice: delivers the heat alert it sent
         "registry",  # last: registers whatever the steps above trained
     ]
 

@@ -41,8 +41,11 @@ have people at risk and routes, that every model on disk is a registered version
 alert renders in three languages with audio, and that the map is built. Steps already built are
 skipped, so an interrupted run resumes; `--force` rebuilds all, `--skip-replay` leaves out
 Stage 7. The first run downloads about 1.4 GB (Stage 15 added 240 MB of IMD years, Stage 16
-435 MB of voices, Stage 17 470 MB for the embedding model) and should take 45 to 50 minutes
-(estimated, not yet timed on a fresh clone);
+435 MB of voices, Stage 17 470 MB for the embedding model). Timed on a fresh copy on
+23 November 2026: about 53 minutes of work. Open-Meteo limits downloads per hour, and the step
+that fetches five years of forecasts from six models hit that limit: count on up to an hour
+more, waiting. If a step stops with "429", wait half an hour and run the demo again: it
+resumes where it stopped;
 if a download fails, run it again. Reports from a demo run go to `data/demo/`.
 Results and limits: `docs/report_sem1.md` (Semester 1), `docs/report_sem2.md` (Semester 2).
 
@@ -432,6 +435,32 @@ python -m assistant.eval --set test --report data/demo/assistant_test.md
   private until it agrees (draft email in `docs/assistant.md`).
 - Details and limits: `docs/assistant.md`.
 
+## Delivery (Stage 18)
+
+```bash
+python -m delivery.keys --new                       # VAPID and contact keys, CONTACT_PEPPER in .env
+python -m delivery.subscribers --add-sms +919876543210 --wards K-W --lang mr --consent
+python -m delivery.send                             # every message in force, to every channel
+python -m delivery.send --report                    # the delivery log by channel
+```
+
+- **Channels:**
+  - CAP feed: each message as a CAP 1.2 file, listed at `/v1/feed/cap.atom`.
+  - Web push: encrypted, VAPID-signed, shown by `web/public/sw.js`. On the map, "Alerts in
+    this browser" subscribes for a ward.
+  - Simulated SMS gateway: 3-segment texts, Unicode for Hindi and Marathi, number masked in
+    `data/delivery/sms_outbox.jsonl`.
+  - Telegram waits for `TELEGRAM_BOT_TOKEN`.
+- **Rules:** once per subscriber and channel, in sequence order, retried up to 3 times, never
+  after expiry, at most 10 an hour per subscriber (cancels always go), in the subscriber's
+  language.
+- **Privacy:** phone numbers and push addresses are stored sealed; the API can store them but
+  not read them. Consent is recorded, and contacts are wiped after 90 days (`--purge`). Push
+  goes only to known browser push services.
+- **Checked:** one alert reaches three channels and is logged (demo step `delivery`); web push
+  also checked in a real Chrome through Google's push service.
+- Details and limits: `docs/delivery.md`.
+
 ## Layout
 
 ```
@@ -454,13 +483,16 @@ web/        the map (React + MapLibre)
 assistant/  understand.py (language, place, hazard, day, intent), answer.py (templates and
             API), retrieve.py (guidance in pgvector), eval.py and eval/ (question sets),
             guidance/ (official passages and sources), templates/, places.toml
+delivery/   keys.py (VAPID, contact key), seal.py (sealed contacts), subscribers.py,
+            channels.py (CAP feed, web push, simulated SMS), send.py (the delivery service and
+            its log), testpush.py (local stand-in for a push service)
 docker/db/  the database image: PostGIS plus pgvector
 labels/     flood_events.csv, the hand-kept flood label table
 docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,
             flood_model.md, replay.md, report_sem1.md (Semester 1 report), heat.md,
             landslide.md, blend.md and blend_reliability.svg, impact.md, alerts.md,
             official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
-            review/ (sheets for native speakers), assistant.md
+            review/ (sheets for native speakers), assistant.md, delivery.md
 data/       raw and processed files, not committed
 ```
 

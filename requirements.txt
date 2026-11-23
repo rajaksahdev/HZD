@@ -26,6 +26,7 @@ cryptography
 mlflow
 transformers  # Stage 16: MMS-TTS voices
 soundfile
+pywebpush  # Stage 18: web push (VAPID, RFC 8291 encryption)
 # torch: start.sh installs it from the CPU-only index (download.pytorch.org/whl/cpu)
 pytest
 ruff

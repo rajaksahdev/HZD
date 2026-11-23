@@ -328,6 +328,37 @@ footer {
   font-size: 0.8rem;
 }
 
+/* Stage 18: web push */
+.push-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.push-row select {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 5px;
+}
+.push-row button {
+  font: inherit;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+}
+.push-row button.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.push-row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* Stage 12: facilities, routes and impact */
 .dot {
   display: inline-block;

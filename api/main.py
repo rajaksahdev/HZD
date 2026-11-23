@@ -20,6 +20,11 @@ GET /v1/alerts/{alert_id}/audio.wav?lang=&sequence=  its spoken version (MMS-TTS
 GET /v1/languages               alert languages and whether a native speaker signed them off
 GET /v1/ask?q=&lang=            the assistant (Stage 17): risk, shelter and alert answers from
 POST /v1/ask                    templates and this API; advice quoted from official guidance
+GET /v1/push/key                VAPID public key for web push (Stage 18)
+POST /v1/push/subscribe         a browser's push subscription for some wards (stored sealed)
+POST /v1/push/unsubscribe       end it
+GET /v1/feed/cap.atom           Atom feed of signed alert messages with links to their CAP files
+GET /v1/deliveries?alert_id=    the delivery log by channel (no contact details)
 GET /v1/official-alerts?at=&ward_id=   SACHET (NDMA) alerts in force for the 24 wards, the
                                 latest from Maharashtra, and how fresh the feed is (Stage 14)
 
@@ -36,7 +41,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -45,7 +50,7 @@ from sqlalchemy.exc import OperationalError
 
 from alerts import card, render, voice
 from alerts.engine import cap_xml, messages
-from api.db import engine
+from api.db import SessionLocal, engine
 from api.schemas import (
     SCHEMA_VERSION,
     Alert,
@@ -770,6 +775,137 @@ def ask(
 @app.post("/v1/ask", response_model=AssistantAnswer)
 def ask_post(conn: Conn, body: Question):
     return _ask(conn, body.question, body.lang)
+
+
+# --- Delivery (Stage 18) --------------------------------------------------------------------
+
+
+class PushSubscribe(BaseModel):
+    subscription: dict  # what the browser's pushManager.subscribe() returned
+    wards: list[str] = Field(min_length=1, max_length=24)
+    lang: str = Field("en", pattern="^(en|hi|mr)$")
+    consent: bool
+
+
+class PushEnd(BaseModel):
+    endpoint: str = Field(min_length=1, max_length=1000)
+
+
+@app.get("/v1/push/key")
+def push_key(conn: Conn):
+    """The VAPID public key a browser needs to subscribe to web push."""
+    row = None
+    if has_table(conn, "delivery_keys"):
+        row = conn.execute(
+            text("SELECT public_key FROM delivery_keys WHERE name = 'vapid'")
+        ).first()
+    if row is None:
+        raise HTTPException(503, "web push is not set up: python -m delivery.keys --new")
+    return {"public_key": row.public_key}
+
+
+@app.post("/v1/push/subscribe")
+def push_subscribe(body: PushSubscribe):
+    """Store a browser's push subscription for some wards, sealed: this process can store the
+    address but not read it back."""
+    from delivery import subscribers as subs
+
+    try:
+        with SessionLocal.begin() as session:
+            row = subs.subscribe(
+                session, "webpush", body.subscription, body.wards, body.lang, body.consent
+            )
+            return {
+                "subscriber_id": row.id,
+                "wards": row.wards.split(","),
+                "lang": row.language,
+                "push_service": row.hint,
+            }
+    except subs.Refused as exc:
+        raise HTTPException(422, f"needs {exc}") from exc
+
+
+@app.post("/v1/push/unsubscribe")
+def push_unsubscribe(body: PushEnd):
+    from delivery import subscribers as subs
+
+    with SessionLocal.begin() as session:
+        return {"ended": subs.unsubscribe(session, "webpush", body.endpoint)}
+
+
+@app.get("/v1/feed/cap.atom")
+def cap_feed(conn: Conn, request: Request, limit: int = Query(50, ge=1, le=200)):
+    """Atom feed of signed alert messages, newest first, each linking to its CAP 1.2 file, as
+    SACHET publishes its own (Stage 14). Other alerting systems can poll it."""
+    from xml.etree import ElementTree as ET
+
+    atom = "http://www.w3.org/2005/Atom"
+    ET.register_namespace("", atom)
+    base = str(request.base_url)
+    rows = []
+    if has_table(conn, "alert_messages"):
+        rows = conn.execute(
+            text(
+                "SELECT body, issued_at FROM alert_messages WHERE status = 'issued' "
+                "ORDER BY issued_at DESC, alert_id, sequence DESC LIMIT :n"
+            ),
+            {"n": limit},
+        ).all()
+    feed = ET.Element(f"{{{atom}}}feed")
+
+    def sub(parent, tag, value=None, **attrs):
+        el = ET.SubElement(parent, f"{{{atom}}}{tag}", attrs)
+        if value is not None:
+            el.text = value
+        return el
+
+    sub(feed, "id", "urn:hazardlens:cap-feed")
+    sub(feed, "title", "HazardLens alerts (decision-support prototype)")
+    updated = rows[0].issued_at if rows else datetime.now(UTC)
+    sub(feed, "updated", updated.astimezone(UTC).isoformat())
+    sub(feed, "link", rel="self", href=f"{base}v1/feed/cap.atom")
+    sub(sub(feed, "author"), "name", "HazardLens")
+    for row in rows:
+        alert = Alert(**json.loads(row.body))
+        words = render.render(alert, render.SOURCE)
+        entry = sub(feed, "entry")
+        sub(entry, "id", f"urn:hazardlens:{alert.alert_id}:{alert.sequence}")
+        sub(entry, "title", ("TEST. " if alert.is_test else "") + words.headline)
+        sub(entry, "updated", alert.issued_at.astimezone(UTC).isoformat())
+        sub(entry, "summary", " ".join(x for x in (words.until, words.instruction) if x))
+        sub(
+            entry,
+            "link",
+            rel="alternate",
+            type="application/xml",
+            href=f"{base}v1/alerts/{alert.alert_id}/cap?sequence={alert.sequence}",
+        )
+    xml = ET.tostring(feed, encoding="unicode", xml_declaration=True)
+    return Response(xml, media_type="application/atom+xml")
+
+
+@app.get("/v1/deliveries")
+def deliveries(conn: Conn, alert_id: str | None = None, limit: int = Query(50, ge=1, le=500)):
+    """The delivery log by channel: counts by status and the latest deliveries. Subscribers
+    appear by id only, never by contact."""
+    if not has_table(conn, "deliveries"):
+        return {"by_channel": {}, "deliveries": []}
+    params = {"a": alert_id, "n": limit}
+    where = "WHERE (CAST(:a AS text) IS NULL OR alert_id = :a)"
+    by_channel: dict = {}
+    for channel, status, n in conn.execute(
+        text(f"SELECT channel, status, count(*) FROM deliveries {where} GROUP BY 1, 2"), params
+    ):
+        by_channel.setdefault(channel, {})[status] = n
+    rows = conn.execute(
+        text(
+            "SELECT alert_id, sequence, message_type, channel, subscriber_id, language, status, "
+            f"reason, attempts, detail, sent_at FROM deliveries {where} "
+            "ORDER BY created_at DESC, id DESC LIMIT :n"
+        ),
+        params,
+    ).mappings()
+    return {"by_channel": by_channel, "deliveries": [dict(r) for r in rows]}
 
 
 # --- Official alerts (Stage 14) -------------------------------------------------------------

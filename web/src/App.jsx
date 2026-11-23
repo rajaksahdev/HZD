@@ -195,6 +195,96 @@ function Ask({ lang }) {
   );
 }
 
+// Web push (Stage 18): the browser subscribes with the VAPID key; /sw.js shows the alerts.
+function vapidBytes(key) {
+  const b64 = (key + "=".repeat((4 - (key.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+}
+
+function PushAlerts({ wards, lang, picked }) {
+  const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const [ward, setWard] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (picked?.ward_id) setWard(picked.ward_id);
+  }, [picked?.ward_id]);
+  if (!supported) return null;
+
+  const subscribe = async () => {
+    setBusy(true);
+    setStatus("");
+    try {
+      if ((await Notification.requestPermission()) !== "granted") throw new Error("Notifications are blocked in this browser.");
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const { public_key } = await getJson("/v1/push/key");
+      const sub =
+        (await reg.pushManager.getSubscription()) ||
+        (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidBytes(public_key) }));
+      const resp = await fetch("/v1/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: sub.toJSON(), wards: [ward], lang, consent }),
+      });
+      const body = await resp.json();
+      if (!resp.ok) throw new Error(body.detail || `${resp.status}`);
+      setStatus(`Subscribed: alerts for ward ${body.wards.join(", ")} in ${lang}, via ${body.push_service}.`);
+    } catch (e) {
+      setStatus(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const unsubscribe = async () => {
+    setBusy(true);
+    try {
+      const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+      const sub = reg && (await reg.pushManager.getSubscription());
+      if (sub) {
+        await fetch("/v1/push/unsubscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: sub.endpoint }),
+        });
+        await sub.unsubscribe();
+      }
+      setStatus("Unsubscribed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="push">
+      <h2>Alerts in this browser</h2>
+      <div className="push-row">
+        <select value={ward} onChange={(e) => setWard(e.target.value)} aria-label="Ward">
+          <option value="">Choose a ward…</option>
+          {wards.map((w) => (
+            <option key={w.ward_id} value={w.ward_id}>
+              {w.name}
+            </option>
+          ))}
+        </select>
+        <button type="button" disabled={busy || !ward || !consent} onClick={subscribe}>
+          Subscribe
+        </button>
+        <button type="button" className="secondary" disabled={busy} onClick={unsubscribe}>
+          Stop
+        </button>
+      </div>
+      <label className="small">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> I agree to get
+        HazardLens TEST alerts for this ward. The address is kept for 90 days.
+      </label>
+      {status && <p className="muted small">{status}</p>}
+    </section>
+  );
+}
+
 function AlertWords({ alert, lang }) {
   const [words, setWords] = useState(null);
   const [problem, setProblem] = useState("");
@@ -558,6 +648,12 @@ export default function App() {
         )}
 
         <Ask lang={lang} />
+
+        <PushAlerts
+          wards={[...wards].sort((a, b) => a.ward_id.localeCompare(b.ward_id))}
+          lang={lang}
+          picked={picked}
+        />
 
         <section>
           <h2>Alerts in force {at ? ist(at) : "now"}</h2>

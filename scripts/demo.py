@@ -34,6 +34,9 @@ skipped, so an interrupted run resumes):
             voices, about 435 MB)
   assistant official guidance embedded into pgvector, and the assistant scored on its two
             test question sets (Stage 17; first run downloads the embedding model, 470 MB)
+  delivery  delivery keys, then the voice step's heat alert to the CAP feed, two simulated SMS
+            subscribers and a web push subscriber (a local stand-in for the push service),
+            logged by channel (Stage 18)
   registry  every trained model registered as an MLflow version (Stage 15)
   check     the API answers for every ward, flood, heat and landslide runs have impact and
             routes, every model is registered, one alert speaks three languages, and the map
@@ -359,6 +362,7 @@ def check() -> list[str]:
     problems += check_registry()
     problems += check_voice(client)
     problems += check_assistant(client)
+    problems += check_delivery(client)
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
@@ -409,6 +413,84 @@ def check_registry() -> list[str]:
     print("  models: " + ", ".join(labels.values()))
     loose = [n for n, label in labels.items() if label.endswith("(unregistered)")]
     return [f"Stage 15: not registered in MLflow: {', '.join(loose)}"] if loose else []
+
+
+DEMO_PHONES = [("+919000000201", "mr"), ("+919000000202", "en")]  # simulated gateway only
+
+
+def delivery() -> None:
+    """Stage 18: the 23 Oct 2025 heat alert to the CAP feed, two simulated SMS subscribers and
+    a web push subscriber, as on the evening it went out. Web push goes to the local stand-in
+    for a browser's push service (delivery/testpush.py), through real encryption and VAPID."""
+    import os
+    import warnings
+
+    from dotenv import load_dotenv
+    from fastapi.testclient import TestClient
+    from sqlalchemy import text
+
+    from api import main
+    from api.db import SessionLocal, engine
+    from delivery import subscribers as subs
+    from delivery.send import Service
+    from delivery.testpush import Receiver
+
+    run("delivery.keys", "--new")
+    load_dotenv(ROOT / ".env")  # the keys step may have added CONTACT_PEPPER
+    sent = sent_heat_alert()
+    if sent is None:
+        print("  no heat alert to deliver (the voice step sends one)")
+        return
+    alert_id = sent[0]
+    with engine.connect() as conn:
+        ward = conn.execute(
+            text("SELECT ward_id FROM alert_messages WHERE alert_id = :a LIMIT 1"), {"a": alert_id}
+        ).scalar()
+    os.environ["DELIVERY_ALLOW_LOCAL_PUSH"] = "1"
+    warnings.filterwarnings("ignore", message=".*httpx.*")
+    client = TestClient(main.app)
+    with SessionLocal.begin() as session:
+        for number, lang in DEMO_PHONES:
+            subs.subscribe(session, "sms", {"number": number}, [ward], lang, consent=True)
+    with Receiver() as receiver:
+        sub = receiver.subscription()
+        resp = client.post(
+            "/v1/push/subscribe",
+            json={"subscription": sub, "wards": [ward], "lang": "hi", "consent": True},
+        )
+        resp.raise_for_status()
+        the_eve = datetime.fromisoformat(
+            f"{date.fromisoformat(HEAT_DAY) - timedelta(days=1)}T19:00+05:30"
+        )
+        counts = Service().run(the_eve, alert_id)
+        got = receiver.messages()
+        client.post("/v1/push/unsubscribe", json={"endpoint": sub["endpoint"]})
+    for (channel, status), n in sorted(counts.items()):
+        print(f"  {channel:8} {status:8} {n}")
+    for m in got:
+        print(
+            f"  push received and decrypted: {m['payload']['title']} (VAPID signed: {m['vapid']})"
+        )
+    os.environ.pop("DELIVERY_ALLOW_LOCAL_PUSH", None)
+
+
+def check_delivery(client) -> list[str]:
+    """Stage 18: one alert reached three channels, and every delivery is in the log."""
+    sent = sent_heat_alert()
+    if sent is None:
+        return ["Stage 18: no heat alert to check deliveries for"]
+    log = client.get("/v1/deliveries", params={"alert_id": sent[0]}).json()
+    reached = sorted(c for c, by in log["by_channel"].items() if by.get("sent"))
+    print(
+        f"  delivery: {sent[0]} sent on {', '.join(reached) or 'no channel'}: {log['by_channel']}"
+    )
+    feed = client.get("/v1/feed/cap.atom")
+    problems = []
+    if len(reached) < 3:
+        problems.append(f"Stage 18: the alert reached {len(reached)} channels, expected 3")
+    if feed.status_code != 200 or sent[0] not in feed.text:
+        problems.append("Stage 18: the CAP feed does not list the alert")
+    return problems
 
 
 def assistant() -> None:
@@ -522,6 +604,7 @@ STEPS = [
     ("official", lambda: False, official),
     ("voice", lambda: False, voice),
     ("assistant", lambda: False, assistant),
+    ("delivery", lambda: False, delivery),
     ("registry", lambda: False, models_registered),
 ]
 

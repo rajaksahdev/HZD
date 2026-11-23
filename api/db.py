@@ -291,6 +291,70 @@ class OfficialFeedFetch(Base):
     error: Mapped[str | None] = mapped_column(String(300))
 
 
+class DeliveryKey(Base):
+    """Public keys of the delivery service (Stage 18): the VAPID key browsers need to accept web
+    push, and the key the API seals contact details with. Private halves live in secrets/."""
+
+    __tablename__ = "delivery_keys"
+
+    name: Mapped[str] = mapped_column(String(16), primary_key=True)  # vapid, contact
+    public_key: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Subscriber(Base):
+    """Someone who asked for alerts on one channel (Stage 18). The phone number or push
+    subscription is sealed with the contact key: the API can store it but not read it back;
+    only the delivery service can. `hint` is a masked form for people to recognise it by."""
+
+    __tablename__ = "subscribers"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    channel: Mapped[str] = mapped_column(String(12), index=True)  # sms, webpush, telegram
+    sealed: Mapped[str] = mapped_column(Text)  # the contact, sealed (delivery/seal.py)
+    lookup: Mapped[str] = mapped_column(String(64), unique=True)  # keyed hash of the contact
+    hint: Mapped[str] = mapped_column(String(64))  # "+91 •••• 3210", "fcm.googleapis.com"
+    wards: Mapped[str] = mapped_column(String(300))  # comma-separated ward ids
+    language: Mapped[str] = mapped_column(String(4))
+    test: Mapped[bool] = mapped_column(Boolean, default=True)  # accepts TEST alerts
+    consent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    ended_reason: Mapped[str | None] = mapped_column(String(100))
+
+
+class Delivery(Base):
+    """One alert message to one subscriber on one channel, or to the public CAP feed
+    (subscriber_id empty): the delivery log by channel (Stage 18)."""
+
+    __tablename__ = "deliveries"
+    __table_args__ = (
+        Index(
+            "deliveries_once",
+            "alert_id",
+            "sequence",
+            "channel",
+            "subscriber_id",
+            unique=True,
+            postgresql_nulls_not_distinct=True,
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    alert_id: Mapped[str] = mapped_column(String(40), index=True)
+    sequence: Mapped[int] = mapped_column(Integer)
+    message_type: Mapped[str] = mapped_column(String(8))
+    channel: Mapped[str] = mapped_column(String(12), index=True)
+    subscriber_id: Mapped[str | None] = mapped_column(String(32), index=True)
+    language: Mapped[str] = mapped_column(String(4))
+    status: Mapped[str] = mapped_column(String(10), index=True)  # sent, failed, skipped
+    reason: Mapped[str | None] = mapped_column(String(200))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    detail: Mapped[str | None] = mapped_column(String(300))  # segments, HTTP status, file
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 # ward_risk was created in Stage 0 without the link to risk_runs; create_all never alters a table.
 LINK_RUNS = text(
     """
