@@ -1,0 +1,204 @@
+# Stage 17 second test set: 10 per language, written after the first test run (57 of 60) and
+# BEFORE the fixes it prompted, to measure those fixes on questions they were not made for.
+# Same fields as test_questions.toml.
+
+[[q]]
+lang = "en"
+q = "Is Kandivali at risk of flooding today?"
+intent = "risk"
+wards = ["R-S"]
+hazard = "flood"
+day = "today"
+
+[[q]]
+lang = "en"
+q = "What's the heat level in Byculla?"
+intent = "risk"
+wards = ["E"]
+hazard = "heat"
+
+[[q]]
+lang = "en"
+q = "Any risk in Dahisar tomorrow?"
+intent = "risk"
+wards = ["R-N"]
+day = "tomorrow"
+
+[[q]]
+lang = "en"
+q = "Closest hospital to Govandi?"
+intent = "shelter"
+wards = ["M-E"]
+
+[[q]]
+lang = "en"
+q = "Is there an IMD alert for Parel?"
+intent = "alerts"
+wards = ["F-S"]
+
+[[q]]
+lang = "en"
+q = "How should I dress in hot weather?"
+intent = "advice"
+hazard = "heat"
+expect = ["cotton", "loose", "light-coloured"]
+
+[[q]]
+lang = "en"
+q = "Can I eat food that was in flood water?"
+intent = "advice"
+hazard = "flood"
+expect = ["food that has come into contact with flood water", "clean and safe food"]
+
+[[q]]
+lang = "en"
+q = "How do I protect my workers from the heat?"
+intent = "advice"
+hazard = "heat"
+expect = ["workers", "drinking water at the workplace", "rest breaks"]
+
+[[q]]
+lang = "en"
+q = "What is the capital of France?"
+intent = "unknown"
+
+[[q]]
+lang = "en"
+q = "Is a landslide expected tomorrow?"
+intent = "clarify"
+hazard = "landslide"
+day = "tomorrow"
+
+[[q]]
+lang = "hi"
+q = "कांदिवली में आज बाढ़ का खतरा है?"
+intent = "risk"
+wards = ["R-S"]
+hazard = "flood"
+day = "today"
+
+[[q]]
+lang = "hi"
+q = "भायखला में गर्मी कितनी है?"
+intent = "risk"
+wards = ["E"]
+hazard = "heat"
+
+[[q]]
+lang = "hi"
+q = "दहिसर में कल क्या खतरा है?"
+intent = "risk"
+wards = ["R-N"]
+day = "tomorrow"
+
+[[q]]
+lang = "hi"
+q = "गोवंडी के पास सबसे नजदीकी अस्पताल कौन सा है?"
+intent = "shelter"
+wards = ["M-E"]
+
+[[q]]
+lang = "hi"
+q = "परेल के लिए कोई अलर्ट जारी हुआ है?"
+intent = "alerts"
+wards = ["F-S"]
+
+[[q]]
+lang = "hi"
+q = "बाढ़ के पानी में आया खाना खा सकते हैं क्या?"
+intent = "advice"
+hazard = "flood"
+expect = ["बाढ़ के पानी में रहा हो", "भोजन"]
+
+[[q]]
+lang = "hi"
+q = "गर्मी में मजदूरों का ध्यान कैसे रखें?"
+intent = "advice"
+hazard = "heat"
+expect = ["श्रमिक", "कार्यस्थल"]
+
+[[q]]
+lang = "hi"
+q = "उष्माघात होने पर क्या करना चाहिए?"
+intent = "advice"
+hazard = "heat"
+expect = ["ओआरएस", "गीला कपड़ा", "स्वास्थ्य केंद्र"]
+
+[[q]]
+lang = "hi"
+q = "भारत की राजधानी क्या है?"
+intent = "unknown"
+
+[[q]]
+lang = "hi"
+q = "कल भूस्खलन होगा क्या?"
+intent = "clarify"
+hazard = "landslide"
+day = "tomorrow"
+
+[[q]]
+lang = "mr"
+q = "कांदिवलीत आज पूराचा धोका आहे का?"
+intent = "risk"
+wards = ["R-S"]
+hazard = "flood"
+day = "today"
+
+[[q]]
+lang = "mr"
+q = "भायखळ्यात उष्णता किती आहे?"
+intent = "risk"
+wards = ["E"]
+hazard = "heat"
+
+[[q]]
+lang = "mr"
+q = "दहिसरला उद्या काय धोका आहे?"
+intent = "risk"
+wards = ["R-N"]
+day = "tomorrow"
+
+[[q]]
+lang = "mr"
+q = "गोवंडीजवळ रुग्णालय कोणते आहे?"
+intent = "shelter"
+wards = ["M-E"]
+
+[[q]]
+lang = "mr"
+q = "परळसाठी कोणता इशारा आहे का?"
+intent = "alerts"
+wards = ["F-S"]
+
+[[q]]
+lang = "mr"
+q = "पुराच्या पाण्यात आलेले अन्न खावे का?"
+intent = "advice"
+hazard = "flood"
+expect = ["अन्न खाऊ नका", "अन्न खा"]
+
+[[q]]
+lang = "mr"
+q = "उन्हाळ्यात कामगारांची काळजी कशी घ्यावी?"
+intent = "advice"
+hazard = "heat"
+expect = ["कामगार", "कामाच्या ठिकाणी"]
+
+[[q]]
+lang = "mr"
+q = "उष्माघात झालेल्या व्यक्तीला काय द्यावे?"
+intent = "advice"
+hazard = "heat"
+expect = ["ओ आर एस", "लिंबू सरबत"]
+
+[[q]]
+lang = "mr"
+q = "भारताची राजधानी कोणती?"
+intent = "unknown"
+
+[[q]]
+lang = "mr"
+q = "उद्या दरड कोसळेल का?"
+intent = "clarify"
+hazard = "landslide"
+day = "tomorrow"

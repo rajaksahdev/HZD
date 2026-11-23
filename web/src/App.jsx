@@ -122,6 +122,79 @@ const LANGS = [
   { code: "mr", label: "मराठी" },
 ];
 
+// The assistant (Stage 17): answers come from templates and this API, or quote official guidance.
+const ASK_HINT = {
+  en: "e.g. Is there a flood risk in Andheri West today?",
+  hi: "जैसे: क्या आज कुर्ला में जलभराव का खतरा है?",
+  mr: "उदा. आज दादरमध्ये उष्णता किती आहे?",
+};
+const ASK_LABEL = { en: "Ask", hi: "पूछें", mr: "विचारा" };
+
+function Ask({ lang }) {
+  const [question, setQuestion] = useState("");
+  const [reply, setReply] = useState(null);
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!question.trim()) return;
+    setBusy(true);
+    setProblem("");
+    setReply(null); // never show an old answer under a new question
+    try {
+      setReply(await getJson(`/v1/ask?lang=${lang}&q=${encodeURIComponent(question.trim())}`));
+    } catch (e) {
+      setProblem(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="ask">
+      <h2>{ASK_LABEL[lang]} HazardLens</h2>
+      <form onSubmit={submit}>
+        <input
+          type="text"
+          value={question}
+          maxLength={500}
+          lang={lang}
+          placeholder={ASK_HINT[lang]}
+          aria-label="Question"
+          onChange={(e) => setQuestion(e.target.value)}
+        />
+        <button type="submit" disabled={busy}>
+          {busy ? "…" : ASK_LABEL[lang]}
+        </button>
+      </form>
+      {problem && <p className="muted">{problem}</p>}
+      {reply && (
+        <div className="answer" lang={reply.language}>
+          <p className="answer-text">{reply.text}</p>
+          {reply.quotes.length > 0 && (
+            <ul className="sources">
+              {[...new Map(reply.quotes.map((q) => [q.url + q.page, q])).values()].map((q) => (
+                <li key={q.id}>
+                  <a href={q.url} target="_blank" rel="noreferrer">
+                    {q.title}
+                  </a>
+                  , {q.publisher}, p. {q.page}
+                </li>
+              ))}
+            </ul>
+          )}
+          {reply.notes
+            .filter((n) => !reply.quotes.length || !n.includes("http"))
+            .map((n) => (
+              <p key={n} className="muted small">
+                {n}
+              </p>
+            ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function AlertWords({ alert, lang }) {
   const [words, setWords] = useState(null);
   const [problem, setProblem] = useState("");
@@ -483,6 +556,8 @@ export default function App() {
             ))}
           </ul>
         )}
+
+        <Ask lang={lang} />
 
         <section>
           <h2>Alerts in force {at ? ist(at) : "now"}</h2>

@@ -1,0 +1,187 @@
+# Stage 17 development questions: used while building and tuning the assistant (and by the unit
+# tests). The held-out test set is test_questions.toml. Same fields as there.
+
+[[q]]
+lang = "en"
+q = "Flood risk in Juhu?"
+intent = "risk"
+wards = ["K-W"]
+hazard = "flood"
+
+[[q]]
+lang = "en"
+q = "Is ward G/S at risk today?"
+intent = "risk"
+wards = ["G-S"]
+day = "today"
+
+[[q]]
+lang = "en"
+q = "how hot is it in powai"
+intent = "risk"
+wards = ["S"]
+hazard = "heat"
+
+[[q]]
+lang = "en"
+q = "Is there any danger of a landslide in Vikhroli tomorrow?"
+intent = "risk"
+wards = ["S"]
+hazard = "landslide"
+day = "tomorrow"
+
+[[q]]
+lang = "en"
+q = "Which shelter should I go to from Dharavi?"
+intent = "shelter"
+wards = ["G-N"]
+
+[[q]]
+lang = "en"
+q = "Any official warning for Sion?"
+intent = "alerts"
+wards = ["F-N"]
+
+[[q]]
+lang = "en"
+q = "What should I do after a flood?"
+intent = "advice"
+hazard = "flood"
+expect = ["boiled water", "chlorinated", "food"]
+
+[[q]]
+lang = "en"
+q = "How can I keep my home cool?"
+intent = "advice"
+hazard = "heat"
+expect = ["curtains", "reflective", "windows"]
+
+[[q]]
+lang = "en"
+q = "Tell me a joke"
+intent = "unknown"
+
+[[q]]
+lang = "en"
+q = "Is it going to be very hot tomorrow?"
+intent = "clarify"
+hazard = "heat"
+day = "tomorrow"
+
+[[q]]
+lang = "hi"
+q = "जुहू में बाढ़ का खतरा?"
+intent = "risk"
+wards = ["K-W"]
+hazard = "flood"
+
+[[q]]
+lang = "hi"
+q = "पवई में आज गर्मी कितनी है?"
+intent = "risk"
+wards = ["S"]
+hazard = "heat"
+day = "today"
+
+[[q]]
+lang = "hi"
+q = "के/पश्चिम वार्ड में क्या खतरा है?"
+intent = "risk"
+wards = ["K-W"]
+
+[[q]]
+lang = "hi"
+q = "धारावी से सबसे पास का अस्पताल?"
+intent = "shelter"
+wards = ["G-N"]
+
+[[q]]
+lang = "hi"
+q = "बांद्रा में कोई चेतावनी है क्या?"
+intent = "alerts"
+wards = ["H-E", "H-W"]
+
+[[q]]
+lang = "hi"
+q = "बाढ़ से पहले क्या तैयारी करें?"
+intent = "advice"
+hazard = "flood"
+expect = ["मोबाइल", "किट", "दस्तावेज़", "अफवाहों"]
+
+[[q]]
+lang = "hi"
+q = "गर्मी में घर को ठंडा कैसे रखें?"
+intent = "advice"
+hazard = "heat"
+expect = ["पर्दे", "खिड़कियों", "ठंडा"]
+
+[[q]]
+lang = "hi"
+q = "मुझे एक गाना सुनाओ"
+intent = "unknown"
+
+[[q]]
+lang = "hi"
+q = "आज बहुत गर्मी होगी क्या?"
+intent = "clarify"
+hazard = "heat"
+day = "today"
+
+[[q]]
+lang = "mr"
+q = "जुहूला पूराचा धोका आहे का?"
+intent = "risk"
+wards = ["K-W"]
+hazard = "flood"
+
+[[q]]
+lang = "mr"
+q = "पवईत आज उष्णता किती आहे?"
+intent = "risk"
+wards = ["S"]
+hazard = "heat"
+day = "today"
+
+[[q]]
+lang = "mr"
+q = "शीव येथे परिस्थिती कशी आहे?"
+intent = "risk"
+wards = ["F-N"]
+
+[[q]]
+lang = "mr"
+q = "धारावीतून जवळचे रुग्णालय कोणते?"
+intent = "shelter"
+wards = ["G-N"]
+
+[[q]]
+lang = "mr"
+q = "वांद्र्यासाठी कोणता इशारा आहे का?"
+intent = "alerts"
+wards = ["H-E", "H-W"]
+
+[[q]]
+lang = "mr"
+q = "पूर येण्यापूर्वी काय तयारी करावी?"
+intent = "advice"
+hazard = "flood"
+expect = ["मोबाईल", "किट", "कागदपत्रे", "अफवा"]
+
+[[q]]
+lang = "mr"
+q = "घर थंड कसे ठेवावे?"
+intent = "advice"
+hazard = "heat"
+expect = ["पडदे", "खिडक्या", "थंड"]
+
+[[q]]
+lang = "mr"
+q = "मला एक गाणे ऐकव"
+intent = "unknown"
+
+[[q]]
+lang = "mr"
+q = "उद्या खूप उष्णता असेल का?"
+intent = "clarify"
+hazard = "heat"
+day = "tomorrow"

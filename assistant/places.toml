@@ -1,0 +1,108 @@
+# Place names the assistant recognises, beyond each ward's own area name in
+# alerts/templates/wards.toml (which it also reads). A name may cover two wards: Andheri is in
+# K/East and K/West. Spellings people use in English, Hindi and Marathi; Marathi case endings
+# (कुर्ल्यात, दादरमध्ये) are handled in assistant/understand.py.
+
+[[place]]
+wards = ["K-E", "K-W"]
+names = ["andheri", "अंधेरी", "jogeshwari", "जोगेश्वरी", "vile parle", "vileparle", "विले पार्ले", "विलेपार्ले"]
+
+[[place]]
+wards = ["H-E", "H-W"]
+names = ["bandra", "बांद्रा", "बान्द्रा", "वांद्रे", "santacruz", "santa cruz", "सांताक्रूज", "सांताक्रुझ", "सांताक्रूझ"]
+
+[[place]]
+wards = ["K-W"]
+names = ["juhu", "जुहू", "versova", "वर्सोवा", "वेसावे", "lokhandwala", "लोखंडवाला", "oshiwara", "ओशिवरा"]
+
+[[place]]
+wards = ["K-E"]
+names = ["marol", "मरोल", "chakala", "चकाला"]
+
+[[place]]
+wards = ["H-W"]
+names = ["khar", "खार"]
+
+[[place]]
+wards = ["H-E"]
+names = ["kalina", "कलिना", "bkc", "bandra kurla complex"]
+
+[[place]]
+wards = ["A"]
+names = ["colaba", "कोलाबा", "कुलाबा", "fort", "फोर्ट", "churchgate", "चर्चगेट", "nariman point", "नरीमन पॉइंट", "cuffe parade", "कफ परेड", "cst", "सीएसटी"]
+
+[[place]]
+wards = ["B"]
+names = ["dongri", "डोंगरी", "masjid bunder", "मस्जिद बंदर", "sandhurst road", "सैंडहर्स्ट रोड", "सँडहर्स्ट रोड"]
+
+[[place]]
+wards = ["C"]
+names = ["bhuleshwar", "भुलेश्वर", "marine lines", "मरीन लाइंस", "मरीन लाइन्स", "kalbadevi", "कालबादेवी"]
+
+[[place]]
+wards = ["D"]
+names = ["grant road", "ग्रांट रोड", "ग्रँट रोड", "malabar hill", "मालाबार हिल", "मलबार हिल", "tardeo", "ताड़देव", "ताडदेव", "nana chowk", "नाना चौक"]
+
+[[place]]
+wards = ["E"]
+names = ["byculla", "भायखला", "भायखळा", "mazgaon", "मझगांव", "माझगाव", "agripada", "आग्रीपाडा"]
+
+[[place]]
+wards = ["F-N"]
+names = ["matunga", "माटुंगा", "sion", "सायन", "शीव", "wadala", "वडाला", "वडाळा", "antop hill", "एंटॉप हिल", "अँटॉप हिल"]
+
+[[place]]
+wards = ["F-S"]
+names = ["parel", "परेल", "परळ", "sewri", "सेवरी", "शिवडी", "lalbaug", "लालबाग", "naigaon", "नायगांव", "नायगाव"]
+
+[[place]]
+wards = ["G-N"]
+names = ["dadar", "दादर", "mahim", "माहिम", "माहीम", "dharavi", "धारावी", "shivaji park", "शिवाजी पार्क"]
+
+[[place]]
+wards = ["G-S"]
+names = ["worli", "वर्ली", "वरळी", "prabhadevi", "प्रभादेवी", "lower parel", "लोअर परेल", "लोअर परळ", "elphinstone", "एल्फिंस्टन"]
+
+[[place]]
+wards = ["L"]
+names = ["kurla", "कुर्ला", "sakinaka", "saki naka", "साकीनाका", "chandivali", "चांदिवली"]
+
+[[place]]
+wards = ["M-E"]
+names = ["govandi", "गोवंडी", "mankhurd", "मानखुर्द", "deonar", "देवनार", "trombay", "ट्रॉम्बे"]
+
+[[place]]
+wards = ["M-W"]
+names = ["chembur", "चेंबूर", "चेम्बूर", "tilak nagar", "तिलक नगर", "टिळक नगर"]
+
+[[place]]
+wards = ["N"]
+names = ["ghatkopar", "घाटकोपर", "vidyavihar", "विद्याविहार", "pant nagar", "पंत नगर"]
+
+[[place]]
+wards = ["P-N"]
+names = ["malad", "मलाड", "मालाड", "malvani", "मालवणी", "marve", "मार्वे"]
+
+[[place]]
+wards = ["P-S"]
+names = ["goregaon", "गोरेगांव", "गोरेगाँव", "गोरेगाव", "aarey", "आरे"]
+
+[[place]]
+wards = ["R-C"]
+names = ["borivali", "बोरीवली", "बोरिवली", "gorai", "गोराई"]
+
+[[place]]
+wards = ["R-N"]
+names = ["dahisar", "दहिसर"]
+
+[[place]]
+wards = ["R-S"]
+names = ["kandivali", "कांदिवली", "charkop", "चारकोप"]
+
+[[place]]
+wards = ["S"]
+names = ["bhandup", "भांडुप", "powai", "पवई", "vikhroli", "विक्रोली", "विक्रोळी", "kanjurmarg", "कांजुरमार्ग"]
+
+[[place]]
+wards = ["T"]
+names = ["mulund", "मुलुंड"]

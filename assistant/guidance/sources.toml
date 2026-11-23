@@ -1,0 +1,94 @@
+# Official guidance the assistant quotes (Stage 17). Each passage in en.toml, hi.toml and mr.toml
+# names one of these sources and the page it is on. Text is copied as published, spelling
+# included; nothing is reworded. Reuse: NDMA's terms ask for permission by email before
+# reproducing its material and for the source to be acknowledged (docs/assistant.md).
+
+[[source]]
+id = "imd-heat-en"
+lang = "en"
+hazard = "heat"
+title = "Heat wave: Dos and Don'ts"
+publisher = "India Meteorological Department (IMD), Raipur"
+url = "https://mausam.imd.gov.in/raipur/docs/heatwave.pdf"
+accessed = "2026-11-23"
+method = "English text of the bilingual sheet, extracted from the PDF"
+
+[[source]]
+id = "ndma-floods-en"
+lang = "en"
+hazard = "flood"
+title = "Floods: Do's & Don'ts; Urban Floods: Do's & Don'ts"
+publisher = "NDMA guidance, as published by India Meteorological Department (IMD), Srinagar"
+url = "https://mausam.imd.gov.in/srinagar/img/dos_donts.pdf"
+accessed = "2026-11-23"
+method = "extracted from the PDF"
+
+[[source]]
+id = "ndma-landslide-en"
+lang = "en"
+hazard = "landslide"
+title = "Landslide: Do's & Dont's"
+publisher = "NDMA guidance, as published by India Meteorological Department (IMD), Srinagar"
+url = "https://mausam.imd.gov.in/srinagar/img/dos_donts.pdf"
+accessed = "2026-11-23"
+method = "extracted from the PDF"
+
+[[source]]
+id = "ndma-floods-kit-en"
+lang = "en"
+hazard = "flood"
+title = "Floods: Emergency Kit"
+publisher = "National Disaster Management Authority (NDMA)"
+url = "https://ndma.gov.in/en/node/142"
+accessed = "2026-11-23"
+method = "copied from the web page"
+
+[[source]]
+id = "ncdc-heat-en"
+lang = "en"
+hazard = "heat"
+title = "Public Health Advisory: Extreme Heat/Heatwave"
+publisher = "National Centre for Disease Control (NCDC), Ministry of Health and Family Welfare"
+url = "https://ncdc.mohfw.gov.in/uploads/pdf/5.%20Public%20Health%20Advisory_Extreme%20HeatHeatwave.pdf"
+accessed = "2026-11-23"
+method = "extracted from the PDF"
+
+[[source]]
+id = "imd-heat-hi"
+lang = "hi"
+hazard = "heat"
+title = "उष्ण लहर के लिए क्या करें और क्या न करें"
+publisher = "भारत मौसम विज्ञान विभाग (IMD), कृषि मौसम"
+url = "https://imdagrimet.gov.in/Files/Dos_Donts/Dos_Donts_Hindi/Dos_Donts_HeatWave_Hindi.pdf"
+accessed = "2026-11-23"
+method = "typed from page images: the PDF's text layer is garbled; check against the PDF"
+
+[[source]]
+id = "imd-floods-hi"
+lang = "hi"
+hazard = "flood"
+title = "बाढ़ के लिए क्या करें और क्या न करें"
+publisher = "भारत मौसम विज्ञान विभाग (IMD), कृषि मौसम"
+url = "https://imdagrimet.gov.in/Files/Dos_Donts/Dos_Donts_Hindi/Dos_Donts_Floods_Hindi.pdf"
+accessed = "2026-11-23"
+method = "typed from page images: the PDF's text layer is garbled; check against the PDF"
+
+[[source]]
+id = "imd-heat-mr"
+lang = "mr"
+hazard = "heat"
+title = "उष्णतेच्या लाटेच्या परिस्थीतीत काय करावे आणि काय करु नये"
+publisher = "भारतीय हवामान विभाग (IMD), कृषी हवामान"
+url = "https://imdagrimet.gov.in/Files/Dos_Donts/Dos_Donts_Marathi/Dos_Donts_HeatWave_Marathi.pdf"
+accessed = "2026-11-23"
+method = "typed from page images: the PDF's text layer is garbled; check against the PDF"
+
+[[source]]
+id = "imd-floods-mr"
+lang = "mr"
+hazard = "flood"
+title = "पूर परिस्थितीत :- काय करावे आणि काय करु नये"
+publisher = "भारतीय हवामान विभाग (IMD), कृषी हवामान"
+url = "https://imdagrimet.gov.in/Files/Dos_Donts/Dos_Donts_Marathi/Dos_Donts_Floods_Marathi.pdf"
+accessed = "2026-11-23"
+method = "typed from page images: the PDF's text layer is garbled; check against the PDF"

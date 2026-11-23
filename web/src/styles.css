@@ -290,6 +290,44 @@ footer {
   margin: 6px 0 4px;
 }
 
+/* Stage 17: the assistant */
+.ask form {
+  display: flex;
+  gap: 6px;
+}
+.ask input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+.ask button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+}
+.answer {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+.answer-text {
+  white-space: pre-line;
+  margin: 0 0 6px;
+}
+.sources {
+  margin: 4px 0;
+  padding-left: 18px;
+  font-size: 0.8rem;
+}
+
 /* Stage 12: facilities, routes and impact */
 .dot {
   display: inline-block;

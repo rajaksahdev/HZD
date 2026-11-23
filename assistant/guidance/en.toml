@@ -1,0 +1,556 @@
+# English guidance passages, copied as published (sources.toml). One passage per bullet.
+# Farming, livestock and building-construction items are left out: not for city residents.
+
+# --- Heat wave (IMD Raipur) --------------------------------------------------------------------
+
+[[passage]]
+source = "imd-heat-en"
+page = 1
+section = "Dos: Must for All"
+text = "Listen to Radio; watch TV; read Newspaper for local weather news or download weather information related mobile app."
+
+[[passage]]
+source = "imd-heat-en"
+page = 1
+section = "Dos: Must for All"
+text = "Drink sufficient water - even if not thirsty. Persons with epilepsy or heart, kidney or liver disease who are on fluid-restricted diets or have a problem with fluid retention should consult a doctor before increasing liquid intake."
+
+[[passage]]
+source = "imd-heat-en"
+page = 1
+section = "Dos: Must for All"
+text = "Use ORS (Oral Rehydration Solution), homemade drinks like lassi, torani (rice water), lemon water, buttermilk, coconut water, etc. to keep yourself hydrated."
+
+[[passage]]
+source = "imd-heat-en"
+page = 1
+section = "Dos: Must for All"
+text = "Wear lightweight, light-coloured, loose, cotton clothes."
+
+[[passage]]
+source = "imd-heat-en"
+page = 1
+section = "Dos: Must for All"
+text = "If outside, cover your head: Use a cloth, hat or umbrella. Use sunglasses to protect your eyes and sunscreen to protect your skin."
+
+[[passage]]
+source = "imd-heat-en"
+page = 1
+section = "Dos: Must for All"
+text = "Get trained in first aid."
+
+[[passage]]
+source = "imd-heat-en"
+page = 1
+section = "Dos: Must for All"
+text = "Take special care for the elderly, children, sick or overweight as they are more likely to become victims of excessive heat."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Employers and Workers"
+text = "Provide cool drinking water at the workplace."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Employers and Workers"
+text = "Provide resting shade clean water, buttermilk, first-aid kits with ice-packs and ORS (Oral Rehydration Solution) for all workers."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Employers and Workers"
+text = "Caution workers to avoid direct sunlight."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Employers and Workers"
+text = "Schedule strenuous jobs to cooler times of the day."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Employers and Workers"
+text = "Increase the frequency and length of rest breaks for outdoor activities."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Employers and Workers"
+text = "Give lighter work and shorter hours to workers new to a high heat area."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Employers and Workers"
+text = "Pregnant women and workers with a medical condition should be given additional attention."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Employers and Workers"
+text = "Notify workers about heat wave alerts."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Other Precautions"
+text = "Stay indoors as much as possible."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Other Precautions"
+text = "Traditional remedies like onion salad and raw mango with salt and cumin can prevent heat stroke."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Other Precautions"
+text = "Use fans, damp clothing and take a bath in cold water frequently."
+
+[[passage]]
+source = "imd-heat-en"
+page = 2
+section = "Dos: Other Precautions"
+text = "Offer water to vendors and delivery people who come to your home or office."
+
+[[passage]]
+source = "imd-heat-en"
+page = 3
+section = "Dos: Other Precautions"
+text = "If you feel dizzy or ill, see a doctor immediately or ask somebody to take you to the doctor immediately."
+
+[[passage]]
+source = "imd-heat-en"
+page = 3
+section = "For a cooler home"
+text = "Use solar reflective white paint, cool roof technology, air-light and cross ventilation and thermo cool insulation for low-cost cooling. You can also keep haystacks or grow vegetation on roofs."
+
+[[passage]]
+source = "imd-heat-en"
+page = 3
+section = "For a cooler home"
+text = "Install temporary window reflectors such as aluminium foil-covered cardboard to reflect heat back outside."
+
+[[passage]]
+source = "imd-heat-en"
+page = 3
+section = "For a cooler home"
+text = "Keep your home cool, use dark colour curtains, tinted glass/ shutters or sunshade and open windows at night. Try to remain on the lower floors."
+
+[[passage]]
+source = "imd-heat-en"
+page = 3
+section = "For a cooler home"
+text = "Green roofs, green walls and indoor plants: reduce heat by cooling the building naturally, reducing air-conditioning requirements and release of waste heat."
+
+[[passage]]
+source = "imd-heat-en"
+page = 4
+section = "For a cooler home"
+text = "Maintain AC temperature at 24 degrees or higher. This will reduce your electricity bill and make your health better."
+
+[[passage]]
+source = "imd-heat-en"
+page = 4
+section = "Treatment of a person affected by sunstroke"
+text = "Use a wet cloth / pour water on the victim’s head."
+
+[[passage]]
+source = "imd-heat-en"
+page = 4
+section = "Treatment of a person affected by sunstroke"
+text = "Give the person ORS to drink or lemon sarbat / torani or whatever is useful to rehydrate the body."
+
+[[passage]]
+source = "imd-heat-en"
+page = 4
+section = "Treatment of a person affected by sunstroke"
+text = "Take the person immediately to the nearest health centre."
+
+[[passage]]
+source = "imd-heat-en"
+page = 4
+section = "Treatment of a person affected by sunstroke"
+text = "If consistently experiencing high body temperature, throbbing headache, dizziness, weakness, nausea or disorientation in the summer, call an ambulance."
+
+[[passage]]
+source = "imd-heat-en"
+page = 5
+section = "Don'ts"
+text = "Avoid going out in the sun, especially between 12.00 noon and 3.00 p.m."
+
+[[passage]]
+source = "imd-heat-en"
+page = 5
+section = "Don'ts"
+text = "Avoid strenuous activities when outside in the afternoon."
+
+[[passage]]
+source = "imd-heat-en"
+page = 5
+section = "Don'ts"
+text = "Do not go out barefoot."
+
+[[passage]]
+source = "imd-heat-en"
+page = 5
+section = "Don'ts"
+text = "Avoid cooking during heat peak hours. Open doors and windows to ventilate cooking area adequately."
+
+[[passage]]
+source = "imd-heat-en"
+page = 5
+section = "Don'ts"
+text = "Avoid alcohol, tea, coffee and carbonated soft drinks, which dehydrates the body."
+
+[[passage]]
+source = "imd-heat-en"
+page = 5
+section = "Don'ts"
+text = "Avoid high-protein, salty, spicy and oily food. Do not eat stale food."
+
+[[passage]]
+source = "imd-heat-en"
+page = 5
+section = "Don'ts"
+text = "Do not leave children or pets alone in parked vehicles."
+
+[[passage]]
+source = "imd-heat-en"
+page = 5
+section = "Don'ts"
+text = "Avoid using incandescent light bulbs which may generate unnecessary heat, as can computers or appliances."
+
+# --- Heat (NCDC public health advisory) --------------------------------------------------------
+
+[[passage]]
+source = "ncdc-heat-en"
+page = 1
+section = "For general population: Stay hydrated"
+text = "Drink sufficient water whenever possible, even if you are not thirsty. Thirst is not a good indicator of dehydration."
+
+[[passage]]
+source = "ncdc-heat-en"
+page = 1
+section = "For general population: Stay hydrated"
+text = "Carry drinking water when traveling"
+
+[[passage]]
+source = "ncdc-heat-en"
+page = 1
+section = "For general population: Stay hydrated"
+text = "Eat seasonal fruits and vegetables with high water content like water melon, musk melon, orange, grapes, pineapple, cucumber, lettuce or other locally available fruits and vegetables."
+
+[[passage]]
+source = "ncdc-heat-en"
+page = 1
+section = "For general population: Stay covered"
+text = "Cover your head: use umbrella, hat, cap, towel and other traditional head gears during exposure to direct sunlight"
+
+[[passage]]
+source = "ncdc-heat-en"
+page = 1
+section = "For general population: Stay covered"
+text = "Wear shoes or chappals while going out in sun"
+
+[[passage]]
+source = "ncdc-heat-en"
+page = 1
+section = "For general population: Stay indoors/in shade as much as possible"
+text = "Block direct sunlight and heat waves: Keep windows and curtains closed during the day, especially on the sunny side of your house. Open them up at night to let cooler air in."
+
+[[passage]]
+source = "ncdc-heat-en"
+page = 1
+section = "For general population: Stay indoors/in shade as much as possible"
+text = "If going outdoor, limit your outdoor activity to cooler times of the day i.e., morning and evening"
+
+[[passage]]
+source = "ncdc-heat-en"
+page = 1
+section = "For vulnerable population"
+text = "Although anyone at any time can suffer from the heat stress & heat-related illness, some people are at greater risk than others and should be given additional attention. These include: Infants and young children; People working outdoors; Pregnant women; People who have a mental illness; Physically ill, especially with heart disease or high blood pressure."
+
+# --- Floods (NDMA, via IMD Srinagar) ---------------------------------------------------------
+
+[[passage]]
+source = "ndma-floods-en"
+page = 3
+section = "Floods: If a flood is likely to hit your area"
+text = "Listen to the radio or television for information."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 3
+section = "Floods: If a flood is likely to hit your area"
+text = "Be aware that flash flooding can occur. If there is any possibility of a flash flood, move immediately to higher ground. Do not wait for instructions to move."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 3
+section = "Floods: If a flood is likely to hit your area"
+text = "Be aware of streams, drainage channels, canyons, and other areas known to flood suddenly. Flash floods can occur in these areas with or without such typical warnings as rain clouds or heavy rain."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 3
+section = "Floods: If you must prepare to evacuate"
+text = "Secure your home. If you have time, bring in outdoor furniture. Move essential items to an upper floor."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 3
+section = "Floods: If you must prepare to evacuate"
+text = "Turn off utilities at the main switches or valves if instructed to do so. Disconnect electrical appliances. Do not touch electrical equipment if you are wet or standing in water."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 3
+section = "Floods: If you have to leave your home"
+text = "Do not walk through moving water. Six inches of moving water can make you fall. If you have to walk in water, walk where the water is not moving. Use a stick to check the firmness of the ground in front of you."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 3
+section = "Floods: If you have to leave your home"
+text = "Do not drive into flooded areas. If floodwaters rise around your car, abandon the car and move to higher ground if you can do so safely. You and the vehicle can be quickly swept away."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Before floods"
+text = "Do not litter waste, plastic bags, plastic bottles in drains"
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Before floods"
+text = "Try to be at home if high tide and heavy rains occur simultaneously"
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Before floods"
+text = "Listen to weather forecast at All India Radio, Doordarshan. Also, messages by Municipal bodies from time to time and act accordingly."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Before floods"
+text = "Evacuate low lying areas and shift to safer places."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Before floods"
+text = "Make sure that each person has lantern, torch, some edibles, drinking water, dry clothes and necessary documents while evacuating or shifting."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Before floods"
+text = "Make sure that each family member has identity card."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Before floods"
+text = "Put all valuables at a higher place in the house."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: In the Flood Situation"
+text = "Obey orders by government and shift to a safer place."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: In the Flood Situation"
+text = "Switch of electrical supply and don’t touch open wires."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: In the Flood Situation"
+text = "Don’t get carried away by rumors and don not spread rumors."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: After Floods"
+text = "Drink chlorinated or boiled water."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: After Floods"
+text = "Take clean and safe food"
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: After Floods"
+text = "Sprinkle insecticides in the water ponds/ stagnant water."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: DO's"
+text = "Switch off electrical and gas appliances, and turn off services off at the mains."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: DO's"
+text = "Carry your emergency kit and let your friends and family know where you are going."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: DO's"
+text = "Avoid contact with flood water it may be contaminated with sewage,oil,chemicals or other substances."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: DO's"
+text = "If you have to walk in standing water, use a pole or stick to ensure that you do not step into deep water, open manholes or ditches."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: DO's"
+text = "Stay away from power lines electrical current can travel through water, Report power lines that are down to the power company."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: DO's"
+text = "Look before you step-after a flood, the ground and floors are covered with debris, which may include broken bottles, sharp objects, nails etc.Floors and stairs covered with mud and debris can be slippery."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Don't's"
+text = "Don't walk through flowing water - currents can be deceptive, and shallow, fast moving water can knock you off your feet."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Don't's"
+text = "Don't swim through fast flowing water - you may get swept away or struck by an object in the water."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Don't's"
+text = "Don't drive through a flooded area - You may not be able to see abrupt drop - offs and only half a meter of flood water can carry a car away. Driving through flood water can also cause additional damage to nearby property."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Don't's"
+text = "Don't eat any food that has come into contact with flood water."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 4
+section = "Urban Floods: Don't's"
+text = "Don't reconnect your power supply until a qualified engineer has checked it. Be alert for gas leaks - do not smoke or use candles, lanterns, or open flames."
+
+[[passage]]
+source = "ndma-floods-en"
+page = 5
+section = "Urban Floods: Don't's"
+text = "Never use TVs, VCRS, CRT terminals or other electrical equipment while standing on wet floors, especially concrete."
+
+[[passage]]
+source = "ndma-floods-kit-en"
+page = 1
+section = "Emergency Kit"
+text = "Battery operated torch; Extra batteries; Battery operated radio; First aid kit and essential medicines; Emergency food (dry items) and water (packed and sealed); Candles and matches in a waterproof container; Knife; Chlorine tablets or powdered water; Important documents (Ration card, Voter ID card, Aadhar Card etc.); Cash, Aadhar Card and Ration Card; Thick ropes and cords; Shoes"
+
+# --- Landslide (NDMA, via IMD Srinagar) --------------------------------------------------------
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Do's"
+text = "Move away from landslide path or downstream valleys quickly without wasting time."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Do's"
+text = "Keep drains clean, Inspect drains for - litter, leaves, plastic bags, rubble etc. Keep the weep holes open."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Do's"
+text = "Grow more trees that can hold the soil through roots,"
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Do's"
+text = "Identify areas of rock fall and subsidence of buildings, cracks that indicate landslides and move to safer areas. Even muddy river waters indicate landslides upstream."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Do's"
+text = "Ensure that toe of slope is not cut, remains protected, don't uproot trees unless re-vegetation is planned."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Do's"
+text = "Listen for unusual sounds such as trees cracking or boulders knocking together."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Do's"
+text = "Stay alert, awake and active (3A's) during the impact or probability of impact."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Do's"
+text = "Locate and go to shelters,"
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Do's"
+text = "Check for injured and trapped persons."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Don'ts"
+text = "Try to avoid construction and staying in vulnerable areas."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Don'ts"
+text = "Do not touch or walk over loose material and electrical wiring or pole."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Don'ts"
+text = "Do not built houses near steep slopes and near drainage path."
+
+[[passage]]
+source = "ndma-landslide-en"
+page = 6
+section = "Don'ts"
+text = "Do not move an injured person without rendering first aid unless the casualty is in immediate danger."

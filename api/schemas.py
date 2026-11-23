@@ -8,8 +8,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = "1.4"  # 1.1: WardRisk.value, unit (Stage 9); 1.2: Route, WardImpact; 1.3: Alert
-# 1.4: AlertText (Stage 16)
+SCHEMA_VERSION = "1.5"  # 1.1: WardRisk.value, unit (Stage 9); 1.2: Route, WardImpact; 1.3: Alert
+# 1.4: AlertText (Stage 16); 1.5: AssistantAnswer, GuidanceQuote (Stage 17)
 
 
 class Hazard(StrEnum):
@@ -160,6 +160,38 @@ class AlertText(_Base):
     speech: str  # what the voice reads: no digits, numbers in words
     reviewed: bool  # a native speaker signed off this language's templates as they are now
     template_sha256: str  # the templates it was rendered from
+
+
+class GuidanceQuote(BaseModel):
+    """One official guidance passage quoted word for word in an answer (Stage 17)."""
+
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    language: str
+    text: str
+    section: str
+    page: int
+    title: str
+    publisher: str
+    url: str
+    score: float | None = None  # cosine similarity to the question
+
+
+class AssistantAnswer(_Base):
+    """The assistant's answer to one question (Stage 17). `text` is built only from fixed
+    templates and API values (risk, shelter, alerts) or quotes official guidance (advice)."""
+
+    question: str
+    language: str = Field(pattern="^(en|hi|mr)$")
+    intent: str = Field(pattern="^(risk|shelter|alerts|advice|clarify|unknown)$")
+    wards: list[str] = []
+    places: list[str] = []  # the place names it recognised
+    hazard: Hazard | None = None
+    day: str | None = None  # today, tomorrow
+    text: str
+    notes: list[str] = []  # sources, TEST, low trust, prototype disclaimer
+    quotes: list[GuidanceQuote] = []
+    runs: list[str] = []  # risk runs the answer read
 
 
 class CitizenReport(_Base):

@@ -32,6 +32,8 @@ skipped, so an interrupted run resumes):
             once), and one of its alerts in English, Hindi and Marathi with picture cards and
             audio; every kind of message as samples (Stage 16; first run downloads the three
             voices, about 435 MB)
+  assistant official guidance embedded into pgvector, and the assistant scored on its two
+            test question sets (Stage 17; first run downloads the embedding model, 470 MB)
   registry  every trained model registered as an MLflow version (Stage 15)
   check     the API answers for every ward, flood, heat and landslide runs have impact and
             routes, every model is registered, one alert speaks three languages, and the map
@@ -356,6 +358,7 @@ def check() -> list[str]:
     problems += check_heat_and_landslide(client)
     problems += check_registry()
     problems += check_voice(client)
+    problems += check_assistant(client)
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
@@ -406,6 +409,37 @@ def check_registry() -> list[str]:
     print("  models: " + ", ".join(labels.values()))
     loose = [n for n, label in labels.items() if label.endswith("(unregistered)")]
     return [f"Stage 15: not registered in MLflow: {', '.join(loose)}"] if loose else []
+
+
+def assistant() -> None:
+    """Stage 17: official guidance into pgvector, then the assistant on its test questions."""
+    run("assistant.retrieve", "--build")
+    for name in ("test", "test2"):
+        run("assistant.eval", "--set", name, "--report", (OUT / f"assistant_{name}.md").as_posix())
+
+
+ASK_CHECKS = [
+    ("Is there a flood risk in Andheri West today?", "risk", ["K-W"]),
+    ("लू लगने पर क्या करें?", "advice", []),
+    ("चेंबूरमध्ये जवळचे निवारा केंद्र कुठे आहे?", "shelter", ["M-W"]),
+]
+
+
+def check_assistant(client) -> list[str]:
+    """Stage 17: one question per language through /v1/ask."""
+    problems, seen = [], []
+    for question, intent, wards in ASK_CHECKS:
+        resp = client.get("/v1/ask", params={"q": question})
+        body = resp.json() if resp.status_code == 200 else {}
+        if body.get("intent") != intent or body.get("wards") != wards or not body.get("text"):
+            problems.append(
+                f"Stage 17: /v1/ask '{question}' gave {resp.status_code} {body.get('intent')}"
+            )
+        else:
+            seen.append(f"{body['language']} {intent}")
+    if seen:
+        print(f"  assistant: answered {', '.join(seen)}; scores in data/demo/assistant_test*.md")
+    return problems
 
 
 def check_voice(client) -> list[str]:
@@ -487,6 +521,7 @@ STEPS = [
     ("alerts", alerts_done, alerts),
     ("official", lambda: False, official),
     ("voice", lambda: False, voice),
+    ("assistant", lambda: False, assistant),
     ("registry", lambda: False, models_registered),
 ]
 

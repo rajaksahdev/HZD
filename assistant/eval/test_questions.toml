@@ -1,0 +1,421 @@
+# Stage 17 test questions: 20 per language. Written BEFORE the assistant's code, and not used to
+# tune it (tuning uses dev_questions.toml). Scored by `python -m assistant.eval`.
+#
+# intent: risk (level for a place), shelter (nearest shelter or hospital), alerts (alerts in
+# force), advice (official guidance), clarify (a risk question without a place: ask where),
+# unknown (outside what the assistant covers).
+# wards: the wards the answer must cover. hazard: the hazard asked about (none = all three).
+# day: today or tomorrow. expect: for advice, at least one of these must be in the quoted text.
+
+# --- English ----------------------------------------------------------------------------------
+
+[[q]]
+lang = "en"
+q = "Is there a flood risk in Andheri West today?"
+intent = "risk"
+wards = ["K-W"]
+hazard = "flood"
+day = "today"
+
+[[q]]
+lang = "en"
+q = "Will it flood in Kurla tomorrow?"
+intent = "risk"
+wards = ["L"]
+hazard = "flood"
+day = "tomorrow"
+
+[[q]]
+lang = "en"
+q = "How hot will it be in Dadar today?"
+intent = "risk"
+wards = ["G-N"]
+hazard = "heat"
+day = "today"
+
+[[q]]
+lang = "en"
+q = "Any landslide danger in Ghatkopar?"
+intent = "risk"
+wards = ["N"]
+hazard = "landslide"
+
+[[q]]
+lang = "en"
+q = "What is the risk in ward K/E?"
+intent = "risk"
+wards = ["K-E"]
+
+[[q]]
+lang = "en"
+q = "Is it safe in Colaba right now?"
+intent = "risk"
+wards = ["A"]
+day = "today"
+
+[[q]]
+lang = "en"
+q = "Flooding in Bandra?"
+intent = "risk"
+wards = ["H-E", "H-W"]
+hazard = "flood"
+
+[[q]]
+lang = "en"
+q = "Heat warning for Borivali tomorrow?"
+intent = "risk"
+wards = ["R-C"]
+hazard = "heat"
+day = "tomorrow"
+
+[[q]]
+lang = "en"
+q = "Where is the nearest shelter in Chembur?"
+intent = "shelter"
+wards = ["M-W"]
+
+[[q]]
+lang = "en"
+q = "Nearest hospital from Malad"
+intent = "shelter"
+wards = ["P-N"]
+
+[[q]]
+lang = "en"
+q = "Are there any alerts for Worli?"
+intent = "alerts"
+wards = ["G-S"]
+
+[[q]]
+lang = "en"
+q = "Has the government issued any warning for Mulund?"
+intent = "alerts"
+wards = ["T"]
+
+[[q]]
+lang = "en"
+q = "What should I do if water enters my house?"
+intent = "advice"
+hazard = "flood"
+expect = ["upper floor", "safer place", "higher ground"]
+
+[[q]]
+lang = "en"
+q = "How do I help someone with heat stroke?"
+intent = "advice"
+hazard = "heat"
+expect = ["ORS", "wet cloth", "health centre"]
+
+[[q]]
+lang = "en"
+q = "What should I keep in an emergency kit?"
+intent = "advice"
+expect = ["torch", "first aid", "documents"]
+
+[[q]]
+lang = "en"
+q = "Is it safe to drive through flooded roads?"
+intent = "advice"
+hazard = "flood"
+expect = ["drive"]
+
+[[q]]
+lang = "en"
+q = "What are the warning signs of a landslide?"
+intent = "advice"
+hazard = "landslide"
+expect = ["unusual sounds", "cracks", "muddy"]
+
+[[q]]
+lang = "en"
+q = "What should I drink during a heat wave?"
+intent = "advice"
+hazard = "heat"
+expect = ["ORS", "lassi", "buttermilk"]
+
+[[q]]
+lang = "en"
+q = "Who won the cricket match yesterday?"
+intent = "unknown"
+
+[[q]]
+lang = "en"
+q = "Will it flood tomorrow?"
+intent = "clarify"
+hazard = "flood"
+day = "tomorrow"
+
+# --- Hindi ------------------------------------------------------------------------------------
+
+[[q]]
+lang = "hi"
+q = "क्या आज अंधेरी पूर्व में बाढ़ का खतरा है?"
+intent = "risk"
+wards = ["K-E"]
+hazard = "flood"
+day = "today"
+
+[[q]]
+lang = "hi"
+q = "कल कुर्ला में जलभराव होगा क्या?"
+intent = "risk"
+wards = ["L"]
+hazard = "flood"
+day = "tomorrow"
+
+[[q]]
+lang = "hi"
+q = "दादर में आज कितनी गर्मी होगी?"
+intent = "risk"
+wards = ["G-N"]
+hazard = "heat"
+day = "today"
+
+[[q]]
+lang = "hi"
+q = "घाटकोपर में भूस्खलन का खतरा है?"
+intent = "risk"
+wards = ["N"]
+hazard = "landslide"
+
+[[q]]
+lang = "hi"
+q = "मलाड में क्या स्थिति है?"
+intent = "risk"
+wards = ["P-N"]
+
+[[q]]
+lang = "hi"
+q = "गोरेगांव में आज बारिश से पानी भरेगा?"
+intent = "risk"
+wards = ["P-S"]
+hazard = "flood"
+day = "today"
+
+[[q]]
+lang = "hi"
+q = "बोरीवली में कल लू चलेगी क्या?"
+intent = "risk"
+wards = ["R-C"]
+hazard = "heat"
+day = "tomorrow"
+
+[[q]]
+lang = "hi"
+q = "भांडुप में खतरा कितना है?"
+intent = "risk"
+wards = ["S"]
+
+[[q]]
+lang = "hi"
+q = "चेंबूर में सबसे नजदीकी आश्रय स्थल कहाँ है?"
+intent = "shelter"
+wards = ["M-W"]
+
+[[q]]
+lang = "hi"
+q = "सायन के पास अस्पताल कौन सा है?"
+intent = "shelter"
+wards = ["F-N"]
+
+[[q]]
+lang = "hi"
+q = "वर्ली के लिए कोई चेतावनी जारी हुई है क्या?"
+intent = "alerts"
+wards = ["G-S"]
+
+[[q]]
+lang = "hi"
+q = "मुलुंड में कोई अलर्ट है?"
+intent = "alerts"
+wards = ["T"]
+
+[[q]]
+lang = "hi"
+q = "बाढ़ के समय क्या करना चाहिए?"
+intent = "advice"
+hazard = "flood"
+expect = ["बिजली", "पानी में", "सुरक्षित"]
+
+[[q]]
+lang = "hi"
+q = "लू लगने पर क्या करें?"
+intent = "advice"
+hazard = "heat"
+expect = ["ओआरएस", "गीला कपड़ा", "स्वास्थ्य केंद्र"]
+
+[[q]]
+lang = "hi"
+q = "बाढ़ के बाद नल का पानी पीना सुरक्षित है क्या?"
+intent = "advice"
+hazard = "flood"
+expect = ["नल का", "उबला"]
+
+[[q]]
+lang = "hi"
+q = "गर्मी में कैसे कपड़े पहनें?"
+intent = "advice"
+hazard = "heat"
+expect = ["सूती", "ढीले"]
+
+[[q]]
+lang = "hi"
+q = "आपातकालीन किट में क्या रखें?"
+intent = "advice"
+expect = ["आपातकालीन किट", "प्राथमिक चिकित्सा"]
+
+[[q]]
+lang = "hi"
+q = "भूस्खलन से बचने के लिए क्या करें?"
+intent = "advice"
+hazard = "landslide"
+expect = ["landslide", "slope", "drains", "Move away"]
+
+[[q]]
+lang = "hi"
+q = "आज सोने का भाव क्या है?"
+intent = "unknown"
+
+[[q]]
+lang = "hi"
+q = "कल बाढ़ आएगी क्या?"
+intent = "clarify"
+hazard = "flood"
+day = "tomorrow"
+
+# --- Marathi ----------------------------------------------------------------------------------
+
+[[q]]
+lang = "mr"
+q = "आज अंधेरी पश्चिम मध्ये पुराचा धोका आहे का?"
+intent = "risk"
+wards = ["K-W"]
+hazard = "flood"
+day = "today"
+
+[[q]]
+lang = "mr"
+q = "उद्या कुर्ल्यात पाणी साचेल का?"
+intent = "risk"
+wards = ["L"]
+hazard = "flood"
+day = "tomorrow"
+
+[[q]]
+lang = "mr"
+q = "दादरमध्ये आज किती उष्णता असेल?"
+intent = "risk"
+wards = ["G-N"]
+hazard = "heat"
+day = "today"
+
+[[q]]
+lang = "mr"
+q = "घाटकोपरला दरड कोसळण्याचा धोका आहे का?"
+intent = "risk"
+wards = ["N"]
+hazard = "landslide"
+
+[[q]]
+lang = "mr"
+q = "मालाडमध्ये परिस्थिती कशी आहे?"
+intent = "risk"
+wards = ["P-N"]
+
+[[q]]
+lang = "mr"
+q = "वांद्रे येथे पूर येईल का?"
+intent = "risk"
+wards = ["H-E", "H-W"]
+hazard = "flood"
+
+[[q]]
+lang = "mr"
+q = "बोरिवलीत उद्या उष्णतेची लाट आहे का?"
+intent = "risk"
+wards = ["R-C"]
+hazard = "heat"
+day = "tomorrow"
+
+[[q]]
+lang = "mr"
+q = "भांडुपमध्ये धोका किती आहे?"
+intent = "risk"
+wards = ["S"]
+
+[[q]]
+lang = "mr"
+q = "चेंबूरमध्ये जवळचे निवारा केंद्र कुठे आहे?"
+intent = "shelter"
+wards = ["M-W"]
+
+[[q]]
+lang = "mr"
+q = "परळ जवळ रुग्णालय कोणते आहे?"
+intent = "shelter"
+wards = ["F-S"]
+
+[[q]]
+lang = "mr"
+q = "वरळीसाठी काही इशारा दिला आहे का?"
+intent = "alerts"
+wards = ["G-S"]
+
+[[q]]
+lang = "mr"
+q = "मुलुंडमध्ये कोणता अलर्ट आहे का?"
+intent = "alerts"
+wards = ["T"]
+
+[[q]]
+lang = "mr"
+q = "पूर आल्यावर काय करावे?"
+intent = "advice"
+hazard = "flood"
+expect = ["विद्युत", "पूर प्रवाहात", "सुरक्षित"]
+
+[[q]]
+lang = "mr"
+q = "उष्माघात झाल्यास काय करावे?"
+intent = "advice"
+hazard = "heat"
+expect = ["ओ आर एस", "ओल्या कपड्याचा", "आरोग्य केंद्रात"]
+
+[[q]]
+lang = "mr"
+q = "पुरानंतर नळाचे पाणी प्यावे का?"
+intent = "advice"
+hazard = "flood"
+expect = ["नळाचे पाणी", "उकळलेले"]
+
+[[q]]
+lang = "mr"
+q = "उन्हाळ्यात कोणते कपडे घालावे?"
+intent = "advice"
+hazard = "heat"
+expect = ["सूती", "सैल"]
+
+[[q]]
+lang = "mr"
+q = "आपत्कालीन किटमध्ये काय ठेवावे?"
+intent = "advice"
+expect = ["आपत्कालीन किट", "प्रथमोपचार"]
+
+[[q]]
+lang = "mr"
+q = "दरड कोसळण्यापासून कसे वाचावे?"
+intent = "advice"
+hazard = "landslide"
+expect = ["landslide", "slope", "drains", "Move away"]
+
+[[q]]
+lang = "mr"
+q = "आज क्रिकेट सामना कोण जिंकला?"
+intent = "unknown"
+
+[[q]]
+lang = "mr"
+q = "उद्या पूर येईल का?"
+intent = "clarify"
+hazard = "flood"
+day = "tomorrow"

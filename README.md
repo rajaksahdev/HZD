@@ -17,6 +17,8 @@ pytest
 ```
 
 Then fill in `.env`. The database listens on host port 5433 (set `DB_PORT` to change it).
+The database image is built locally (PostGIS plus pgvector, `docker/db/`); on a laptop set up
+before Stage 17, run `docker compose up -d --build db` once. The data volume is kept.
 No account is needed for the demo; the empty account fields in `.env` are for later stages.
 
 ## Run the demo
@@ -38,8 +40,9 @@ then checks that the API answers for all 24 wards, that flood, heat and landslid
 have people at risk and routes, that every model on disk is a registered version, that one
 alert renders in three languages with audio, and that the map is built. Steps already built are
 skipped, so an interrupted run resumes; `--force` rebuilds all, `--skip-replay` leaves out
-Stage 7. The first run downloads about 935 MB (Stage 15 added 240 MB of IMD years, Stage 16
-435 MB of voices) and should take 40 to 45 minutes (estimated, not yet timed on a fresh clone);
+Stage 7. The first run downloads about 1.4 GB (Stage 15 added 240 MB of IMD years, Stage 16
+435 MB of voices, Stage 17 470 MB for the embedding model) and should take 45 to 50 minutes
+(estimated, not yet timed on a fresh clone);
 if a download fails, run it again. Reports from a demo run go to `data/demo/`.
 Results and limits: `docs/report_sem1.md` (Semester 1), `docs/report_sem2.md` (Semester 2).
 
@@ -405,6 +408,30 @@ python -m alerts.engine --run RUN_ID --hazard heat --at 2025-10-22T18:00+05:30  
   (`?lang=mr`) with the text, an audio player and the picture card.
 - Details, the Whisper listening check and limits: `docs/templates.md`.
 
+## Assistant (Stage 17)
+
+```bash
+docker compose up -d --build db redis           # the database image now includes pgvector
+python -m assistant.retrieve --build            # official guidance -> pgvector (470 MB model, once)
+python -m assistant.answer "कल कुर्ला में जलभराव होगा क्या?"     # ask from the command line
+python -m assistant.eval --set test --report data/demo/assistant_test.md
+```
+
+- **Ask** in English, Hindi or Marathi on the map (Ask box) or at `GET /v1/ask?q=&lang=` /
+  `POST /v1/ask`. The assistant recognises the place (ward ids, 24 area names and 185 locality
+  names, Marathi case endings included), the hazard, the day and what is asked.
+- **Risk, shelter and alert answers** are fixed sentences in `assistant/templates/` filled with
+  what the API returns for that ward. **No language model writes any answer.**
+- **Advice** quotes official guidance word for word, with publisher, page and link: 234
+  passages from IMD, NDMA and NCDC in `assistant/guidance/`, searched in pgvector with
+  multilingual-e5-small embeddings, re-ranked by shared words. Hindi and Marathi passages
+  were typed from page images (the PDFs' text is garbled) and need checking.
+- **Evaluation:** test set frozen before the code, first run 57 of 60 (en 19, hi 20, mr 18);
+  second set written before the fixes, 29 of 30. Heatstroke first aid is the weak spot.
+- **Permission:** NDMA asks to be emailed before its text is reproduced; keep the repository
+  private until it agrees (draft email in `docs/assistant.md`).
+- Details and limits: `docs/assistant.md`.
+
 ## Layout
 
 ```
@@ -424,13 +451,16 @@ alerts/     keys.py (Ed25519), operators.py (two-factor login), engine.py (rules
             review sign-off), voice.py (MMS-TTS speech), card.py (picture cards),
             templates/ (en, hi, mr and ward names)
 web/        the map (React + MapLibre)
-assistant/  later stages
+assistant/  understand.py (language, place, hazard, day, intent), answer.py (templates and
+            API), retrieve.py (guidance in pgvector), eval.py and eval/ (question sets),
+            guidance/ (official passages and sources), templates/, places.toml
+docker/db/  the database image: PostGIS plus pgvector
 labels/     flood_events.csv, the hand-kept flood label table
 docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,
             flood_model.md, replay.md, report_sem1.md (Semester 1 report), heat.md,
             landslide.md, blend.md and blend_reliability.svg, impact.md, alerts.md,
             official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
-            review/ (sheets for native speakers)
+            review/ (sheets for native speakers), assistant.md
 data/       raw and processed files, not committed
 ```
 

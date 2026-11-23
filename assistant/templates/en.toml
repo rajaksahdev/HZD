@@ -1,0 +1,63 @@
+# Assistant answer templates: English (Stage 17). Risk, shelter and alert answers are built only
+# from these lines and values read from the HazardLens API; nothing is generated freely.
+
+[hazards]
+flood = "Flooding"
+heat = "Heat"
+landslide = "Landslide"
+
+[levels]
+green = "green (low)"
+yellow = "yellow (watch)"
+orange = "orange (high)"
+red = "red (very high)"
+
+[risk]
+header = "{place}"
+line = "{hazard} {date}: {level}, {detail}."
+detail_flood = "chance of flooding {pct}%"
+detail_heat = "feels like up to {value} °C"
+detail_landslide = "{value} mm of rain over three days"
+detail_none = "no value"
+no_run = "{hazard}: no HazardLens run yet."
+not_for_day = "{hazard}: no HazardLens forecast for {day} yet; the latest run is for {date}."
+landslide_action = "If you live on or below a hillside, be ready to move to a safer place and follow BMC's instructions."
+calm = "No special action needed; keep watching for updates."
+low_trust = "The forecast models disagree for this ward, so the level may change."
+test = "These are TEST runs from a prototype."
+stale = "This is the latest run, but its window has passed."
+footer = "Source: HazardLens runs {runs}. Official warnings come from IMD and BMC. Emergency 112, BMC disaster helpline 1916."
+
+[shelter]
+shelter = "Nearest shelter candidate from {place}: {name}, {km} km by road."
+hospital = "Nearest hospital from {place}: {name}, {km} km by road."
+no_safe = "{kind} from {place}: no safe route in the current run; every way out crosses a road at risk. The usual one is {name}, {km} km."
+none = "No route has been worked out for {place} yet."
+kind_shelter = "Shelter"
+kind_hospital = "Hospital"
+note = "Shelter candidates are schools and community centres from OpenStreetMap, not BMC's official list."
+
+[alerts]
+ours_none = "No HazardLens alert is in force for {place}."
+ours = "HazardLens: {headline}"
+official_none = "No official (SACHET) alert is in force for {place}."
+official = "Official, {agency}: {headline}"
+official_note = "Official feed last checked {when}."
+
+[advice]
+intro = "Official guidance:"
+source = "Source: {title}, {publisher}, page {page}. {url}"
+fallback = "Our sources have no official guidance on this in English; here is the closest text we have."
+none = "I could not find official guidance on that in our sources."
+
+[other]
+clarify = "Which area or ward do you mean? For example: Andheri West, Dadar or ward K/E."
+unknown = "I can answer questions about flood, heat and landslide risk in Mumbai's wards, the nearest shelter or hospital, alerts in force, and official safety advice."
+prototype = "HazardLens is a decision-support prototype; follow official instructions from IMD and BMC."
+
+[days]
+today = "today"
+tomorrow = "tomorrow"
+date = "for {day} {month}"
+plain = "{day} {month}"
+months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]

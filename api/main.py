@@ -18,6 +18,8 @@ GET /v1/alerts/{alert_id}/text?lang=&sequence=       the message in en, hi or mr
 GET /v1/alerts/{alert_id}/card.svg?lang=&sequence=   its picture and colour card
 GET /v1/alerts/{alert_id}/audio.wav?lang=&sequence=  its spoken version (MMS-TTS, made once)
 GET /v1/languages               alert languages and whether a native speaker signed them off
+GET /v1/ask?q=&lang=            the assistant (Stage 17): risk, shelter and alert answers from
+POST /v1/ask                    templates and this API; advice quoted from official guidance
 GET /v1/official-alerts?at=&ward_id=   SACHET (NDMA) alerts in force for the 24 wards, the
                                 latest from Maharashtra, and how fresh the feed is (Stage 14)
 
@@ -37,7 +39,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import OperationalError
 
@@ -48,6 +50,7 @@ from api.schemas import (
     SCHEMA_VERSION,
     Alert,
     AlertText,
+    AssistantAnswer,
     Hazard,
     Route,
     Severity,
@@ -712,6 +715,61 @@ def alert_audio(conn: Conn, alert_id: str, lang: Lang = "en", sequence: Seq = No
         filename=f"{alert_id}-{lang}.wav",
         content_disposition_type="inline",
     )
+
+
+# --- Assistant (Stage 17) -------------------------------------------------------------------
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    lang: str | None = Field(None, pattern="^(en|hi|mr|auto)$")
+
+
+def route_fetch(conn: Connection):
+    """The assistant's view of this API: the same route functions the map calls."""
+
+    def fetch(path: str, params: dict) -> dict | None:
+        parts = path.strip("/").split("/")
+        hazard = Hazard(params.get("hazard", "flood"))
+        try:
+            if parts[:2] == ["v1", "wards"] and len(parts) == 4 and parts[3] == "risk":
+                return ward_risk(conn, parts[2], None, hazard).model_dump(mode="json")
+            if parts[:2] == ["v1", "wards"] and len(parts) == 4 and parts[3] == "impact":
+                return ward_impact(conn, parts[2], None, hazard)
+            if path == "/v1/alerts":
+                return alerts_active(conn, None, params.get("ward_id"), None).model_dump(
+                    mode="json"
+                )
+            if path == "/v1/official-alerts":
+                body = official_alerts(conn, None, params.get("ward_id"), 5)
+                return body.model_dump(mode="json")
+        except HTTPException as exc:
+            if exc.status_code == 404:
+                return None
+            raise
+        raise ValueError(f"the assistant asked for {path}, which it may not use")
+
+    return fetch
+
+
+def _ask(conn: Connection, question: str, lang: str | None) -> AssistantAnswer:
+    from assistant import answer as assistant
+
+    return assistant.answer(question, route_fetch(conn), conn, lang=lang)
+
+
+@app.get("/v1/ask", response_model=AssistantAnswer)
+def ask(
+    conn: Conn,
+    q: str = Query(..., min_length=1, max_length=500),
+    lang: str | None = Query(None, pattern="^(en|hi|mr|auto)$"),
+):
+    return _ask(conn, q, lang)
+
+
+@app.post("/v1/ask", response_model=AssistantAnswer)
+def ask_post(conn: Conn, body: Question):
+    return _ask(conn, body.question, body.lang)
 
 
 # --- Official alerts (Stage 14) -------------------------------------------------------------
