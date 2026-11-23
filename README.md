@@ -483,6 +483,27 @@ python -m reports.review --labels                   # validated reports as flood
 - **Labels only by review:** a report becomes a label only when an operator validates it.
 - Details and limits: `docs/reports.md`.
 
+## Feedback loop (Stage 20)
+
+```bash
+python -m feedback.cycle --run --report docs/feedback/cycle-DATE.md   # compare, drift, retrain
+python -m feedback.cycle --promote CYCLE_ID --operator NAME          # only if the rule passed
+```
+
+- **A cycle:**
+  - turns validated citizen reports into labels;
+  - compares the flood model with them;
+  - measures drift of the latest monsoon's inputs (PSI) and of how often the model warns;
+  - retrains a candidate;
+  - decides by a fixed rule: at least as many held-out floods caught, a Brier score lower by
+    0.002, no more than 5% more warnings.
+- **Nothing changes in use** until an operator promotes the candidate, with password and
+  authenticator code. It then becomes the new `current` version in MLflow.
+- **First cycle** (`docs/feedback/cycle-20261123-1629.md`): no validated reports yet, so no
+  change. 2025 rain inputs a little drier than earlier years (PSI 0.13-0.16). The model flags
+  43-60% of monsoon ward-days, which validated "no flooding here" reports could bring down.
+- Details and limits: `docs/feedback.md`.
+
 ## Layout
 
 ```
@@ -510,13 +531,15 @@ delivery/   keys.py (VAPID, contact key), seal.py (sealed contacts), subscribers
             its log), testpush.py (local stand-in for a push service)
 reports/    intake.py (checks, rate limits, validation score), photos.py (limits, metadata
             removal), review.py (operator validation, labels)
+feedback/   cycle.py (compare, drift, retrain, promotion rule)
 docker/db/  the database image: PostGIS plus pgvector
 labels/     flood_events.csv, the hand-kept flood label table
 docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,
             flood_model.md, replay.md, report_sem1.md (Semester 1 report), heat.md,
             landslide.md, blend.md and blend_reliability.svg, impact.md, alerts.md,
             official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
-            review/ (sheets for native speakers), assistant.md, delivery.md, reports.md
+            review/ (sheets for native speakers), assistant.md, delivery.md, reports.md,
+            feedback.md and feedback/ (cycle reports)
 data/       raw and processed files, not committed
 ```
 

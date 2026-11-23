@@ -39,6 +39,8 @@ skipped, so an interrupted run resumes):
             logged by channel (Stage 18)
   reports   four TEST citizen reports (three neighbours near Dadar, one in Colaba), photos
             stripped of metadata, stored and scored (Stage 19)
+  feedback  one feedback cycle: validated reports against the flood model, drift of the 2025
+            monsoon, a retrained candidate and the promotion rule's decision (Stage 20)
   registry  every trained model registered as an MLflow version (Stage 15)
   check     the API answers for every ward, flood, heat and landslide runs have impact and
             routes, every model is registered, one alert speaks three languages, and the map
@@ -366,6 +368,7 @@ def check() -> list[str]:
     problems += check_assistant(client)
     problems += check_delivery(client)
     problems += check_reports(client)
+    problems += check_feedback()
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
@@ -583,6 +586,36 @@ def check_reports(client) -> list[str]:
     return problems
 
 
+def feedback() -> None:
+    """Stage 20: one feedback cycle (compare, drift, retrain, decide), report in data/demo."""
+    run("feedback.cycle", "--run", "--report", (OUT / "feedback.md").as_posix())
+
+
+def check_feedback() -> list[str]:
+    """Stage 20: the cycle wrote its record, measured drift, kept a candidate and decided."""
+    import json
+
+    from feedback import cycle
+
+    runs = sorted(cycle.CYCLES.glob("*/cycle.json"))
+    if not runs or not (OUT / "feedback.md").exists():
+        return ["Stage 20: no feedback cycle recorded"]
+    last = json.loads(runs[-1].read_text("utf-8"))
+    problems = []
+    if "inputs" not in last["drift"]:
+        problems.append(f"Stage 20: drift not measured ({last['drift'].get('note')})")
+    if not (runs[-1].parent / "flood_xgb.json").exists():
+        problems.append("Stage 20: the cycle kept no candidate model")
+    if last["verdict"] not in ("no change", "keep current", "promote"):
+        problems.append(f"Stage 20: no decision in cycle {last['id']}")
+    flagged = last["drift"].get("flagged_by_season", {}).get(str(cycle.RECENT), {})
+    print(
+        f"  feedback: cycle {last['id']}: {last['verdict']}; {last['new_labels']} new labels; "
+        f"{flagged.get('flagged_share', 0):.0%} of {cycle.RECENT} ward-days flagged"
+    )
+    return problems
+
+
 def check_delivery(client) -> list[str]:
     """Stage 18: one alert reached three channels, and every delivery is in the log."""
     sent = sent_heat_alert()
@@ -715,6 +748,7 @@ STEPS = [
     ("assistant", lambda: False, assistant),
     ("delivery", lambda: False, delivery),
     ("reports", lambda: False, reports),
+    ("feedback", lambda: False, feedback),
     ("registry", lambda: False, models_registered),
 ]
 

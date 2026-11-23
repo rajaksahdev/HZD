@@ -39,6 +39,7 @@ def test_steps_run_inputs_before_models_before_runs():
         "assistant",  # after the runs and alerts it answers from
         "delivery",  # after voice: delivers the heat alert it sent
         "reports",  # after delivery: uses the CONTACT_PEPPER it makes
+        "feedback",  # after reports: a cycle reads the validated ones
         "registry",  # last: registers whatever the steps above trained
     ]
 
