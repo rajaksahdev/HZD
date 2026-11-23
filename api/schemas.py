@@ -8,7 +8,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = "1.3"  # 1.1: WardRisk.value, unit (Stage 9); 1.2: Route, WardImpact; 1.3: Alert
+SCHEMA_VERSION = "1.4"  # 1.1: WardRisk.value, unit (Stage 9); 1.2: Route, WardImpact; 1.3: Alert
+# 1.4: AlertText (Stage 16)
 
 
 class Hazard(StrEnum):
@@ -135,6 +136,30 @@ class Alert(_Base):
         if self.expires_at <= self.issued_at:
             raise ValueError("expires_at must be after issued_at")
         return self
+
+
+class AlertText(_Base):
+    """One alert message in one language, rendered from the templates (Stage 16). The signed
+    Alert carries no text; this is what a person reads, hears and sees on the picture card."""
+
+    alert_id: str
+    sequence: int = Field(ge=1)
+    language: str = Field(pattern="^(en|hi|mr)$")
+    cap_language: str  # en-IN, hi-IN, mr-IN
+    level_label: str  # "Orange alert", or "Alert ended" for a cancel
+    colour: str = Field(pattern="^#[0-9a-f]{6}$")  # the level's colour on the map and card
+    event: str  # "Urban flooding"
+    place: str  # the ward and its best-known area, "K/West (Andheri West)"
+    headline: str
+    until: str | None = None  # None for a cancel
+    instruction: str
+    notes: list[str] = []  # TEST, low trust, unreviewed translation
+    footer: list[str] = []  # emergency numbers, "follow official instructions"
+    pictograms: list[str] = []  # ids drawn on the card (alerts/card.py)
+    captions: list[str] = []  # one per pictogram
+    speech: str  # what the voice reads: no digits, numbers in words
+    reviewed: bool  # a native speaker signed off this language's templates as they are now
+    template_sha256: str  # the templates it was rendered from
 
 
 class CitizenReport(_Base):

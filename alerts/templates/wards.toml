@@ -1,0 +1,109 @@
+# Ward names for alert text (Stage 16). DRAFT for Hindi and Marathi: needs review.
+# A BMC ward id is a letter and an optional direction: K-W is "K/West", spoken "K West".
+# The area is the best-known locality in the ward, so people recognise it.
+
+[word]  # added after the ward name (English puts "ward" in the headline instead)
+en = ""
+hi = " वार्ड"
+mr = " विभाग"
+
+[letters.en]  # spoken only: the voice reads letter names, not single letters
+A = "ay"
+B = "bee"
+C = "see"
+D = "dee"
+E = "ee"
+F = "ef"
+G = "jee"
+H = "aych"
+K = "kay"
+L = "el"
+M = "em"
+N = "en"
+P = "pee"
+R = "ar"
+S = "es"
+T = "tee"
+
+[letters.hi]
+A = "ए"
+B = "बी"
+C = "सी"
+D = "डी"
+E = "ई"
+F = "एफ"
+G = "जी"
+H = "एच"
+K = "के"
+L = "एल"
+M = "एम"
+N = "एन"
+P = "पी"
+R = "आर"
+S = "एस"
+T = "टी"
+
+[letters.mr]
+A = "ए"
+B = "बी"
+C = "सी"
+D = "डी"
+E = "ई"
+F = "एफ"
+G = "जी"
+H = "एच"
+K = "के"
+L = "एल"
+M = "एम"
+N = "एन"
+P = "पी"
+R = "आर"
+S = "एस"
+T = "टी"
+
+[directions.en]
+N = "North"
+S = "South"
+E = "East"
+W = "West"
+C = "Central"
+
+[directions.hi]
+N = "उत्तर"
+S = "दक्षिण"
+E = "पूर्व"
+W = "पश्चिम"
+C = "मध्य"
+
+[directions.mr]
+N = "उत्तर"
+S = "दक्षिण"
+E = "पूर्व"
+W = "पश्चिम"
+C = "मध्य"
+
+[areas]
+A = { en = "Colaba", hi = "कोलाबा", mr = "कुलाबा" }
+B = { en = "Dongri", hi = "डोंगरी", mr = "डोंगरी" }
+C = { en = "Bhuleshwar", hi = "भुलेश्वर", mr = "भुलेश्वर" }
+D = { en = "Grant Road", hi = "ग्रांट रोड", mr = "ग्रँट रोड" }
+E = { en = "Byculla", hi = "भायखला", mr = "भायखळा" }
+F-N = { en = "Matunga", hi = "माटुंगा", mr = "माटुंगा" }
+F-S = { en = "Parel", hi = "परेल", mr = "परळ" }
+G-N = { en = "Dadar", hi = "दादर", mr = "दादर" }
+G-S = { en = "Worli", hi = "वर्ली", mr = "वरळी" }
+H-E = { en = "Bandra East", hi = "बांद्रा पूर्व", mr = "वांद्रे पूर्व" }
+H-W = { en = "Bandra West", hi = "बांद्रा पश्चिम", mr = "वांद्रे पश्चिम" }
+K-E = { en = "Andheri East", hi = "अंधेरी पूर्व", mr = "अंधेरी पूर्व" }
+K-W = { en = "Andheri West", hi = "अंधेरी पश्चिम", mr = "अंधेरी पश्चिम" }
+L = { en = "Kurla", hi = "कुर्ला", mr = "कुर्ला" }
+M-E = { en = "Govandi", hi = "गोवंडी", mr = "गोवंडी" }
+M-W = { en = "Chembur", hi = "चेंबूर", mr = "चेंबूर" }
+N = { en = "Ghatkopar", hi = "घाटकोपर", mr = "घाटकोपर" }
+P-N = { en = "Malad", hi = "मलाड", mr = "मालाड" }
+P-S = { en = "Goregaon", hi = "गोरेगाँव", mr = "गोरेगाव" }
+R-C = { en = "Borivali", hi = "बोरीवली", mr = "बोरिवली" }
+R-N = { en = "Dahisar", hi = "दहिसर", mr = "दहिसर" }
+R-S = { en = "Kandivali", hi = "कांदिवली", mr = "कांदिवली" }
+S = { en = "Bhandup", hi = "भांडुप", mr = "भांडुप" }
+T = { en = "Mulund", hi = "मुलुंड", mr = "मुलुंड" }

@@ -17,7 +17,7 @@ False-alarm target: per ward and hazard, the largest share of alerts that no flo
 confirms (default 0.5). `--targets` measures it on the 2024 and 2025 monsoon replays: every
 day-ahead run (Stage 7 archive) where the ward reached orange counts as an alert-day.
 
-python -m alerts.engine --run RUN_ID|latest [--hazard flood] [--as-issued]
+python -m alerts.engine --run RUN_ID|latest [--hazard flood] [--as-issued | --at TIME]
 python -m alerts.engine --pending
 python -m alerts.engine --approve MESSAGE_ID --operator NAME
 python -m alerts.engine --reject MESSAGE_ID --operator NAME --reason TEXT
@@ -765,6 +765,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run", help="a run_id, or 'latest' with --hazard")
     parser.add_argument("--hazard", type=Hazard, default=Hazard.FLOOD)
     parser.add_argument("--as-issued", action="store_true", help="act as at the run's issue time")
+    parser.add_argument(
+        "--at",
+        type=lambda s: datetime.fromisoformat(s).astimezone(UTC),
+        help="act as at this time (ISO, e.g. 2025-10-22T18:00+05:30), for a hindcast",
+    )
     parser.add_argument("--pending", action="store_true", help="list drafts waiting for approval")
     parser.add_argument("--approve", type=int, metavar="MESSAGE_ID")
     parser.add_argument("--reject", type=int, metavar="MESSAGE_ID")
@@ -785,7 +790,7 @@ def main(argv: list[str] | None = None) -> int:
             if run_id is None:
                 print(f"No {args.hazard.value} run yet.")
                 return 1
-            now = session.get(RiskRun, run_id).issued_at if args.as_issued else None
+            now = session.get(RiskRun, run_id).issued_at if args.as_issued else args.at
         out = process_run(run_id, now=now)
         print(
             f"Run {run_id} ({out['hazard']}): {len(out['issued'])} sent, "

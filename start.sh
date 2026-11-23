@@ -17,6 +17,8 @@ fi
 [ -d .venv ] || $UV venv --python 3.11
 # Install before activating: "python -m uv" must run from the system Python, not the venv.
 if [ -f requirements.lock ]; then REQS=requirements.lock; else REQS=requirements.txt; fi
+# PyTorch for the alert voices (Stage 16): the CPU-only build, about 200 MB instead of several GB.
+$UV pip install --python .venv "torch==2.15.0" --index-url https://download.pytorch.org/whl/cpu
 $UV pip install --python .venv -r "$REQS"
 if [ -f .venv/bin/activate ]; then source .venv/bin/activate; else source .venv/Scripts/activate; fi
 

@@ -24,6 +24,9 @@ psycopg[binary]
 python-dotenv
 cryptography
 mlflow
+transformers  # Stage 16: MMS-TTS voices
+soundfile
+# torch: start.sh installs it from the CPU-only index (download.pytorch.org/whl/cpu)
 pytest
 ruff
 pre-commit

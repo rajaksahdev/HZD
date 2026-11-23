@@ -35,6 +35,7 @@ def test_steps_run_inputs_before_models_before_runs():
         "slides",  # after landslide (levels) and impact (hillsides, roads)
         "alerts",
         "official",
+        "voice",  # after alerts: renders one sent alert in three languages
         "registry",  # last: registers whatever the steps above trained
     ]
 

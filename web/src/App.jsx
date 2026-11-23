@@ -115,6 +115,51 @@ async function getJson(url) {
   return body;
 }
 
+// Alert languages (Stage 16): text, picture card and voice come from the API's templates.
+const LANGS = [
+  { code: "en", label: "English" },
+  { code: "hi", label: "हिन्दी" },
+  { code: "mr", label: "मराठी" },
+];
+
+function AlertWords({ alert, lang }) {
+  const [words, setWords] = useState(null);
+  const [problem, setProblem] = useState("");
+  const base = `/v1/alerts/${encodeURIComponent(alert.alert_id)}`;
+  const q = `lang=${lang}&sequence=${alert.sequence}`;
+  useEffect(() => {
+    let live = true;
+    setWords(null);
+    setProblem("");
+    getJson(`${base}/text?${q}`)
+      .then((t) => live && setWords(t))
+      .catch((e) => live && setProblem(e.message));
+    return () => {
+      live = false;
+    };
+  }, [base, q]);
+  if (problem) return <p className="muted">{problem}</p>;
+  if (!words) return <p className="muted">Loading…</p>;
+  return (
+    <div className="alert-words" lang={lang}>
+      <p>
+        <strong>{words.headline}</strong>
+      </p>
+      {words.until && <p>{words.until}</p>}
+      <p>{words.instruction}</p>
+      {words.notes.map((n) => (
+        <p key={n} className="muted">
+          {n}
+        </p>
+      ))}
+      <audio controls preload="none" src={`${base}/audio.wav?${q}`} aria-label={`${words.headline} (audio)`} />
+      <a href={`${base}/card.svg?${q}`} target="_blank" rel="noreferrer">
+        Picture card
+      </a>
+    </div>
+  );
+}
+
 export default function App() {
   const mapBox = useRef(null);
   const map = useRef(null);
@@ -134,6 +179,10 @@ export default function App() {
   const [wardImpact, setWardImpact] = useState(null); // the picked ward's impact and routes
   const [ours, setOurs] = useState(null); // GET /v1/alerts: HazardLens alerts in force
   const [official, setOfficial] = useState(null); // GET /v1/official-alerts: SACHET
+  const [lang, setLang] = useState(() => {
+    const asked = new URLSearchParams(location.search).get("lang");
+    return LANGS.some((l) => l.code === asked) ? asked : "en";
+  }); // language of our alerts' text, card and voice (Stage 16)
 
   const load = useCallback(async () => {
     try {
@@ -466,6 +515,19 @@ export default function App() {
             </div>
             <div>
               <h3>HazardLens</h3>
+              <div className="toggle small" role="group" aria-label="Alert language">
+                {LANGS.map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    lang={l.code}
+                    aria-pressed={l.code === lang}
+                    onClick={() => setLang(l.code)}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
               {!ours && <p className="muted">Alerts not available.</p>}
               {ours?.alerts.length === 0 && <p className="muted">None in force.</p>}
               {(ours?.alerts || []).map((a) => (
@@ -481,6 +543,7 @@ export default function App() {
                     {a.message_type} #{a.sequence} · until {ist(a.expires_at)} · trust {a.trust}
                   </div>
                   <div className="muted">signed {a.key_id}</div>
+                  <AlertWords alert={a} lang={lang} />
                 </article>
               ))}
               {ours?.waiting > 0 && (

@@ -1,0 +1,84 @@
+# HazardLens alert templates: Hindi (Stage 16). DRAFT: needs a native speaker's review.
+# Same keys as en.toml. Placeholders in {braces} are filled by alerts/render.py.
+# Spoken text is read by the voice: no digits or Latin letters, numbers in words.
+
+[language]
+code = "hi"
+name = "हिन्दी"
+cap = "hi-IN"
+voice = "facebook/mms-tts-hin"
+
+[levels]
+yellow = "येलो अलर्ट"
+orange = "ऑरेंज अलर्ट"
+red = "रेड अलर्ट"
+ended = "अलर्ट समाप्त"
+
+[events]
+flood = "जलभराव"
+heat = "अत्यधिक गर्मी"
+
+[headline]
+alert_flood = "{level}: {place} में जलभराव की आशंका"
+alert_heat = "{level}: {place} में खतरनाक गर्मी"
+update_flood = "अपडेट, {level}: {place} में जलभराव की आशंका"
+update_heat = "अपडेट, {level}: {place} में खतरनाक गर्मी"
+cancel_flood = "{place} के लिए जलभराव का अलर्ट समाप्त"
+cancel_heat = "{place} के लिए गर्मी का अलर्ट समाप्त"
+
+[text]
+test = "परीक्षण संदेश। कोई कार्रवाई न करें।"
+test_spoken = "यह एक परीक्षण संदेश है। कोई कार्रवाई न करें।"
+until = "{date}, {time} तक"
+until_spoken = "यह चेतावनी {when} लागू है।"
+low_trust = "मौसम के पूर्वानुमानों में मतभेद है, इसलिए स्थिति बदल सकती है।"
+official = "HazardLens एक प्रोटोटाइप है। IMD और BMC के आधिकारिक निर्देशों का पालन करें।"
+official_spoken = "मौसम विभाग और महानगरपालिका के आधिकारिक निर्देशों का पालन करें।"
+emergency = "आपातकाल 112 · BMC आपदा हेल्पलाइन 1916"
+emergency_spoken = "आपात स्थिति में एक एक दो पर फ़ोन करें।"
+unreviewed = "इस अनुवाद की जाँच अभी किसी मूल वक्ता ने नहीं की है।"
+
+[time]
+date = "{weekday} {day} {month}"
+midnight = "आधी रात"
+spoken = "{day} {part} तक"
+today = "आज"
+tomorrow = "कल"
+on_weekday = "{weekday}"
+weekdays = ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"]
+months = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+
+[time.parts]
+morning = "सुबह"
+afternoon = "दोपहर"
+evening = "शाम"
+night = "रात"
+midnight = "आधी रात"
+
+[actions.FLOOD_AVOID_LOW_ROADS]
+text = "निचली सड़कों, सबवे और अंडरपास से बचें। ज़रूरी कागज़ात, दवाइयाँ और चार्ज किया हुआ फ़ोन तैयार रखें।"
+
+[actions.FLOOD_MOVE_UP]
+text = "अगर घर में पानी घुसने लगे, तो लोगों, कागज़ात और दवाइयों को ऊपरी मंज़िल या नज़दीकी आश्रय स्थल पर ले जाएँ। बाढ़ के पानी में पैदल न चलें और गाड़ी न चलाएँ।"
+
+[actions.HEAT_LIMIT_SUN]
+text = "दोपहर 12 से 4 बजे तक बाहर काम करने से बचें। बार-बार पानी पिएँ। बुज़ुर्ग पड़ोसियों का हाल पूछते रहें।"
+spoken = "दोपहर बारह से चार बजे तक बाहर काम करने से बचें। बार-बार पानी पिएँ। बुज़ुर्ग पड़ोसियों का हाल पूछते रहें।"
+
+[actions.HEAT_STAY_COOL]
+text = "सुबह 11 से शाम 5 बजे तक घर के अंदर या छाँव में रहें और बार-बार पानी पिएँ। चक्कर, घबराहट या गर्म और सूखी त्वचा होने पर तुरंत डॉक्टर की मदद लें।"
+spoken = "सुबह ग्यारह से शाम पाँच बजे तक घर के अंदर या छाँव में रहें और बार-बार पानी पिएँ। चक्कर, घबराहट या गर्म और सूखी त्वचा होने पर तुरंत डॉक्टर की मदद लें।"
+
+[actions.ALL_CLEAR]
+text = "इस वार्ड के लिए पहले जारी अलर्ट समाप्त हो गया है। आगे की सूचनाओं पर ध्यान रखें।"
+
+[pictograms]
+no_underpass = "अंडरपास से बचें"
+ready_bag = "कागज़ात तैयार रखें"
+move_up = "ऊपरी मंज़िल पर जाएँ"
+no_wading = "पानी में न चलें"
+avoid_noon = "दोपहर की धूप से बचें"
+water = "बार-बार पानी पिएँ"
+shade = "छाँव में रहें"
+doctor = "चक्कर आए तो डॉक्टर"
+all_clear = "अलर्ट समाप्त"

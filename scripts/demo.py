@@ -28,9 +28,14 @@ skipped, so an interrupted run resumes):
   alerts    signing key, false-alarm shares per ward on the 2024-2025 replays, and the
             replayed 19 Aug 2025 runs through the alert engine as issued (Stage 13)
   official  one poll of SACHET, NDMA's official alert feed (Stage 14)
+  voice     the 23 Oct 2025 heat forecast through the alert engine (orange alerts go out at
+            once), and one of its alerts in English, Hindi and Marathi with picture cards and
+            audio; every kind of message as samples (Stage 16; first run downloads the three
+            voices, about 435 MB)
   registry  every trained model registered as an MLflow version (Stage 15)
   check     the API answers for every ward, flood, heat and landslide runs have impact and
-            routes, every model is registered, and the map is built
+            routes, every model is registered, one alert speaks three languages, and the map
+            is built
 
 Reports from the demo go to data/demo/, not docs/, so a demo run never changes committed files.
 Needs no accounts. Every run it saves is marked TEST: the demo never passes --live.
@@ -40,7 +45,7 @@ import argparse
 import subprocess
 import sys
 import time
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -236,6 +241,49 @@ def official() -> None:
     run("pipelines.sources.sachet")
 
 
+def heat_forecast_run() -> str | None:
+    """The day-ahead heat forecast for HEAT_DAY: orange wards, so its alerts go out at once."""
+    from models import risk
+
+    prefix = f"heat-forecast-{HEAT_DAY.replace('-', '')}-"
+    found = sorted(r["run_id"] for r in risk.list_runs() if r["run_id"].startswith(prefix))
+    return found[-1] if found else None
+
+
+def sent_heat_alert() -> tuple[str, int] | None:
+    from sqlalchemy import text
+
+    from api.db import engine
+
+    run_id = heat_forecast_run()
+    if run_id is None:
+        return None
+    with engine.connect() as conn:
+        row = conn.execute(
+            text(
+                "SELECT alert_id, sequence FROM alert_messages WHERE run_id = :r "
+                "AND status = 'issued' ORDER BY ward_id, sequence DESC LIMIT 1"
+            ),
+            {"r": run_id},
+        ).first()
+    return (row.alert_id, row.sequence) if row else None
+
+
+def voice() -> None:
+    """Stage 16: one real alert in English, Hindi and Marathi, with picture cards and audio."""
+    if heat_forecast_run() is None:
+        run("models.heat", "--date", HEAT_DAY)
+    # A hindcast is computed today; act as on the evening before, when a day-ahead alert goes out.
+    the_eve = f"{(date.fromisoformat(HEAT_DAY) - timedelta(days=1)).isoformat()}T18:00+05:30"
+    run("alerts.engine", "--run", heat_forecast_run(), "--hazard", "heat", "--at", the_eve)
+    run("alerts.render", "--samples", "--out", (OUT / "voice" / "samples").as_posix())
+    sent = sent_heat_alert()
+    if sent is None:  # reported by the check
+        print(f"  the {HEAT_DAY} heat forecast sent no alert")
+        return
+    run("alerts.render", "--alert", sent[0], "--out", (OUT / "voice").as_posix(), "--audio")
+
+
 def models_registered() -> None:  # cheap: logs only files that differ from the current version
     run("models.registry", "--sync", "--list")
 
@@ -307,6 +355,7 @@ def check() -> list[str]:
         problems.append("Stage 14: the official SACHET feed was never fetched")
     problems += check_heat_and_landslide(client)
     problems += check_registry()
+    problems += check_voice(client)
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
@@ -357,6 +406,33 @@ def check_registry() -> list[str]:
     print("  models: " + ", ".join(labels.values()))
     loose = [n for n, label in labels.items() if label.endswith("(unregistered)")]
     return [f"Stage 15: not registered in MLflow: {', '.join(loose)}"] if loose else []
+
+
+def check_voice(client) -> list[str]:
+    """Stage 16: one sent alert renders in three languages, with a card and audio."""
+    sent = sent_heat_alert()
+    if sent is None:
+        return [f"Stage 16: no heat alert sent from the {HEAT_DAY} forecast"]
+    alert_id, sequence = sent
+    problems, said = [], []
+    for lang in ("en", "hi", "mr"):
+        q = {"lang": lang, "sequence": sequence}
+        words = client.get(f"/v1/alerts/{alert_id}/text", params=q)
+        picture = client.get(f"/v1/alerts/{alert_id}/card.svg", params=q)
+        audio = client.get(f"/v1/alerts/{alert_id}/audio.wav", params=q)
+        if words.status_code != 200 or picture.status_code != 200 or audio.status_code != 200:
+            problems.append(
+                f"Stage 16: {lang} text {words.status_code}, card {picture.status_code}, "
+                f"audio {audio.status_code}"
+            )
+            continue
+        seconds = (len(audio.content) - 44) / (2 * 16000)
+        said.append(f"{lang} {seconds:.0f} s")
+        if lang == "en":
+            print(f"  voice: {alert_id}: {words.json()['headline']}")
+    if said:
+        print(f"  voice: text, picture card and audio in {', '.join(said)}; in data/demo/voice/")
+    return problems
 
 
 def check_alerts(client) -> list[str]:
@@ -410,6 +486,7 @@ STEPS = [
     ("slides", lambda: False, slides),
     ("alerts", alerts_done, alerts),
     ("official", lambda: False, official),
+    ("voice", lambda: False, voice),
     ("registry", lambda: False, models_registered),
 ]
 

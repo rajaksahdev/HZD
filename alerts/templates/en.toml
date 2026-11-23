@@ -1,0 +1,85 @@
+# HazardLens alert templates: English (Stage 16).
+# English is the source text. Hindi and Marathi follow the same keys.
+# Placeholders in {braces} are filled by alerts/render.py; keep them as they are.
+# Spoken text ("..._spoken", [actions.*].spoken) is read by the voice: write numbers in words.
+
+[language]
+code = "en"
+name = "English"
+cap = "en-IN"
+voice = "facebook/mms-tts-eng"
+
+[levels]
+yellow = "Yellow alert"
+orange = "Orange alert"
+red = "Red alert"
+ended = "Alert ended"
+
+[events]
+flood = "Urban flooding"
+heat = "Heat stress"
+
+[headline]
+alert_flood = "{level}: flooding likely in ward {place}"
+alert_heat = "{level}: dangerous heat in ward {place}"
+update_flood = "Updated {level}: flooding likely in ward {place}"
+update_heat = "Updated {level}: dangerous heat in ward {place}"
+cancel_flood = "Flood alert for ward {place} has ended"
+cancel_heat = "Heat alert for ward {place} has ended"
+
+[text]
+test = "TEST message. Take no action."
+test_spoken = "This is a test message. Take no action."
+until = "Until {time}, {date}"
+until_spoken = "The alert holds {when}."
+low_trust = "The forecast models disagree, so this may change."
+official = "HazardLens is a prototype. Follow official IMD and BMC instructions."
+official_spoken = "Follow official instructions from the weather department and the municipal corporation."
+emergency = "Emergency 112 · BMC disaster helpline 1916"
+emergency_spoken = "In an emergency, call one one two."
+unreviewed = "Translation not yet checked by a native speaker."
+
+[time]
+date = "{weekday} {day} {month}"
+midnight = "midnight"
+spoken = "until {part} {day}"
+today = "today"
+tomorrow = "tomorrow"
+on_weekday = "on {weekday}"
+weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+[time.parts]
+morning = "morning"
+afternoon = "afternoon"
+evening = "evening"
+night = "night"
+midnight = "midnight"
+
+[actions.FLOOD_AVOID_LOW_ROADS]
+text = "Avoid low-lying roads, subways and underpasses. Keep documents, medicines and a charged phone ready."
+
+[actions.FLOOD_MOVE_UP]
+text = "If water starts to enter, move people, documents and medicines to a higher floor or the nearest shelter. Do not walk or drive through flood water."
+
+[actions.HEAT_LIMIT_SUN]
+text = "Avoid outdoor work from 12:00 to 16:00. Drink water often. Check on elderly neighbours."
+spoken = "Avoid outdoor work from noon to four in the afternoon. Drink water often. Check on elderly neighbours."
+
+[actions.HEAT_STAY_COOL]
+text = "Stay indoors or in shade from 11:00 to 17:00 and drink water often. Seek medical help for dizziness, confusion or hot, dry skin."
+spoken = "Stay indoors or in shade from eleven in the morning to five in the evening, and drink water often. Seek medical help for dizziness, confusion or hot, dry skin."
+
+[actions.ALL_CLEAR]
+text = "The earlier alert for this ward has ended. Keep watching for new updates."
+
+[pictograms]
+no_underpass = "Avoid underpasses"
+ready_bag = "Keep documents ready"
+move_up = "Move to a higher floor"
+no_wading = "Don't walk through water"
+avoid_noon = "Avoid the midday sun"
+water = "Drink water often"
+shade = "Stay in the shade"
+doctor = "Dizzy? Get medical help"
+all_clear = "Alert ended"

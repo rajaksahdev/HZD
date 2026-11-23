@@ -270,6 +270,26 @@ footer {
   color: var(--bg);
 }
 
+/* Stage 16: alert text, voice and picture card */
+.toggle.small {
+  margin: 0 0 8px;
+}
+.toggle.small button {
+  padding: 3px 10px;
+  font-size: 0.8rem;
+}
+.alert-words {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.alert-words audio {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 6px 0 4px;
+}
+
 /* Stage 12: facilities, routes and impact */
 .dot {
   display: inline-block;

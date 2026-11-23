@@ -31,14 +31,16 @@ today's flood and heat runs, hindcasts of 19 August 2025 (flood) and 23 October 
 the Stage 7 replays, the Stage 10 landslide model, the Stage 11 blend and trust levels and the
 Stage 12 population, shelters, hospitals and routes, the Stage 13 alert engine on the
 replayed 19 Aug 2025 runs, one poll of the official SACHET feed, and the Stage 15 landslide rain
-levels, today's landslide run and an 18 July 2021 landslide hindcast with its routes. Every
-model it trains is registered as an MLflow version. It then checks that the API answers for all
-24 wards, that flood, heat and landslide runs each have people at risk and routes, that every
-model on disk is a registered version, and that the map is built. Steps already built are
+levels, today's landslide run and an 18 July 2021 landslide hindcast with its routes, and the
+Stage 16 heat alerts of 23 October 2025 with one of them in English, Hindi and Marathi, as
+text, picture cards and audio. Every model it trains is registered as an MLflow version. It
+then checks that the API answers for all 24 wards, that flood, heat and landslide runs each
+have people at risk and routes, that every model on disk is a registered version, that one
+alert renders in three languages with audio, and that the map is built. Steps already built are
 skipped, so an interrupted run resumes; `--force` rebuilds all, `--skip-replay` leaves out
-Stage 7. The first run downloads about 500 MB (Stage 15 added 240 MB of IMD years) and should
-take 35 to 40 minutes (estimated, not yet timed on a fresh clone); if a download fails,
-run it again. Reports from a demo run go to `data/demo/`.
+Stage 7. The first run downloads about 935 MB (Stage 15 added 240 MB of IMD years, Stage 16
+435 MB of voices) and should take 40 to 45 minutes (estimated, not yet timed on a fresh clone);
+if a download fails, run it again. Reports from a demo run go to `data/demo/`.
 Results and limits: `docs/report_sem1.md` (Semester 1), `docs/report_sem2.md` (Semester 2).
 
 ## Data pipeline (Stage 1)
@@ -372,6 +374,37 @@ mlflow ui --backend-store-uri sqlite:///data/mlflow/mlflow.db       # browse the
   store in `data/mlflow/`, nothing sent anywhere. `--sync` registers files trained before.
 - **Semester 2 report:** `docs/report_sem2.md`.
 
+## Alert templates, voice and picture cards (Stage 16)
+
+```bash
+python -m alerts.render --check                         # templates complete? reviewed?
+python -m alerts.render --samples --audio               # every kind of message, 3 languages
+python -m alerts.render --alert ALERT_ID --audio        # one sent alert -> data/alerts/rendered/
+python -m alerts.render --sheet mr --out docs/review/mr.md       # sheet for a native speaker
+python -m alerts.render --sign-off mr --reviewer "NAME"          # after their changes are in
+python -m alerts.engine --run RUN_ID --hazard heat --at 2025-10-22T18:00+05:30   # a hindcast
+```
+
+- **Templates** (`alerts/templates/`): English (the source), Hindi and Marathi, with the same
+  keys, plus ward names in Devanagari and the best-known area of each ward. The signed alert
+  carries only an action code; `alerts/render.py` turns it into a headline, validity,
+  instruction, notes and a separate spoken text with numbers in words.
+- **Review:** a sign-off records the reviewer and a SHA-256 of the language's templates; any
+  later edit undoes it. TEST alerts render in all three languages, marked "not yet checked";
+  live alerts only in English and signed-off languages. **Hindi and Marathi are drafts: not
+  reviewed yet** (sheets in `docs/review/`).
+- **Voice:** Meta MMS-TTS (`facebook/mms-tts-eng`, `-hin`, `-mar`) on the CPU, downloaded once
+  (about 435 MB) into `data/hf/`, offline afterwards; licence CC BY-NC 4.0. About 9 s to make
+  35 s of audio; cached in `data/alerts/audio/`. `start.sh` installs the CPU-only PyTorch.
+- **Picture cards** (`alerts/card.py`): a portrait SVG per message and language: the level
+  written and coloured, a hazard picture, action pictures with captions, the instruction,
+  emergency numbers, TEST watermark.
+- **CAP:** one `<info>` per language (en-IN, hi-IN, mr-IN); checked against the OASIS schema.
+- **API and map:** `GET /v1/alerts/{id}/text?lang=`, `/card.svg?lang=`, `/audio.wav?lang=`,
+  `GET /v1/languages`; the alerts list on the map has an English / हिन्दी / मराठी switch
+  (`?lang=mr`) with the text, an audio player and the picture card.
+- Details, the Whisper listening check and limits: `docs/templates.md`.
+
 ## Layout
 
 ```
@@ -387,14 +420,17 @@ models/     forecast.py (bias correction and skill scores), tide.py (harmonic ti
             vulnerability, people at risk, routes), landslide_risk.py (landslide risk per
             ward: susceptibility and three-day rain), registry.py (model versions in MLflow)
 alerts/     keys.py (Ed25519), operators.py (two-factor login), engine.py (rules, messages,
-            false-alarm targets), cap.py (CAP 1.2 export)
+            false-alarm targets), cap.py (CAP 1.2 export), render.py (text in three languages,
+            review sign-off), voice.py (MMS-TTS speech), card.py (picture cards),
+            templates/ (en, hi, mr and ward names)
 web/        the map (React + MapLibre)
 assistant/  later stages
 labels/     flood_events.csv, the hand-kept flood label table
 docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,
             flood_model.md, replay.md, report_sem1.md (Semester 1 report), heat.md,
             landslide.md, blend.md and blend_reliability.svg, impact.md, alerts.md,
-            official.md, landslide_risk.md, report_sem2.md (Semester 2 report)
+            official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
+            review/ (sheets for native speakers)
 data/       raw and processed files, not committed
 ```
 

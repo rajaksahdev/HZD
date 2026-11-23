@@ -14,6 +14,10 @@ GET /v1/alerts?hazard=&ward_id=&at=   signed alerts active now (or at a time)
 GET /v1/alerts/{alert_id}       every signed message of one alert, in sequence
 GET /v1/alerts/{alert_id}/cap   the latest (or ?sequence=) message as CAP 1.2 XML
 GET /v1/alert-keys              public keys to check alert signatures (Ed25519)
+GET /v1/alerts/{alert_id}/text?lang=&sequence=       the message in en, hi or mr (Stage 16)
+GET /v1/alerts/{alert_id}/card.svg?lang=&sequence=   its picture and colour card
+GET /v1/alerts/{alert_id}/audio.wav?lang=&sequence=  its spoken version (MMS-TTS, made once)
+GET /v1/languages               alert languages and whether a native speaker signed them off
 GET /v1/official-alerts?at=&ward_id=   SACHET (NDMA) alerts in force for the 24 wards, the
                                 latest from Maharashtra, and how fresh the feed is (Stage 14)
 
@@ -31,16 +35,19 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import OperationalError
 
+from alerts import card, render, voice
 from alerts.engine import cap_xml, messages
 from api.db import engine
 from api.schemas import (
     SCHEMA_VERSION,
     Alert,
+    AlertText,
     Hazard,
     Route,
     Severity,
@@ -633,6 +640,78 @@ def alert_cap(conn: Conn, alert_id: str, sequence: int | None = Query(None, ge=1
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
     return Response(xml, media_type="application/xml")
+
+
+# --- Alert text, cards and voice (Stage 16) -------------------------------------------------
+
+Lang = Annotated[str, Query(pattern="^(en|hi|mr)$", description="en, hi or mr")]
+Seq = Annotated[int | None, Query(ge=1, description="default: the latest message")]
+
+
+def _message(conn: Connection, alert_id: str, sequence: int | None) -> Alert:
+    history = messages(conn, alert_id) if has_table(conn, "alert_messages") else []
+    chosen = [m for m in history if sequence in (None, m.sequence)]
+    if not chosen:
+        raise HTTPException(404, f"no alert message {alert_id} {sequence or ''}".strip())
+    return chosen[-1]
+
+
+def _rendered(alert: Alert, lang: str) -> AlertText:
+    try:
+        return render.render(alert, lang)
+    except render.UnreviewedLanguage as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/v1/languages")
+def languages():
+    out = []
+    for lang in render.LANGUAGES:
+        reviewed, status = render.review_status(lang)
+        out.append(
+            {
+                "code": lang,
+                "name": render.templates(lang)["language"]["name"],
+                "reviewed": reviewed,
+                "status": status,
+                "source": lang == render.SOURCE,
+                "template_sha256": render.sha256(lang),
+                "voice": render.voice_model(lang),
+            }
+        )
+    return {"languages": out, "voice_installed": voice.available()}
+
+
+@app.get("/v1/alerts/{alert_id}/text", response_model=AlertText)
+def alert_text(conn: Conn, alert_id: str, lang: Lang = "en", sequence: Seq = None):
+    return _rendered(_message(conn, alert_id, sequence), lang)
+
+
+@app.get("/v1/alerts/{alert_id}/card.svg")
+def alert_card(conn: Conn, alert_id: str, lang: Lang = "en", sequence: Seq = None):
+    alert = _message(conn, alert_id, sequence)
+    return Response(card.svg(alert, _rendered(alert, lang)), media_type="image/svg+xml")
+
+
+@app.get("/v1/alerts/{alert_id}/audio.wav")
+def alert_audio(conn: Conn, alert_id: str, lang: Lang = "en", sequence: Seq = None):
+    """The spoken message. The first request for a text makes the audio (a few seconds; the
+    first ever downloads the voice, about 145 MB); later ones are read from disk."""
+    text_ = _rendered(_message(conn, alert_id, sequence), lang)
+    if not voice.available():
+        raise HTTPException(503, "voice not installed: torch and transformers are missing")
+    try:
+        path = voice.speak(text_.speech, lang, render.voice_model(lang))
+    except OSError as exc:  # no network and the voice not downloaded yet
+        raise HTTPException(503, f"voice not available: {exc}") from exc
+    return FileResponse(
+        path,
+        media_type="audio/wav",
+        filename=f"{alert_id}-{lang}.wav",
+        content_disposition_type="inline",
+    )
 
 
 # --- Official alerts (Stage 14) -------------------------------------------------------------
