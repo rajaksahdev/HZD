@@ -26,7 +26,7 @@ LON0, LAT0 = 72.85, 19.05
 DEG = 1 / 111.0  # about 1 km of latitude
 
 
-def toy_roads(low_lying=("B", "C")) -> impact.Roads:
+def toy_roads(low_lying=("B", "C"), hillside=()) -> impact.Roads:
     coords = {
         "A": (LON0, LAT0),
         "B": (LON0, LAT0 + DEG),
@@ -48,6 +48,7 @@ def toy_roads(low_lying=("B", "C")) -> impact.Roads:
     edges["ward_id"] = ["X", "X", "Y", "Y"]
     edges["low_lying"] = [(u in low_lying and v in low_lying) for u, v in lengths]
     edges["near_spot"] = False
+    edges["hillside"] = [(u in hillside and v in hillside) for u, v in lengths]
     return impact.Roads(graph, nodes, xy, lonlat, edges, cKDTree(xy))
 
 
@@ -85,6 +86,15 @@ def test_nothing_is_avoided_in_yellow_wards_or_heat_runs():
     roads = toy_roads(low_lying=("A", "B", "C", "D"))
     assert roads.avoided({"X": Severity.YELLOW, "Y": Severity.YELLOW}, Hazard.FLOOD).empty
     assert roads.avoided({"X": Severity.RED, "Y": Severity.RED}, Hazard.HEAT).empty
+
+
+def test_landslide_runs_avoid_roads_below_hillsides_not_low_ones():
+    roads = toy_roads(low_lying=("A", "B", "C", "D"), hillside=("A", "B"))
+    avoid = roads.avoided({"X": Severity.ORANGE, "Y": Severity.ORANGE}, Hazard.LANDSLIDE)
+    assert list(zip(avoid["u"], avoid["v"], strict=True)) == [("A", "B")]
+    found = impact.reach(roads, shelter_at("C", roads), avoid)
+    assert found.paths["A"] == ["A", "D", "C"] and found.to("A") == pytest.approx(3000, abs=1)
+    assert roads.avoided({"X": Severity.YELLOW}, Hazard.LANDSLIDE).empty
 
 
 def test_reach_does_not_change_the_shared_graph():
@@ -194,12 +204,14 @@ def test_ward_table_sums_people_and_shares():
             "people": [100.0, 300.0],
             "ward_id": ["X", "X"],
             "low_lying": [True, False],
+            "hillside": [False, True],
         }
     )
     table = impact.ward_table(wards, cells, np.array([500.0, 1500.0]), np.array([np.inf, 1000.0]))
     row = table.loc["X"]
     assert row["population"] == 400
     assert row["low_lying_pop"] == 100 and row["low_lying_share"] == 0.25
+    assert row["hillside_pop"] == 300 and row["hillside_share"] == 0.75
     assert row["shelter_km"] == pytest.approx((100 * 0.5 + 300 * 1.5) / 400, abs=0.01)
     assert row["shelter_far_share"] == 0.75
     assert row["hospital_km"] == 1.0  # the unreachable cell is left out of the mean
@@ -242,8 +254,8 @@ def run_info() -> main.RunInfo:
 
 
 VULN = {
-    "X": {"population": 1000, "low_lying_pop": 200, "vulnerability_index": 0.5},
-    "Y": {"population": 500, "low_lying_pop": 0, "vulnerability_index": 1.0},
+    "X": {"population": 1000, "low_lying_pop": 200, "hillside_pop": 50, "vulnerability_index": 0.5},
+    "Y": {"population": 500, "low_lying_pop": 0, "hillside_pop": 0, "vulnerability_index": 1.0},
 }
 
 
@@ -258,6 +270,8 @@ def test_impact_rows_use_low_lying_people_for_flood_and_everyone_for_heat():
     assert y.probability is None and y.people_at_risk is None  # no risk row for Y
     heat = main.impact_rows(Hazard.HEAT, None, [], VULN, {})
     assert heat[0].exposed == 1000
+    slide = main.impact_rows(Hazard.LANDSLIDE, None, [ward_risk("X", 0.5)], VULN, {})
+    assert (slide[0].exposed, slide[0].people_at_risk) == (50, 25)
 
 
 def test_route_warnings_when_routes_ignore_the_run():
@@ -267,6 +281,7 @@ def test_route_warnings_when_routes_ignore_the_run():
     assert "--routes r1" in main.route_warnings(Hazard.FLOOD, run, red, "baseline")[0]
     assert main.route_warnings(Hazard.FLOOD, run, [ward_risk("X", 0.1)], "baseline") == []
     assert main.route_warnings(Hazard.HEAT, run, red, "baseline") == []
+    assert "hillsides" in main.route_warnings(Hazard.LANDSLIDE, run, red, "baseline")[0]
     assert "--build" in main.route_warnings(Hazard.FLOOD, run, red, None)[0]
 
 

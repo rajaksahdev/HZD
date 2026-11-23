@@ -29,13 +29,17 @@ python -m scripts.demo --serve     # build everything missing, check it, open ht
 year, Open-Meteo forecasts for 2024-2025, the tide and rain-correction models, the flood model,
 today's flood and heat runs, hindcasts of 19 August 2025 (flood) and 23 October 2025 (heat),
 the Stage 7 replays, the Stage 10 landslide model, the Stage 11 blend and trust levels and the
-Stage 12 population, shelters, hospitals and routes, and the Stage 13 alert engine on the
-replayed 19 Aug 2025 runs, and one poll of the official SACHET feed. It then
-checks that the
-API answers for all 24 wards and that the map is built. Steps already built are skipped, so an
-interrupted run resumes; `--force` rebuilds all, `--skip-replay` leaves out Stage 7. The first
-run downloads about 265 MB and takes about 30 minutes; if a download fails, run it again. Reports from a demo run go to `data/demo/`.
-Results and limits of the semester: `docs/report_sem1.md`.
+Stage 12 population, shelters, hospitals and routes, the Stage 13 alert engine on the
+replayed 19 Aug 2025 runs, one poll of the official SACHET feed, and the Stage 15 landslide rain
+levels, today's landslide run and an 18 July 2021 landslide hindcast with its routes. Every
+model it trains is registered as an MLflow version. It then checks that the API answers for all
+24 wards, that flood, heat and landslide runs each have people at risk and routes, that every
+model on disk is a registered version, and that the map is built. Steps already built are
+skipped, so an interrupted run resumes; `--force` rebuilds all, `--skip-replay` leaves out
+Stage 7. The first run downloads about 500 MB (Stage 15 added 240 MB of IMD years) and should
+take 35 to 40 minutes (estimated, not yet timed on a fresh clone); if a download fails,
+run it again. Reports from a demo run go to `data/demo/`.
+Results and limits: `docs/report_sem1.md` (Semester 1), `docs/report_sem2.md` (Semester 2).
 
 ## Data pipeline (Stage 1)
 
@@ -226,7 +230,7 @@ python -m models.landslide --report docs/landslide.md    # 1 km cells, spatial s
   landslide cells in the top 10% of land. Land cover and road distance score higher but learn
   where landslides get reported, so they are left out. Details and limits:
   `docs/landslide.md`. Saved: `data/processed/models/landslide_xgb.json` and the map
-  `data/processed/landslide/susceptibility.tif`. Not on the web map yet.
+  `data/processed/landslide/susceptibility.tif`. On the map as landslide risk from Stage 15.
 
 ## Blending and bust detection (Stage 11)
 
@@ -274,9 +278,11 @@ python -m models.impact --routes RUN_ID                      # routes avoiding a
 - **Vulnerability index:** mean rank among the 24 wards of density, share of people on low-lying
   land, and road distance to a shelter and to a hospital (0 to 1, relative).
 - **Impact:** people at risk = probability x people exposed (flood: people on low-lying land;
-  heat: everyone); impact score = people at risk x (0.5 + vulnerability index).
+  heat: everyone; landslide: people on or below hillsides, Stage 15); impact score = people at
+  risk x (0.5 + vulnerability index).
 - **Routes:** in a flood run, segments in orange or red wards that are low-lying or within
-  250 m of a reported waterlogging spot are avoided. Each ward gets a route from its
+  250 m of a reported waterlogging spot are avoided; in a landslide run (Stage 15), segments on
+  or below a hillside. Each ward gets a route from its
   population-weighted centre to the nearest reachable shelter candidate and hospital, or
   "no safe route". `models.risk` computes routes for each new flood run; other runs fall back to
   the baseline routes (nothing avoided) with a warning.
@@ -336,19 +342,50 @@ python -m pipelines.sources.sachet --list     # official alerts stored, newest f
   outlined in dashed blue, the latest Maharashtra messages, English and Marathi headlines as
   published. Details and limits: `docs/official.md`.
 
+## Landslide risk, model versions, Semester 2 wrap-up (Stage 15)
+
+```bash
+python -m models.landslide_risk --fetch                    # IMD years of the landslide catalogue
+python -m models.landslide_risk --thresholds --report docs/landslide_risk.md
+python -m models.landslide_risk --date today               # today's run (TEST unless --live)
+python -m models.landslide_risk --date 2021-07-18 --rain observed   # a hindcast, with routes
+python -m models.registry --list                           # every model version and its scores
+mlflow ui --backend-store-uri sqlite:///data/mlflow/mlflow.db       # browse them
+```
+
+- **Landslide risk per ward** = Stage 10 susceptibility x three-day rain. The rain levels are
+  the amounts that half, a quarter and a tenth of 48 rain-triggered landslides in the catalogue
+  (2009-2017) came with: 124, 222 and 313 mm give yellow, orange and red in wards of high
+  susceptibility, one level lower in moderate wards and two in low ones. Those amounts fall on
+  16.5%, 5.6% and 1.8% of June-September windows, so the signal is real but weak. The two
+  deadly Mumbai landslide days outside the catalogue, 26 July 2005 and 18 July 2021, come out
+  red. Details and limits: `docs/landslide_risk.md`.
+- **Impact and routes for every hazard:** landslide impact counts the people on or below
+  hillsides (about 289,000; slope of 15 degrees or more on the DEM smoothed over 150 m, so
+  towers do not count), and a landslide run with orange or red wards gets routes that keep off
+  roads on or below hillsides there. Heat impact counts everyone; heat routes avoid nothing.
+- **Map:** a third hazard button, Landslide, with three-day rain per ward, people near
+  hillsides and the routes. No landslide alerts: the Stage 13 engine sends flood and heat only.
+- **Model versions (MLflow):** every training command registers its model as a new version
+  when the files change, with its settings, held-out scores and report; the alias `current`
+  marks the version in use, and every risk run names it (for example `flood_xgb v1`). Local
+  store in `data/mlflow/`, nothing sent anywhere. `--sync` registers files trained before.
+- **Semester 2 report:** `docs/report_sem2.md`.
+
 ## Layout
 
 ```
 api/        config, shared schemas (api/schemas.py), database tables, main.py (FastAPI)
 pipelines/  raw store, pilot grid, one fetcher per source (sources/sachet.py: official
             alerts), runner, QC checks, fault detector
-scripts/    load_wards.py, demo.py (the Semester 1 demo end to end)
+scripts/    load_wards.py, demo.py (the demo end to end)
 models/     forecast.py (bias correction and skill scores), tide.py (harmonic tide),
             flood.py (XGBoost flood model), risk.py (risk run for every ward -> PostGIS),
             replay.py (past flood days as if live, lead time), heat.py (heat stress),
             landslide.py (landslide susceptibility, MMR and Raigad), blend.py (model blend,
             trust levels, bust detection), impact.py (population, shelters, hospitals,
-            vulnerability, people at risk, routes)
+            vulnerability, people at risk, routes), landslide_risk.py (landslide risk per
+            ward: susceptibility and three-day rain), registry.py (model versions in MLflow)
 alerts/     keys.py (Ed25519), operators.py (two-factor login), engine.py (rules, messages,
             false-alarm targets), cap.py (CAP 1.2 export)
 web/        the map (React + MapLibre)
@@ -357,7 +394,7 @@ labels/     flood_events.csv, the hand-kept flood label table
 docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,
             flood_model.md, replay.md, report_sem1.md (Semester 1 report), heat.md,
             landslide.md, blend.md and blend_reliability.svg, impact.md, alerts.md,
-            official.md
+            official.md, landslide_risk.md, report_sem2.md (Semester 2 report)
 data/       raw and processed files, not committed
 ```
 

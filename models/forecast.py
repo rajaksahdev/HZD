@@ -29,6 +29,7 @@ import pandas as pd
 import xarray as xr
 
 from api.config import settings
+from models import registry
 from pipelines import store
 
 MODELS = ["ecmwf_ifs025", "gfs_seamless", "icon_seamless"]
@@ -276,6 +277,18 @@ def main(argv: list[str] | None = None) -> int:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(report(table, train, test, args), encoding="utf-8")
         print(f"Report written to {args.report}")
+    corrected = table[table["method"] == "corrected mean"].set_index("threshold_mm")
+    metrics = {f"test_csi_{t:g}mm": corrected.loc[t, "csi"] for t in corrected.index}
+    metrics["test_mae_mm"] = corrected["mae_mm"].iloc[0]
+    version = registry.log(
+        "rain_correction",
+        params={"trained_on": saved["trained_on"], "tested_on": [d.isoformat() for d in args.test]}
+        | {"models": MODELS},
+        metrics=metrics,
+        command="python -m models.forecast " + " ".join(argv if argv is not None else sys.argv[1:]),
+        report=args.report,
+    )
+    print(f"Registered rain_correction v{version}")
     return 0
 
 

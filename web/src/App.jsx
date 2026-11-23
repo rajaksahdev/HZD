@@ -2,19 +2,27 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 
 // Severity colours. Flood bands match SEVERITY_BANDS in models/risk.py; heat bands are the
-// ERA5 1991-2020 percentiles in models/heat.py. Alerts go out from orange (Stage 13).
+// ERA5 1991-2020 percentiles in models/heat.py; landslide bands are the three-day rain of the
+// catalogued landslides in models/landslide_risk.py (Stage 15). Alerts go out from orange
+// (Stage 13) for flood and heat.
 const LEVELS = [
   { key: "red", label: "Red", color: "#c62828" },
   { key: "orange", label: "Orange", color: "#ef6c00" },
   { key: "yellow", label: "Yellow", color: "#f9a825" },
   { key: "green", label: "Green", color: "#2e7d32" },
 ];
+// byValue: rank and show wards by their value (heat index, rain) instead of the probability.
+// exposed / avoids: who the impact counts and which roads a run's routes keep off (Stage 12, 15).
 const HAZARDS = {
   flood: {
+    label: "Flood",
     title: "flood risk",
     ranges: { red: "probability 0.75 and above", orange: "0.50 to 0.75", yellow: "0.25 to 0.50", green: "below 0.25" },
+    exposed: "on low-lying land",
+    avoids: "low-lying or waterlogging-prone road",
   },
   heat: {
+    label: "Heat",
     title: "heat stress",
     ranges: {
       red: "99th percentile and above",
@@ -22,6 +30,24 @@ const HAZARDS = {
       yellow: "90th to 95th",
       green: "below the 90th",
     },
+    byValue: true,
+    valueHeader: "Feels like (max)",
+    showNote: true,
+  },
+  landslide: {
+    label: "Landslide",
+    title: "landslide risk",
+    ranges: {
+      red: "three-day rain only a tenth of catalogued landslides had",
+      orange: "rain a quarter of them had",
+      yellow: "rain half of them had",
+      green: "less rain, or few hillsides (one level lower in moderate wards, two in low)",
+    },
+    byValue: true,
+    valueHeader: "Rain, 3 days",
+    showNote: true,
+    exposed: "on or below hillsides",
+    avoids: "road on or below hillsides",
   },
 };
 const NO_DATA = "#9e9e9e";
@@ -30,7 +56,7 @@ const PLACES = {
   shelter: { label: "Shelter candidate (school, community centre)", color: "#1565c0" },
   hospital: { label: "Hospital", color: "#6a1b9a" },
 };
-const UNSAFE = "#c62828"; // a route that crosses roads likely to flood
+const UNSAFE = "#c62828"; // a route with no way round the roads this run puts at risk
 const OFFICIAL = "#0d47a1"; // outline of wards under an official (SACHET) alert, Stage 14
 const EMPTY = { type: "FeatureCollection", features: [] };
 const COLOR = Object.fromEntries(LEVELS.map((l) => [l.key, l.color]));
@@ -51,11 +77,11 @@ const km = (m) => (m == null ? "—" : `${(m / 1000).toFixed(1)} km`);
 const people = (n) =>
   n == null ? "—" : n >= 100000 ? `${(n / 100000).toFixed(1)} lakh` : n.toLocaleString("en-IN");
 
-function routeText(r) {
+function routeText(r, avoids) {
   if (!r) return "not computed";
   const where = r.facility_name || "unnamed";
   if (r.status === "no_safe_route")
-    return `no safe route: every way out crosses roads likely to flood (usual: ${where}, ${km(r.baseline_m)})`;
+    return `no safe route: every way out crosses ${avoids || "a road at risk"} (usual: ${where}, ${km(r.baseline_m)})`;
   const longer = r.baseline_m != null && r.distance_m > r.baseline_m ? `, usually ${km(r.baseline_m)}` : "";
   return `${where}, ${km(r.distance_m)} by road${longer}`;
 }
@@ -94,9 +120,10 @@ export default function App() {
   const map = useRef(null);
   const [runs, setRuns] = useState([]);
   // ?hazard=heat&run=<run_id> opens a given run, so a past event can be linked to directly.
-  const [hazard, setHazard] = useState(() =>
-    new URLSearchParams(location.search).get("hazard") === "heat" ? "heat" : "flood",
-  );
+  const [hazard, setHazard] = useState(() => {
+    const asked = new URLSearchParams(location.search).get("hazard");
+    return asked in HAZARDS ? asked : "flood";
+  });
   const [runId, setRunId] = useState(() => new URLSearchParams(location.search).get("run") || "");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -130,7 +157,7 @@ export default function App() {
     const url = new URL(location.href);
     if (runId) url.searchParams.set("run", runId);
     else url.searchParams.delete("run");
-    if (hazard === "heat") url.searchParams.set("hazard", "heat");
+    if (hazard !== "flood") url.searchParams.set("hazard", hazard);
     else url.searchParams.delete("hazard");
     history.replaceState(null, "", url);
   }, [runId, hazard]);
@@ -322,8 +349,8 @@ export default function App() {
   const run = data?.run;
   const ageMinutes = run ? Math.max(0, Math.floor((now - new Date(run.data_time)) / 60000)) : null;
   const wards = (data?.features || []).map((f) => f.properties);
-  const isHeat = hazard === "heat";
-  const score = (w) => (isHeat ? w.value : w.probability) ?? -Infinity;
+  const cfg = HAZARDS[hazard];
+  const score = (w) => (cfg.byValue ? w.value : w.probability) ?? -Infinity;
   const ranked = [...wards].sort((a, b) => score(b) - score(a));
   const isAlarm = (w) => /^\w+ risk (RED|ORANGE):/.test(w);
   const alarming = (data?.warnings || []).filter(isAlarm);
@@ -333,7 +360,7 @@ export default function App() {
   ];
   const impactOf = Object.fromEntries((impact?.wards || []).map((w) => [w.ward_id, w]));
   const mine = wardImpact?.wards?.[0];
-  const ranges = HAZARDS[hazard].ranges;
+  const ranges = cfg.ranges;
   const officialHere = (official?.alerts || []).filter((a) => a.wards.includes(picked?.ward_id));
 
   return (
@@ -352,14 +379,14 @@ export default function App() {
 
       <aside className="panel">
         <header>
-          <h1>HazardLens {HAZARDS[hazard].title}</h1>
+          <h1>HazardLens {cfg.title}</h1>
           {run?.is_test && <span className="badge test">TEST</span>}
         </header>
 
         <div className="toggle" role="group" aria-label="Hazard">
           {Object.keys(HAZARDS).map((h) => (
             <button key={h} type="button" aria-pressed={h === hazard} onClick={() => switchHazard(h)}>
-              {h === "flood" ? "Flood" : "Heat"}
+              {HAZARDS[h].label}
             </button>
           ))}
         </div>
@@ -383,9 +410,9 @@ export default function App() {
           <dl className="facts">
             <dt>Valid for</dt>
             <dd>{ist(run.valid_from, false)} (IST day)</dd>
-            <dt>{isHeat ? "Inputs" : "Rain from"}</dt>
+            <dt>{hazard === "heat" ? "Inputs" : "Rain from"}</dt>
             <dd>{rainLabel(run.rain_source)}</dd>
-            {isHeat && run.note && (
+            {cfg.showNote && run.note && (
               <>
                 <dt>Levels</dt>
                 <dd>{run.note}</dd>
@@ -516,8 +543,11 @@ export default function App() {
                   <dt>People</dt>
                   <dd>
                     {people(mine.population)}
-                    {mine.exposed != null && !isHeat && (
-                      <span className="muted"> · {people(mine.exposed)} on low-lying land</span>
+                    {mine.exposed != null && cfg.exposed && (
+                      <span className="muted">
+                        {" "}
+                        · {people(mine.exposed)} {cfg.exposed}
+                      </span>
                     )}
                   </dd>
                   <dt>At risk</dt>
@@ -536,17 +566,17 @@ export default function App() {
                     <span className="dot" style={{ background: PLACES.shelter.color }} />
                     Shelter
                   </dt>
-                  <dd>{routeText(mine.shelter)}</dd>
+                  <dd>{routeText(mine.shelter, cfg.avoids)}</dd>
                   <dt>
                     <span className="dot" style={{ background: PLACES.hospital.color }} />
                     Hospital
                   </dt>
-                  <dd>{routeText(mine.hospital)}</dd>
+                  <dd>{routeText(mine.hospital, cfg.avoids)}</dd>
                   {mine.shelter?.avoided_km > 0 && (
                     <>
                       <dt>Avoided</dt>
                       <dd>
-                        {mine.shelter.avoided_km.toFixed(1)} km of low-lying or waterlogging-prone road
+                        {mine.shelter.avoided_km.toFixed(1)} km of {cfg.avoids || "road at risk"}
                         {mine.shelter.people_cut_off > 0 &&
                           `; ${people(mine.shelter.people_cut_off)} people cannot reach a shelter without using one`}
                       </dd>
@@ -581,7 +611,7 @@ export default function App() {
             ))}
             <li>
               <span className="dash" style={{ borderColor: UNSAFE }} />
-              Route that crosses roads likely to flood
+              Route with no way round the roads at risk in this run
             </li>
             <li>
               <span className="dash" style={{ borderColor: OFFICIAL }} />
@@ -597,7 +627,7 @@ export default function App() {
               <tr>
                 <th>Ward</th>
                 <th>Level</th>
-                <th className="num">{isHeat ? "Feels like (max)" : "Probability"}</th>
+                <th className="num">{cfg.byValue ? cfg.valueHeader : "Probability"}</th>
                 <th className="num" title="Probability x people exposed">
                   At risk
                 </th>
@@ -612,7 +642,7 @@ export default function App() {
                     {w.severity || "—"}
                   </td>
                   <td className="num">
-                    {isHeat
+                    {cfg.byValue
                       ? w.value != null
                         ? `${w.value.toFixed(1)} ${w.unit || ""}`
                         : "—"

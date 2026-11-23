@@ -41,7 +41,7 @@ import xarray as xr
 
 from api.config import settings
 from api.schemas import Hazard, Severity, Trust, WardRisk
-from models import flood, risk
+from models import flood, registry, risk
 from pipelines import store
 
 NAME = "era5"
@@ -441,7 +441,7 @@ def compute(day: date, source: str = "forecast", now: datetime | None = None, li
         "issued_at": now,
         "data_time": data_time,
         "rain_source": source,
-        "model": "heat_at " + model["created_at"],
+        "model": registry.label("heat", "heat_at"),
         "is_test": not (live and source == "forecast"),
         "note": threshold_text(limits)[:500],
     }
@@ -675,6 +675,17 @@ def main(argv: list[str] | None = None) -> int:
             )
             args.report.write_text(text, encoding="utf-8")
             print(f"Wrote {args.report}")
+        chosen = scored.set_index("key").loc[method]
+        keep = ("mae", "bias", "yellow_pod", "yellow_far", "yellow_csi", "orange_csi")
+        version = registry.log(
+            "heat",
+            params={"method": method, "fitted_on": [p.isoformat() for p in periods[0] + periods[1]]}
+            | {"test": [p.isoformat() for p in periods[2]], "thresholds_c": limits},
+            metrics={f"test_{k}": chosen[k] for k in keep},
+            command="python -m models.heat " + " ".join(argv if argv is not None else sys.argv[1:]),
+            report=args.report,
+        )
+        print(f"Registered heat v{version}")
 
     if args.date:
         day = (

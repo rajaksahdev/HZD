@@ -43,7 +43,7 @@ from sklearn.linear_model import LogisticRegression
 
 from api.config import settings
 from api.schemas import Trust
-from models import forecast
+from models import forecast, registry
 from pipelines import store
 from pipelines.grid import target_coords
 from pipelines.sources import openmeteo
@@ -625,8 +625,8 @@ def ward_trust(fields: list[np.ndarray]) -> pd.Series | None:
 
     model = load_model()
     points = flood.ward_points()
-    if not fields:
-        return pd.Series(Trust.HIGH, index=points.index)
+    if not fields:  # object dtype: pandas 3 would store the Trust values as plain strings
+        return pd.Series(Trust.HIGH, index=points.index, dtype=object)
     if model is None:
         return None
     lons, lats = target_coords()
@@ -637,7 +637,7 @@ def ward_trust(fields: list[np.ndarray]) -> pd.Series | None:
     lat = xr.DataArray(points["lat"].values, dims="ward")
     lon = xr.DataArray(points["lon"].values, dims="ward")
     codes = grid.sel(lat=lat, lon=lon, method="nearest").values
-    return pd.Series([LEVELS[int(c)] for c in codes], index=points.index)
+    return pd.Series([LEVELS[int(c)] for c in codes], index=points.index, dtype=object)
 
 
 # --- Report -----------------------------------------------------------------------------------
@@ -1125,6 +1125,17 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(f"Saved {MODEL_PATH}")
         print(f"Wrote {args.report} and {plot}")
+        trust = trust_table(h).set_index("trust")
+        metrics = {f"bust_rate_{t}": trust.loc[t, "bust_rate"] for t in trust.index}
+        metrics |= {f"share_{t}": trust.loc[t, "share"] for t in trust.index}
+        version = registry.log(
+            "blend",
+            params={k: v for k, v in final.items() if k not in ("rain", "heat")},
+            metrics=metrics,
+            command=command,
+            report=args.report,
+        )
+        print(f"Registered blend v{version}")
     return 0
 
 

@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from api.config import settings
+from models import registry
 from pipelines import store
 from pipelines.sources import tide as tide_source
 
@@ -251,6 +252,15 @@ def main(argv: list[str] | None = None) -> int:
             f"daily high tide error {c['daily_high_mae_m']:.3f} m "
             f"(observed range {c['obs_range_m']:.2f} m)"
         )
+    check_scores = {k: v for k, v in model.get("check", {}).items() if k != "period"}
+    version = registry.log(
+        "tide",
+        params={"fitted_on": model["fitted_on"], "fitted_hours": model["fitted_hours"]}
+        | {"check_period": model.get("check", {}).get("period")},
+        metrics=check_scores,
+        command="python -m models.tide " + " ".join(argv if argv is not None else sys.argv[1:]),
+    )
+    print(f"Registered tide v{version}")
     return 0
 
 

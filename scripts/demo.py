@@ -19,13 +19,18 @@ skipped, so an interrupted run resumes):
   today     today's data, today's flood and heat runs, and two hindcasts: flood on
             19 Aug 2025, heat on 23 Oct 2025 (Stages 6 and 9)
   replay    archived forecasts and the five replayed flood days (Stage 7)
-  landslide landslide catalog, terrain for MMR and Raigad, susceptibility model (Stage 10)
-  impact    population, hospitals, shelter candidates, roads; vulnerability per ward and routes
-            for the hindcast (Stage 12)
+  landslide landslide catalog, terrain for MMR and Raigad, susceptibility model (Stage 10),
+            and the three-day rain levels from the catalogued landslides (Stage 15)
+  impact    population, hospitals, shelter candidates, roads; vulnerability per ward, people
+            near hillsides, and routes for the flood hindcast (Stages 12 and 15)
+  slides    today's landslide run, the 18 Jul 2021 landslide hindcast and its routes, which
+            keep off roads below hillsides (Stage 15)
   alerts    signing key, false-alarm shares per ward on the 2024-2025 replays, and the
             replayed 19 Aug 2025 runs through the alert engine as issued (Stage 13)
   official  one poll of SACHET, NDMA's official alert feed (Stage 14)
-  check    the API answers for every ward and the map is built
+  registry  every trained model registered as an MLflow version (Stage 15)
+  check     the API answers for every ward, flood, heat and landslide runs have impact and
+            routes, every model is registered, and the map is built
 
 Reports from the demo go to data/demo/, not docs/, so a demo run never changes committed files.
 Needs no accounts. Every run it saves is marked TEST: the demo never passes --live.
@@ -47,6 +52,7 @@ OUT = settings.data_dir / "demo"
 MODELS = settings.processed_dir / "models"
 HINDCAST_DAY = "2025-08-19"
 HEAT_DAY = "2025-10-23"  # the hottest day of 2025 in ERA5
+SLIDE_DAY = "2021-07-18"  # Chembur and Vikhroli landslides (news); outside the catalogue
 HEAT_DATA = (date(2024, 1, 31), date(2025, 12, 31))  # forecasts: ECMWF archive from Feb 2024
 HEAT_SPLIT = (
     ("--train", "2024-02-01", "2024-07-31"),
@@ -161,16 +167,34 @@ def today() -> None:  # always runs: today changes every day
 
 
 def landslide_done() -> bool:
-    return (MODELS / "landslide_xgb.json").exists()
+    return (MODELS / "landslide_xgb.json").exists() and (MODELS / "landslide_trigger.json").exists()
 
 
 def landslide() -> None:
     run("models.landslide", "--fetch")
     run("models.landslide", "--report", (OUT / "landslide.md").as_posix())
+    run("models.landslide_risk", "--fetch")
+    run("models.landslide_risk", "--thresholds", "--report", (OUT / "landslide_risk.md").as_posix())
+
+
+def slide_hindcast() -> str | None:
+    from models import risk
+
+    prefix = f"landslide-observed-{SLIDE_DAY.replace('-', '')}"
+    found = [r["run_id"] for r in risk.list_runs() if r["run_id"].startswith(prefix)]
+    return found[0] if found else None
+
+
+def slides() -> None:  # always runs: today changes every day
+    run("models.landslide_risk", "--date", "today")
+    if slide_hindcast() is None:  # its routes are computed with it (red wards)
+        run("models.landslide_risk", "--date", SLIDE_DAY, "--rain", "observed")
 
 
 def impact_done() -> bool:
-    return (settings.processed_dir / "impact" / "ward_vulnerability.csv").exists()
+    path = settings.processed_dir / "impact" / "ward_vulnerability.csv"
+    # Stage 15 added people near hillsides: a table built before that is rebuilt
+    return path.exists() and "hillside_pop" in path.read_text(encoding="utf-8").splitlines()[0]
 
 
 def impact() -> None:
@@ -210,6 +234,10 @@ def alerts() -> None:
 
 def official() -> None:
     run("pipelines.sources.sachet")
+
+
+def models_registered() -> None:  # cheap: logs only files that differ from the current version
+    run("models.registry", "--sync", "--list")
 
 
 def blend_done() -> bool:
@@ -277,11 +305,58 @@ def check() -> list[str]:
     )
     if not theirs.get("last_fetch"):
         problems.append("Stage 14: the official SACHET feed was never fetched")
+    problems += check_heat_and_landslide(client)
+    problems += check_registry()
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
         problems.append("the API does not serve the built map at /")
     return problems
+
+
+def check_heat_and_landslide(client) -> list[str]:
+    """Stage 15: heat and landslide risk with impact and routes, as for floods."""
+    problems = []
+    heat = client.get("/v1/impact", params={"hazard": "heat"}).json()
+    hot = [w for w in heat.get("wards", []) if w.get("people_at_risk") is not None]
+    routed = [w for w in hot if (w.get("hospital") or {}).get("facility_name")]
+    print(
+        f"  heat impact: {len(hot)} wards with people at risk, {len(routed)} with a hospital "
+        f"route ({heat.get('routes_run_id')})"
+    )
+    if len(hot) != 24 or len(routed) != 24:
+        problems.append("Stage 15: heat run without people at risk or routes for all 24 wards")
+    today = client.get("/v1/wards", params={"hazard": "landslide"}).json()
+    rated = [f["properties"] for f in today["features"] if f["properties"].get("value") is not None]
+    print(f"  landslide run: {(today.get('run') or {}).get('run_id')}, {len(rated)} wards rated")
+    if len(rated) != 24:
+        problems.append(f"the current landslide run rates {len(rated)} wards, expected 24")
+    hindcast = slide_hindcast()
+    if hindcast is None:
+        return problems + [f"Stage 15: no landslide hindcast for {SLIDE_DAY}"]
+    slide = client.get("/v1/impact", params={"run_id": hindcast}).json()
+    levels = pd.Series([w["severity"] for w in slide["wards"]]).value_counts().to_dict()
+    near = sum(w.get("exposed") or 0 for w in slide["wards"])
+    at_risk = sum(w.get("people_at_risk") or 0 for w in slide["wards"])
+    print(
+        f"  landslide {SLIDE_DAY}: {levels}; {near:,} people near hillsides, {at_risk:,} at "
+        f"risk; routes from {slide.get('routes_run_id')}"
+    )
+    if slide.get("routes_run_id") != hindcast:
+        problems.append(f"Stage 15: the {SLIDE_DAY} landslide routes do not avoid hillside roads")
+    if not near:
+        problems.append("Stage 15: no people near hillsides (rebuild: python -m models.impact)")
+    return problems
+
+
+def check_registry() -> list[str]:
+    """Stage 15: every model on disk is the current MLflow version of its name."""
+    from models import registry
+
+    labels = {name: registry.label(name) for name in registry.MODELS}
+    print("  models: " + ", ".join(labels.values()))
+    loose = [n for n, label in labels.items() if label.endswith("(unregistered)")]
+    return [f"Stage 15: not registered in MLflow: {', '.join(loose)}"] if loose else []
 
 
 def check_alerts(client) -> list[str]:
@@ -332,8 +407,10 @@ STEPS = [
     ("replay", lambda: False, replay),
     ("landslide", landslide_done, landslide),
     ("impact", impact_done, impact),
+    ("slides", lambda: False, slides),
     ("alerts", alerts_done, alerts),
     ("official", lambda: False, official),
+    ("registry", lambda: False, models_registered),
 ]
 
 

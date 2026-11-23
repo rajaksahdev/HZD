@@ -173,3 +173,17 @@ def test_warnings_name_low_trust_wards_and_show_the_flood_caveat_only_with_a_lev
     assert out[-1] == (
         "Low trust in A: the rain forecast models disagree. Treat levels there as indicative."
     )
+
+
+def test_ward_trust_keeps_trust_values_under_pandas_3(monkeypatch):
+    """pandas 3 stores a Series of str enums as plain strings unless told otherwise; the run's
+    trust note then failed on today's forecast runs (found in Stage 15)."""
+    from models import risk
+
+    points = pd.DataFrame({"lat": [19.0, 19.1], "lon": [72.85, 72.9]}, index=["A", "S"])
+    monkeypatch.setattr(flood, "ward_points", lambda: points)
+    monkeypatch.setattr(blend, "load_model", lambda: None)
+    trust = blend.ward_trust([])  # every window observed: high
+    assert all(isinstance(t, Trust) for t in trust)
+    assert risk.trust_note(trust) == "Trust: 2 high"
+    assert risk.trust_note(pd.Series(["low", "high", "low"])) == "Trust: 1 high, 2 low"

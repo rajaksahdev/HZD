@@ -34,7 +34,7 @@ import xarray as xr
 from xgboost import XGBClassifier
 
 from api.config import settings
-from models import tide
+from models import registry, tide
 from pipelines import labels, store
 
 STATIC_PATH = settings.processed_dir / "static" / "ward_features.csv"
@@ -608,6 +608,18 @@ def main(argv: list[str] | None = None) -> int:
         )
         args.report.write_text(text, encoding="utf-8")
         print(f"Wrote {args.report}")
+    final_row = results.set_index("method").loc["XGBoost, all"]
+    metrics = {k: final_row[k] for k in ("hits", "misses", "false_alarms", "pod", "far", "csi")}
+    for found in counts:
+        metrics |= {f"{k}_{found['year']}": v for k, v in found.items() if k != "year"}
+    version = registry.log(
+        "flood",
+        params=json.loads(META_PATH.read_text(encoding="utf-8")) | {"test_from": args.test_from},
+        metrics=metrics,
+        command="python -m models.flood " + " ".join(argv if argv is not None else sys.argv[1:]),
+        report=args.report,
+    )
+    print(f"Registered flood v{version}")
     return 0
 
 

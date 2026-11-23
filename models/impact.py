@@ -26,16 +26,20 @@ Vulnerability  Four indicators per ward, each turned into its rank among the 24 
             distance to the nearest shelter candidate, and to the nearest hospital. The index
             orders wards; it says nothing about absolute need. No open data per ward on income,
             age, housing or slums was found.
+Hillsides   (Stage 15) Land with a slope of 15 degrees or more on the DEM median-filtered
+            over 150 m, so single towers in the surface model do not count as hills, and the
+            land within about 60 m of it (on or below the slope).
 Impact      For a risk run: people at risk = probability x people exposed (flood: people on
-            low-lying land; heat: everyone in the ward). Impact score = people at risk x
-            (0.5 + vulnerability), so the most vulnerable ward weighs up to three times the
-            least.
-Routes      In a flood run, a road segment is avoided when its ward is orange or red and the
+            low-lying land; heat: everyone in the ward; landslide: people on or below
+            hillsides). Impact score = people at risk x (0.5 + vulnerability), so the most
+            vulnerable ward weighs up to three times the least.
+Routes      A road segment is avoided when its ward is orange or red and, in a flood run, the
             segment's midpoint is on low-lying land or within 250 m of a reported waterlogging
-            spot (flood labels, medium confidence). Routes start at the junction nearest each
-            ward's population-weighted centre and end at the nearest shelter candidate or
-            hospital reachable without avoided segments. Heat runs avoid nothing. "baseline"
-            is the run id for routes that avoid nothing; the API falls back to it.
+            spot (flood labels, medium confidence); in a landslide run, on or below a hillside.
+            Routes start at the junction nearest each ward's population-weighted centre and end
+            at the nearest shelter candidate or hospital reachable without avoided segments.
+            Heat runs avoid nothing. "baseline" is the run id for routes that avoid nothing;
+            the API falls back to it.
 
 python -m models.impact --fetch                               population, facilities, roads
 python -m models.impact --build --report docs/impact.md       vulnerability per ward -> PostGIS
@@ -61,6 +65,7 @@ import requests
 from pyproj import Transformer
 from rasterio.windows import from_bounds
 from rasterio.windows import transform as window_transform
+from scipy import ndimage
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point
 from sqlalchemy import delete, select, text, update
@@ -77,6 +82,9 @@ ROAD_BUFFER_M = 1000  # road network beyond the ward edge, so routes may leave a
 MAX_SNAP_M = 300  # facilities further than this from any junction are outside the network
 LOW_LYING_M = static.LOW_LYING_M
 SPOT_RADIUS_M = 250
+HILL_SLOPE_DEG = 15.0
+HILL_SMOOTH_PX = 5  # DEM pixels (about 30 m): a 150 m median filter removes single towers
+HILL_NEAR_PX = 2  # land within about 60 m of a hillside is on or below it
 AVOID_LEVELS = (Severity.ORANGE, Severity.RED)
 SHELTER_FAR_KM = 1.0
 HOSPITAL_FAR_KM = 2.0
@@ -249,8 +257,34 @@ def elevation_at(lon, lat) -> np.ndarray:
     return out
 
 
+@lru_cache(maxsize=1)
+def _hillside() -> np.ndarray:
+    """DEM pixels on or within HILL_NEAR_PX of a hillside (see the module notes)."""
+    heights, transform = _dem()
+    dx, dy = static.cell_size_m(
+        transform, float(np.mean(static._bounds(static.load_wards())[1::2]))
+    )
+    smooth = ndimage.median_filter(heights, size=HILL_SMOOTH_PX)
+    hill = static.slope_degrees(smooth, dx, dy) >= HILL_SLOPE_DEG
+    return ndimage.binary_dilation(hill, iterations=HILL_NEAR_PX)
+
+
+def on_hillside(lon, lat) -> np.ndarray:
+    """True where a point is on or below a hillside; False outside the DEM."""
+    near = _hillside()
+    _, transform = _dem()
+    lon, lat = np.asarray(lon, dtype="float64"), np.asarray(lat, dtype="float64")
+    col = np.floor((lon - transform.c) / transform.a).astype(int)
+    row = np.floor((lat - transform.f) / transform.e).astype(int)
+    inside = (row >= 0) & (row < near.shape[0]) & (col >= 0) & (col < near.shape[1])
+    out = np.zeros(lon.shape, dtype=bool)
+    out[inside] = near[row[inside], col[inside]]
+    return out
+
+
 def population_cells(wards: gpd.GeoDataFrame) -> pd.DataFrame:
-    """Populated cells inside the wards: lon, lat, x, y (metres), people, ward_id, low_lying."""
+    """Populated cells inside the wards: lon, lat, x, y (metres), people, ward_id, low_lying,
+    hillside."""
     with rasterio.open(_need(population_path())) as src:
         people = src.read(1)
         transform = src.transform
@@ -269,6 +303,7 @@ def population_cells(wards: gpd.GeoDataFrame) -> pd.DataFrame:
             "people": people[rows, cols].astype("float64"),
             "ward_id": wards["ward_id"].to_numpy()[labels[rows, cols] - 1],
             "low_lying": elevation < LOW_LYING_M,
+            "hillside": on_hillside(lon, lat),
         }
     )
 
@@ -401,7 +436,7 @@ class Roads:
     nodes: np.ndarray  # node ids, in the order of xy
     xy: np.ndarray  # (n, 2) metres
     lonlat: np.ndarray  # (n, 2)
-    edges: pd.DataFrame  # u, v, length, ward_id, low_lying, near_spot
+    edges: pd.DataFrame  # u, v, length, ward_id, low_lying, near_spot, hillside
     tree: cKDTree
 
     @classmethod
@@ -425,6 +460,7 @@ class Roads:
         mid_lon = np.array([p.x for p in mids])
         mid_lat = np.array([p.y for p in mids])
         edges["low_lying"] = elevation_at(mid_lon, mid_lat) < LOW_LYING_M
+        edges["hillside"] = on_hillside(mid_lon, mid_lat)
         edges["near_spot"] = False
         if spots is not None and len(spots):
             sx, sy = TO_METRIC.transform(spots["lon"].to_numpy(), spots["lat"].to_numpy())
@@ -445,12 +481,17 @@ class Roads:
         return self.nodes[idx], dist
 
     def avoided(self, levels: dict[str, Severity], hazard: Hazard) -> pd.DataFrame:
-        """Segments to keep off: in an orange or red ward, low-lying or near a waterlogging spot."""
-        if hazard != Hazard.FLOOD or not levels:
-            return self.edges.iloc[0:0]
-        bad = {w for w, level in levels.items() if level in AVOID_LEVELS}
+        """Segments to keep off in an orange or red ward: for a flood, low-lying or near a
+        waterlogging spot; for a landslide, on or below a hillside. Nothing for heat."""
         e = self.edges
-        return e[e["ward_id"].isin(bad) & (e["low_lying"] | e["near_spot"])]
+        if hazard == Hazard.FLOOD:
+            danger = e["low_lying"] | e["near_spot"]
+        elif hazard == Hazard.LANDSLIDE and "hillside" in e:
+            danger = e["hillside"].astype(bool)
+        else:
+            return e.iloc[0:0]
+        bad = {w for w, level in levels.items() if level in AVOID_LEVELS}
+        return e[e["ward_id"].isin(bad) & danger]
 
 
 def load_roads(wards: gpd.GeoDataFrame | None = None) -> Roads:
@@ -556,6 +597,7 @@ def ward_table(
     for ward_id, group in cells.groupby("ward_id"):
         w = group["people"]
         total = float(w.sum())
+        hill = group["hillside"] if "hillside" in group else pd.Series(False, index=group.index)
 
         def mean_km(column, group=group, w=w):
             ok = np.isfinite(group[column])
@@ -569,6 +611,8 @@ def ward_table(
                 "density_per_km2": round(total / float(area[ward_id])),
                 "low_lying_pop": int(round(float(w[group["low_lying"]].sum()))),
                 "low_lying_share": round(float(w[group["low_lying"]].sum()) / total, 3),
+                "hillside_pop": int(round(float(w[hill].sum()))),
+                "hillside_share": round(float(w[hill].sum()) / total, 3),
                 "shelter_km": round(mean_km("shelter_m"), 2),
                 "hospital_km": round(mean_km("hospital_m"), 2),
                 "shelter_far_share": round(
@@ -840,7 +884,8 @@ def report(inputs: Inputs, table: pd.DataFrame, demo_rows: list[dict], command: 
         f"{len(edges):,} segments ({edges['length'].sum() / 1000:,.0f} km). "
         f"{edges['low_lying'].mean():.0%} of segments have their midpoint below "
         f"{LOW_LYING_M:.0f} m; {int(edges['near_spot'].sum())} are within {SPOT_RADIUS_M} m of "
-        f"one of {len(waterlogging_spots())} reported waterlogging spots.",
+        f"one of {len(waterlogging_spots())} reported waterlogging spots; "
+        f"{edges['hillside'].mean():.1%} are on or below a hillside (Stage 15).",
         "",
         "## Vulnerability per ward",
         "",
@@ -854,6 +899,7 @@ def report(inputs: Inputs, table: pd.DataFrame, demo_rows: list[dict], command: 
                 "People",
                 "Per km²",
                 "Low-lying share",
+                "Near hillsides",
                 "To shelter (km)",
                 f"> {SHELTER_FAR_KM:g} km from shelter",
                 "To hospital (km)",
@@ -861,7 +907,7 @@ def report(inputs: Inputs, table: pd.DataFrame, demo_rows: list[dict], command: 
                 "Index",
             ]
         ),
-        _row(["---"] + ["---:"] * 8),
+        _row(["---"] + ["---:"] * 9),
     ]
     for ward_id, r in table.sort_values("vulnerability_index", ascending=False).iterrows():
         lines.append(
@@ -871,6 +917,7 @@ def report(inputs: Inputs, table: pd.DataFrame, demo_rows: list[dict], command: 
                     f"{int(r['population']):,}",
                     f"{r['density_per_km2']:,.0f}",
                     f"{r['low_lying_share']:.0%}",
+                    f"{r.get('hillside_share', 0):.1%}",
                     f"{r['shelter_km']:.2f}",
                     f"{r['shelter_far_share']:.0%}",
                     f"{r['hospital_km']:.2f}",
@@ -883,7 +930,9 @@ def report(inputs: Inputs, table: pd.DataFrame, demo_rows: list[dict], command: 
         "",
         "Distances are along roads, weighted by where people live. Low-lying share uses the "
         "Copernicus surface model, whose heights include buildings, so it undercounts low "
-        "ground in dense areas.",
+        "ground in dense areas. Near hillsides: people on or within about 60 m of a slope of "
+        f"{HILL_SLOPE_DEG:g} degrees or more (DEM smoothed over 150 m); the landslide exposure. "
+        "It is not part of the index.",
         "",
     ]
     if demo_rows:

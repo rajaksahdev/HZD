@@ -32,8 +32,10 @@ def test_steps_run_inputs_before_models_before_runs():
         "replay",
         "landslide",
         "impact",
+        "slides",  # after landslide (levels) and impact (hillsides, roads)
         "alerts",
         "official",
+        "registry",  # last: registers whatever the steps above trained
     ]
 
 

@@ -20,8 +20,8 @@ GET /v1/official-alerts?at=&ward_id=   SACHET (NDMA) alerts in force for the 24 
 Alerts are only read here: the engine that signs them (alerts/engine.py) runs elsewhere with the
 private key, which this process never opens.
 
-hazard is flood (default) or heat. Without run_id the newest run of that hazard valid now is
-used. Every answer carries the data age and the on-screen
+hazard is flood (default), heat or landslide. Without run_id the newest run of that hazard
+valid now is used. Every answer carries the data age and the on-screen
 warnings (TEST data, stale data, out-of-date validity, wards at orange or red).
 """
 
@@ -112,16 +112,31 @@ def describe_age(minutes: int) -> str:
 RUN_COMMAND = {
     Hazard.FLOOD: "python -m models.risk --date today",
     Hazard.HEAT: "python -m models.heat --date today",
+    Hazard.LANDSLIDE: "python -m models.landslide_risk --date today",
 }
 CAVEAT = {  # shown with every run of the hazard, whatever the forecast trust
     Hazard.FLOOD: (
         "Provisional: the flood labels are unreviewed and the model warns far more often "
         "than a heavy-rain rule. Treat levels as indicative."
     ),
+    Hazard.LANDSLIDE: (
+        "Indicative: susceptibility is on 1 km cells from a news-based catalogue, and the "
+        "levels say how landslide-like the rain is, not the chance of a landslide."
+    ),
 }
 LOW_TRUST = {  # Stage 11: trust is how much the forecast models disagree
     Hazard.FLOOD: "the rain forecast models disagree",
     Hazard.HEAT: "the temperature forecast models disagree",
+    Hazard.LANDSLIDE: "the rain forecast models disagree",
+}
+EXPOSED = {  # ward_vulnerability column of the people each hazard reaches (Stages 12 and 15)
+    Hazard.FLOOD: "low_lying_pop",
+    Hazard.HEAT: "population",
+    Hazard.LANDSLIDE: "hillside_pop",
+}
+AVOIDS = {  # what a run's own routes keep off
+    Hazard.FLOOD: "roads likely to flood",
+    Hazard.LANDSLIDE: "roads on or below hillsides",
 }
 
 
@@ -170,14 +185,15 @@ def impact_rows(
     routes: dict[tuple[str, str], Route],
 ) -> list[WardImpact]:
     """Stage 12: people at risk = probability x people exposed (flood: on low-lying land; heat:
-    everyone); impact score = people at risk x (0.5 + vulnerability index)."""
+    everyone; landslide: on or below hillsides, Stage 15); impact score = people at risk x
+    (0.5 + vulnerability index)."""
     by_ward = {r.ward_id: r for r in risks}
     out = []
     for ward_id in sorted(set(vulnerability) | set(by_ward)):
         v, r = vulnerability.get(ward_id), by_ward.get(ward_id)
         exposed = None
         if v is not None:
-            exposed = v["low_lying_pop"] if hazard == Hazard.FLOOD else v["population"]
+            exposed = v.get(EXPOSED.get(hazard, "population"))
         people = score = None
         if r is not None and exposed is not None:
             people = r.probability * exposed
@@ -208,9 +224,9 @@ def route_warnings(
     if routes_run is None:
         return ["No routes yet. Run: python -m models.impact --build"]
     hot = any(r.severity in WARN_LEVELS for r in risks)
-    if hazard == Hazard.FLOOD and run and hot and routes_run != run.run_id:
+    if hazard in AVOIDS and run and hot and routes_run != run.run_id:
         return [
-            "Routes shown do not avoid roads likely to flood in this run. "
+            f"Routes shown do not avoid {AVOIDS[hazard]} in this run. "
             f"Run: python -m models.impact --routes {run.run_id}"
         ]
     return []

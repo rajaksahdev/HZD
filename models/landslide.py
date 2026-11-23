@@ -53,6 +53,7 @@ from sklearn.model_selection import GroupKFold
 from xgboost import XGBClassifier
 
 from api.config import settings
+from models import registry
 from pipelines import static, store
 from pipelines.sources import imd
 
@@ -248,6 +249,7 @@ def glc_events() -> pd.DataFrame:
             "lon": rows["longitude"],
             "accuracy": rows["location_accuracy"].fillna("unknown"),
             "category": rows["landslide_category"],
+            "trigger": rows.get("landslide_trigger", pd.Series(index=rows.index)).fillna("unknown"),
             "title": rows["event_title"],
             "link": rows["source_link"],
             "source": "NASA GLC",
@@ -794,6 +796,16 @@ def main(argv: list[str] | None = None) -> int:
             report(table, inventory, scored, importance, wards, command), encoding="utf-8"
         )
         print(f"Saved {MODEL_PATH}, {RASTER_PATH}; wrote {args.report}")
+        final = scored.set_index("key").loc["xgb_terrain"]
+        version = registry.log(
+            "landslide",
+            params=meta,
+            metrics={k: final[k] for k in ("pr_auc", "pr_auc_low", "pr_auc_high")}
+            | {k: final[k] for k in ("recall_10", "recall_20")},
+            command=command,
+            report=args.report,
+        )
+        print(f"Registered landslide v{version}")
     return 0
 
 

@@ -23,6 +23,7 @@ geoalchemy2
 psycopg[binary]
 python-dotenv
 cryptography
+mlflow
 pytest
 ruff
 pre-commit

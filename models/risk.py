@@ -31,7 +31,7 @@ from sqlalchemy import delete, select
 
 from api.db import RiskRun, SessionLocal, WardRiskRow, WardRoute, init_db
 from api.schemas import Hazard, Severity, Trust, WardRisk
-from models import blend, flood, forecast, impact
+from models import blend, flood, forecast, impact, registry
 from pipelines import store
 from pipelines.grid import target_coords
 
@@ -136,7 +136,7 @@ class RainInputs:
 def trust_note(trust: pd.Series | None) -> str:
     if trust is None:
         return "Trust: low (no Stage 11 blend model)."
-    counts = trust.map(lambda t: t.value).value_counts()
+    counts = trust.map(lambda t: Trust(t).value).value_counts()  # Trust or its string
     return "Trust: " + ", ".join(f"{counts[t.value]} {t.value}" for t in Trust if t.value in counts)
 
 
@@ -194,7 +194,7 @@ def compute(
         "issued_at": now,
         "data_time": data_time,
         "rain_source": rain_source or mode,
-        "model": "flood_xgb " + meta.get("created_at", ""),
+        "model": registry.label("flood", "flood_xgb"),
         "is_test": not (live and mode == "forecast"),
         "note": f"Rain inputs: {rain.describe()}. {trust_note(trust)}"[:500],
     }

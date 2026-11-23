@@ -101,6 +101,8 @@ class WardVulnerability(Base):
     density_per_km2: Mapped[float] = mapped_column(Float)
     low_lying_pop: Mapped[int] = mapped_column(Integer)  # people on land below 5 m
     low_lying_share: Mapped[float] = mapped_column(Float)
+    hillside_pop: Mapped[int | None] = mapped_column(Integer)  # on or below a hillside (Stage 15)
+    hillside_share: Mapped[float | None] = mapped_column(Float)
     shelter_km: Mapped[float] = mapped_column(Float)  # mean road distance, weighted by people
     hospital_km: Mapped[float] = mapped_column(Float)
     shelter_far_share: Mapped[float] = mapped_column(Float)  # share over 1 km from a shelter
@@ -316,6 +318,14 @@ ADD_CLOSED = text(
 )
 
 
+# Stage 15 added people on or below hillsides to ward_vulnerability.
+ADD_HILLSIDE = text(
+    "DO $$ BEGIN IF to_regclass('ward_vulnerability') IS NOT NULL THEN "
+    "ALTER TABLE ward_vulnerability ADD COLUMN IF NOT EXISTS hillside_pop integer, "
+    "ADD COLUMN IF NOT EXISTS hillside_share double precision; END IF; END $$"
+)
+
+
 def init_db() -> None:
     with engine.begin() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
@@ -324,3 +334,4 @@ def init_db() -> None:
         conn.execute(LINK_RUNS)
         conn.execute(ADD_VALUE)
         conn.execute(ADD_CLOSED)
+        conn.execute(ADD_HILLSIDE)
