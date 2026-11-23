@@ -8,8 +8,9 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = "1.5"  # 1.1: WardRisk.value, unit (Stage 9); 1.2: Route, WardImpact; 1.3: Alert
-# 1.4: AlertText (Stage 16); 1.5: AssistantAnswer, GuidanceQuote (Stage 17)
+SCHEMA_VERSION = "1.6"  # 1.1: WardRisk.value, unit (Stage 9); 1.2: Route, WardImpact; 1.3: Alert
+# 1.4: AlertText (Stage 16); 1.5: AssistantAnswer, GuidanceQuote (Stage 17);
+# 1.6: CitizenReport.score_parts, has_photo (Stage 19)
 
 
 class Hazard(StrEnum):
@@ -208,3 +209,5 @@ class CitizenReport(_Base):
     photo_uri: str | None = None
     validation_score: float | None = Field(default=None, ge=0, le=1)
     status: ReportStatus = ReportStatus.PENDING
+    has_photo: bool = False  # 1.6: photos are kept for reviewers, never served publicly
+    score_parts: dict | None = None  # 1.6: each signal of the score, its weight and why

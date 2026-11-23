@@ -355,6 +355,45 @@ class Delivery(Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class CitizenReportRow(Base):
+    """A citizen's report of flooding, or of no flooding, at a place (Stage 19). The photo is
+    stored re-encoded without metadata; `device` is a keyed hash of the device token, used for
+    rate limits and nothing else. A report is a label for retraining only once a person has
+    validated it (status)."""
+
+    __tablename__ = "citizen_reports"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    lat: Mapped[float] = mapped_column(Float)  # 4 decimals, about 11 m
+    lon: Mapped[float] = mapped_column(Float)
+    ward_id: Mapped[str] = mapped_column(ForeignKey("wards.ward_id"), index=True)
+    flooding: Mapped[bool] = mapped_column(Boolean)
+    water_level_cm: Mapped[int | None] = mapped_column(Integer)
+    text: Mapped[str | None] = mapped_column(String(500))  # not shown publicly
+    language: Mapped[str] = mapped_column(String(4))
+    photo: Mapped[str | None] = mapped_column(String(80))  # file name in data/reports/photos
+    device: Mapped[str] = mapped_column(String(64), index=True)
+    score: Mapped[float] = mapped_column(Float)
+    score_parts: Mapped[str] = mapped_column(Text)  # JSON: each signal and its weight
+    status: Mapped[str] = mapped_column(String(10), index=True)  # pending, validated, rejected
+    reviewed_by: Mapped[str | None] = mapped_column(String(64))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    review_note: Mapped[str | None] = mapped_column(String(200))
+    is_test: Mapped[bool] = mapped_column(
+        Boolean, default=False
+    )  # demo reports, never from the API
+
+
+# Stage 19 added is_test to citizen_reports after the table first existed.
+ADD_REPORT_TEST = text(
+    "DO $$ BEGIN IF to_regclass('citizen_reports') IS NOT NULL THEN "
+    "ALTER TABLE citizen_reports ADD COLUMN IF NOT EXISTS is_test boolean NOT NULL DEFAULT false; "
+    "END IF; END $$"
+)
+
+
 # ward_risk was created in Stage 0 without the link to risk_runs; create_all never alters a table.
 LINK_RUNS = text(
     """
@@ -399,3 +438,4 @@ def init_db() -> None:
         conn.execute(ADD_VALUE)
         conn.execute(ADD_CLOSED)
         conn.execute(ADD_HILLSIDE)
+        conn.execute(ADD_REPORT_TEST)

@@ -328,6 +328,47 @@ footer {
   font-size: 0.8rem;
 }
 
+/* Stage 19: citizen reports */
+.report-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.report button,
+.report .send {
+  font: inherit;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.report button[aria-pressed="true"],
+.report .send {
+  background: var(--text);
+  color: var(--bg);
+}
+.report .send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.report textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  margin: 6px 0;
+  font: inherit;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+
 /* Stage 18: web push */
 .push-row {
   display: flex;

@@ -461,6 +461,28 @@ python -m delivery.send --report                    # the delivery log by channe
   also checked in a real Chrome through Google's push service.
 - Details and limits: `docs/delivery.md`.
 
+## Citizen reports (Stage 19)
+
+```bash
+python -m reports.review --pending                  # reports waiting for a person, best first
+python -m reports.review --validate ID --operator NAME   # password and authenticator code
+python -m reports.review --labels                   # validated reports as flood labels
+```
+
+- **On the map,** "Report what you see": "Flooding here" with the water level (ankle, knee,
+  waist, above), an optional photo and note, or "No flooding here", at the phone's position or
+  the clicked point. In English, Hindi or Marathi. API: `POST /v1/reports`, `GET /v1/reports`.
+- **Checks:**
+  - inside the 24 wards, in the last 48 hours;
+  - 5 reports an hour and 20 a day per device;
+  - photos at most 5 MB, JPEG, PNG or WebP by content, at most 40 megapixels.
+- **Photos** are re-encoded from their pixels, so GPS position, camera and every other metadata
+  block are gone. They are never served publicly and are deleted after 90 days.
+- **Score** (0 to 1): agreement with the flood run, with neighbours' reports, with known
+  flooding places, the evidence given, and how soon it was sent. Each report keeps its reasons.
+- **Labels only by review:** a report becomes a label only when an operator validates it.
+- Details and limits: `docs/reports.md`.
+
 ## Layout
 
 ```
@@ -486,13 +508,15 @@ assistant/  understand.py (language, place, hazard, day, intent), answer.py (tem
 delivery/   keys.py (VAPID, contact key), seal.py (sealed contacts), subscribers.py,
             channels.py (CAP feed, web push, simulated SMS), send.py (the delivery service and
             its log), testpush.py (local stand-in for a push service)
+reports/    intake.py (checks, rate limits, validation score), photos.py (limits, metadata
+            removal), review.py (operator validation, labels)
 docker/db/  the database image: PostGIS plus pgvector
 labels/     flood_events.csv, the hand-kept flood label table
 docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,
             flood_model.md, replay.md, report_sem1.md (Semester 1 report), heat.md,
             landslide.md, blend.md and blend_reliability.svg, impact.md, alerts.md,
             official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
-            review/ (sheets for native speakers), assistant.md, delivery.md
+            review/ (sheets for native speakers), assistant.md, delivery.md, reports.md
 data/       raw and processed files, not committed
 ```
 

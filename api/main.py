@@ -25,6 +25,8 @@ POST /v1/push/subscribe         a browser's push subscription for some wards (st
 POST /v1/push/unsubscribe       end it
 GET /v1/feed/cap.atom           Atom feed of signed alert messages with links to their CAP files
 GET /v1/deliveries?alert_id=    the delivery log by channel (no contact details)
+POST /v1/reports                a citizen report, photo optional (Stage 19): stored and scored
+GET /v1/reports?hours=&ward_id= recent reports for the map (no notes, photos or devices)
 GET /v1/official-alerts?at=&ward_id=   SACHET (NDMA) alerts in force for the 24 wards, the
                                 latest from Maharashtra, and how fresh the feed is (Stage 14)
 
@@ -41,7 +43,18 @@ from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import (
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+)
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -56,6 +69,7 @@ from api.schemas import (
     Alert,
     AlertText,
     AssistantAnswer,
+    CitizenReport,
     Hazard,
     Route,
     Severity,
@@ -906,6 +920,92 @@ def deliveries(conn: Conn, alert_id: str | None = None, limit: int = Query(50, g
         params,
     ).mappings()
     return {"by_channel": by_channel, "deliveries": [dict(r) for r in rows]}
+
+
+# --- Citizen reports (Stage 19) -------------------------------------------------------------
+
+
+@app.post("/v1/reports", response_model=CitizenReport)
+def report_submit(
+    lat: Annotated[float, Form(ge=-90, le=90)],
+    lon: Annotated[float, Form(ge=-180, le=180)],
+    flooding: Annotated[bool, Form()],
+    x_device_token: Annotated[str, Header(min_length=16, max_length=64)],
+    water_level_cm: Annotated[int | None, Form(ge=0, le=300)] = None,
+    note: Annotated[str | None, Form(max_length=500)] = None,
+    observed_at: Annotated[datetime | None, Form()] = None,
+    lang: Annotated[str, Form(pattern="^(en|hi|mr)$")] = "en",
+    photo: Annotated[UploadFile | None, File()] = None,
+):
+    """Report flooding (with an optional water level, note and photo) or no flooding at a
+    place. The photo is re-encoded without its metadata; the report is scored and waits for a
+    person to validate it."""
+    from reports import intake, photos
+
+    data = None
+    if photo is not None and photo.filename:
+        data = photo.file.read(photos.MAX_BYTES + 1)  # one byte more shows it was too big
+    if observed_at is not None and observed_at.tzinfo is None:
+        observed_at = observed_at.replace(tzinfo=UTC)
+    sub = intake.Submission(
+        lat=lat,
+        lon=lon,
+        flooding=flooding,
+        device_token=x_device_token,
+        observed_at=observed_at,
+        water_level_cm=water_level_cm,
+        text=note,
+        language=lang,
+        photo=data,
+    )
+    try:
+        with SessionLocal.begin() as session:
+            row = intake.submit(session, sub)
+            return CitizenReport(
+                report_id=row.id,
+                ts=row.observed_at,
+                lat=row.lat,
+                lon=row.lon,
+                ward_id=row.ward_id,
+                flooding=row.flooding,
+                water_level_cm=row.water_level_cm,
+                text=row.text,
+                validation_score=row.score,
+                has_photo=row.photo is not None,
+                score_parts=json.loads(row.score_parts),
+            )
+    except intake.TooMany as exc:
+        raise HTTPException(429, str(exc)) from exc
+    except (intake.Refused, photos.BadPhoto) as exc:
+        raise HTTPException(422, f"needs {exc}") from exc
+
+
+@app.get("/v1/reports")
+def reports_list(
+    conn: Conn,
+    hours: int = Query(24, ge=1, le=24 * 30),
+    ward_id: str | None = None,
+):
+    """Recent reports as GeoJSON for the map: place rounded to about 100 m, no note, no photo,
+    no device. Rejected reports are left out."""
+    if not has_table(conn, "citizen_reports"):
+        return {"type": "FeatureCollection", "features": []}
+    rows = conn.execute(
+        text(
+            "SELECT id, observed_at, lat, lon, ward_id, flooding, water_level_cm, score, status, "
+            "is_test, photo IS NOT NULL AS has_photo FROM citizen_reports "
+            "WHERE status <> 'rejected' AND observed_at > :since "
+            "AND (CAST(:w AS text) IS NULL OR ward_id = :w) ORDER BY observed_at DESC LIMIT 500"
+        ),
+        {"since": datetime.now(UTC) - timedelta(hours=hours), "w": ward_id},
+    ).mappings()
+    features = []
+    for r in rows:
+        props = {k: r[k] for k in r if k not in ("lat", "lon", "id")}
+        props["report_id"], props["observed_at"] = r["id"], r["observed_at"].isoformat()
+        point = {"type": "Point", "coordinates": [round(r["lon"], 3), round(r["lat"], 3)]}
+        features.append({"type": "Feature", "geometry": point, "properties": props})
+    return {"type": "FeatureCollection", "features": features}
 
 
 # --- Official alerts (Stage 14) -------------------------------------------------------------

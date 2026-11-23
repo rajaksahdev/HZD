@@ -195,6 +195,158 @@ function Ask({ lang }) {
   );
 }
 
+// Citizen reports (Stage 19). The device token is random and only used to limit how many
+// reports one device sends; it is kept in this browser.
+const REPORT_WORDS = {
+  en: {
+    title: "Report what you see",
+    yes: "Flooding here",
+    no: "No flooding here",
+    level: "Water level",
+    photo: "Photo (optional)",
+    note: "Note (optional)",
+    send: "Send report",
+    where: "Where",
+    gps: "Use my location",
+    clicked: "Use the point I clicked",
+    levels: [["10", "Ankle"], ["45", "Knee"], ["90", "Waist"], ["120", "Above waist"]],
+  },
+  hi: {
+    title: "जो दिख रहा है, बताएँ",
+    yes: "यहाँ पानी भरा है",
+    no: "यहाँ पानी नहीं भरा",
+    level: "पानी कितना",
+    photo: "फ़ोटो (वैकल्पिक)",
+    note: "टिप्पणी (वैकल्पिक)",
+    send: "रिपोर्ट भेजें",
+    where: "जगह",
+    gps: "मेरी लोकेशन लें",
+    clicked: "मैप पर चुनी जगह",
+    levels: [["10", "टखने तक"], ["45", "घुटने तक"], ["90", "कमर तक"], ["120", "कमर से ऊपर"]],
+  },
+  mr: {
+    title: "जे दिसते ते कळवा",
+    yes: "इथे पाणी साचले आहे",
+    no: "इथे पाणी साचलेले नाही",
+    level: "पाणी किती",
+    photo: "फोटो (ऐच्छिक)",
+    note: "टीप (ऐच्छिक)",
+    send: "अहवाल पाठवा",
+    where: "ठिकाण",
+    gps: "माझे लोकेशन घ्या",
+    clicked: "नकाशावर निवडलेले ठिकाण",
+    levels: [["10", "घोट्यापर्यंत"], ["45", "गुडघ्यापर्यंत"], ["90", "कमरेपर्यंत"], ["120", "कमरेच्या वर"]],
+  },
+};
+
+function deviceToken() {
+  try {
+    let t = localStorage.getItem("hazardlens-device");
+    if (!t) {
+      const bytes = crypto.getRandomValues(new Uint8Array(18));
+      t = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      localStorage.setItem("hazardlens-device", t);
+    }
+    return t;
+  } catch {
+    return (window.__hzdToken ||= Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, "0")).join(""));
+  }
+}
+
+function ReportForm({ lang, clicked, onSent }) {
+  const w = REPORT_WORDS[lang] || REPORT_WORDS.en;
+  const [where, setWhere] = useState(null);
+  const [flooding, setFlooding] = useState(null);
+  const [level, setLevel] = useState("");
+  const [photo, setPhoto] = useState(null);
+  const [note, setNote] = useState("");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (clicked) setWhere({ ...clicked, how: "map" });
+  }, [clicked]);
+
+  const locate = () =>
+    navigator.geolocation?.getCurrentPosition(
+      (p) => setWhere({ lat: p.coords.latitude, lon: p.coords.longitude, how: "gps" }),
+      (e) => setStatus(e.message),
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+
+  const send = async () => {
+    if (!where || flooding === null) return;
+    if (photo && photo.size > 5 * 1024 * 1024) return setStatus("Photo over 5 MB.");
+    setBusy(true);
+    setStatus("");
+    const form = new FormData();
+    form.append("lat", where.lat.toFixed(5));
+    form.append("lon", where.lon.toFixed(5));
+    form.append("flooding", flooding ? "true" : "false");
+    form.append("lang", lang);
+    if (flooding && level) form.append("water_level_cm", level);
+    if (note.trim()) form.append("note", note.trim());
+    if (photo) form.append("photo", photo);
+    try {
+      const resp = await fetch("/v1/reports", { method: "POST", body: form, headers: { "X-Device-Token": deviceToken() } });
+      const body = await resp.json();
+      if (!resp.ok) throw new Error(body.detail || `${resp.status}`);
+      setStatus(`Saved for ward ${body.ward_id}: score ${body.validation_score.toFixed(2)}, waiting for a person to check it.`);
+      setFlooding(null);
+      setLevel("");
+      setPhoto(null);
+      setNote("");
+      onSent?.();
+    } catch (e) {
+      setStatus(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="report" lang={lang}>
+      <h2>{w.title}</h2>
+      <div className="report-row">
+        <span className="muted small">{w.where}:</span>
+        <button type="button" className="secondary" onClick={locate}>
+          {w.gps}
+        </button>
+        <span className="muted small">
+          {where ? `${where.lat.toFixed(4)}, ${where.lon.toFixed(4)} (${where.how === "gps" ? "GPS" : w.clicked})` : w.clicked}
+        </span>
+      </div>
+      <div className="report-row">
+        <button type="button" aria-pressed={flooding === true} onClick={() => setFlooding(true)}>
+          {w.yes}
+        </button>
+        <button type="button" aria-pressed={flooding === false} onClick={() => setFlooding(false)}>
+          {w.no}
+        </button>
+      </div>
+      {flooding && (
+        <>
+          <div className="report-row" role="group" aria-label={w.level}>
+            {w.levels.map(([cm, label]) => (
+              <button key={cm} type="button" className="chip-button" aria-pressed={level === cm} onClick={() => setLevel(cm)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <label className="small">
+            {w.photo}{" "}
+            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(e) => setPhoto(e.target.files?.[0] || null)} />
+          </label>
+          <textarea value={note} maxLength={500} placeholder={w.note} onChange={(e) => setNote(e.target.value)} />
+        </>
+      )}
+      <button type="button" className="send" disabled={busy || !where || flooding === null} onClick={send}>
+        {busy ? "…" : w.send}
+      </button>
+      {status && <p className="muted small">{status}</p>}
+    </section>
+  );
+}
+
 // Web push (Stage 18): the browser subscribes with the VAPID key; /sw.js shows the alerts.
 function vapidBytes(key) {
   const b64 = (key + "=".repeat((4 - (key.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
@@ -342,6 +494,7 @@ export default function App() {
   const [wardImpact, setWardImpact] = useState(null); // the picked ward's impact and routes
   const [ours, setOurs] = useState(null); // GET /v1/alerts: HazardLens alerts in force
   const [official, setOfficial] = useState(null); // GET /v1/official-alerts: SACHET
+  const [clicked, setClicked] = useState(null); // the last point clicked on the map (Stage 19)
   const [lang, setLang] = useState(() => {
     const asked = new URLSearchParams(location.search).get("lang");
     return LANGS.some((l) => l.code === asked) ? asked : "en";
@@ -478,6 +631,20 @@ export default function App() {
           "circle-stroke-width": 1,
         },
       });
+      // Stage 19: citizen reports, blue for flooding, green for no flooding.
+      m.addSource("reports", { type: "geojson", data: EMPTY });
+      m.addLayer({
+        id: "report-dot",
+        type: "circle",
+        source: "reports",
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 3, 16, 8],
+          "circle-color": ["case", ["get", "flooding"], "#1565c0", "#2e7d32"],
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 1.5,
+          "circle-opacity": ["case", ["==", ["get", "status"], "validated"], 1, 0.7],
+        },
+      });
       m.on("mouseenter", "ward-fill", () => (m.getCanvas().style.cursor = "pointer"));
       m.on("mouseleave", "ward-fill", () => (m.getCanvas().style.cursor = ""));
       setReady(m);
@@ -491,6 +658,7 @@ export default function App() {
     if (!ready) return undefined;
     const onClick = async (e) => {
       const { lat, lng } = e.lngLat;
+      setClicked({ lat, lon: lng });
       const q = new URLSearchParams({ lat: lat.toFixed(5), lon: lng.toFixed(5), hazard });
       if (runId) q.set("run_id", runId);
       try {
@@ -508,6 +676,19 @@ export default function App() {
   useEffect(() => {
     if (ready && data) ready.getSource("wards").setData(data);
   }, [ready, data]);
+
+  // Citizen reports of the last 24 hours (Stage 19): on load, after sending one, every 5 min.
+  const [reportsTick, setReportsTick] = useState(0);
+  useEffect(() => {
+    if (!ready) return undefined;
+    const load = () =>
+      getJson("/v1/reports?hours=24")
+        .then((r) => ready.getSource("reports").setData(r))
+        .catch(() => {});
+    load();
+    const timer = setInterval(load, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [ready, reportsTick]);
 
   // Facilities never change during a session: load them once.
   useEffect(() => {
@@ -648,6 +829,8 @@ export default function App() {
         )}
 
         <Ask lang={lang} />
+
+        <ReportForm lang={lang} clicked={clicked} onSent={() => setReportsTick((t) => t + 1)} />
 
         <PushAlerts
           wards={[...wards].sort((a, b) => a.ward_id.localeCompare(b.ward_id))}

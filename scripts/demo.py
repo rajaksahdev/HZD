@@ -37,6 +37,8 @@ skipped, so an interrupted run resumes):
   delivery  delivery keys, then the voice step's heat alert to the CAP feed, two simulated SMS
             subscribers and a web push subscriber (a local stand-in for the push service),
             logged by channel (Stage 18)
+  reports   four TEST citizen reports (three neighbours near Dadar, one in Colaba), photos
+            stripped of metadata, stored and scored (Stage 19)
   registry  every trained model registered as an MLflow version (Stage 15)
   check     the API answers for every ward, flood, heat and landslide runs have impact and
             routes, every model is registered, one alert speaks three languages, and the map
@@ -363,6 +365,7 @@ def check() -> list[str]:
     problems += check_voice(client)
     problems += check_assistant(client)
     problems += check_delivery(client)
+    problems += check_reports(client)
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
@@ -472,6 +475,112 @@ def delivery() -> None:
             f"  push received and decrypted: {m['payload']['title']} (VAPID signed: {m['vapid']})"
         )
     os.environ.pop("DELIVERY_ALLOW_LOCAL_PUSH", None)
+
+
+DEMO_REPORTS = [  # (device, lat, lon, flooding, water level cm, photo)
+    ("demo-device-dadar-0001", 19.0178, 72.8426, True, 45, True),
+    ("demo-device-dadar-0002", 19.0185, 72.8431, True, 30, True),
+    ("demo-device-dadar-0003", 19.0171, 72.8420, True, None, False),
+    ("demo-device-colaba-0004", 18.9067, 72.8147, False, None, False),
+]
+
+
+def _demo_photo() -> bytes:
+    """A street-sized photo carrying GPS position and camera name, as a phone would send."""
+    import io
+
+    from PIL import Image
+
+    image = Image.new("RGB", (2400, 1800), (60, 100, 150))
+    exif = Image.Exif()
+    exif[0x010F] = "DemoPhone"
+    exif[0x8825] = {1: "N", 2: (19.0, 1.0, 4.0), 3: "E", 4: (72.0, 50.0, 33.0)}
+    out = io.BytesIO()
+    image.save(out, "JPEG", exif=exif)
+    return out.getvalue()
+
+
+def reports() -> None:
+    """Stage 19: four TEST citizen reports (three neighbours near Dadar report flooding, one
+    in Colaba none), stored, stripped of photo metadata and scored; then scored again so the
+    neighbours' agreement counts. Earlier demo reports are replaced."""
+    from dotenv import load_dotenv
+    from sqlalchemy import delete
+
+    from api.db import CitizenReportRow, SessionLocal, init_db
+    from reports import intake
+
+    load_dotenv(ROOT / ".env")  # CONTACT_PEPPER, made by the delivery step
+    init_db()
+    devices = [intake.device_hash(d) for d, *_ in DEMO_REPORTS]
+    photo = _demo_photo()
+    with SessionLocal.begin() as session:
+        session.execute(
+            delete(CitizenReportRow).where(
+                CitizenReportRow.is_test.is_(True), CitizenReportRow.device.in_(devices)
+            )
+        )
+        for device, lat, lon, flooding, level, with_photo in DEMO_REPORTS:
+            row = intake.submit(
+                session,
+                intake.Submission(
+                    lat=lat,
+                    lon=lon,
+                    flooding=flooding,
+                    device_token=device,
+                    water_level_cm=level,
+                    photo=photo if with_photo else None,
+                    text="TEST report from the demo",
+                    is_test=True,
+                ),
+            )
+            what = f"flooding {level or '?'} cm" if flooding else "no flooding"
+            print(f"  report {row.id}: ward {row.ward_id}, {what}, score {row.score:.2f}")
+        intake.rescore(session)
+
+
+def check_reports(client) -> list[str]:
+    """Stage 19: the demo reports are stored and scored, listed without private details, the
+    photos carry no metadata, and neighbours' agreement raised the scores."""
+    import io
+    import json
+
+    from PIL import Image
+    from sqlalchemy import select
+
+    from api.db import CitizenReportRow, SessionLocal
+    from reports import intake, photos
+
+    devices = [intake.device_hash(d) for d, *_ in DEMO_REPORTS]
+    with SessionLocal() as session:
+        rows = session.scalars(
+            select(CitizenReportRow).where(CitizenReportRow.device.in_(devices))
+        ).all()
+    problems = []
+    if len(rows) != len(DEMO_REPORTS):
+        return [f"Stage 19: {len(rows)} demo reports stored, expected {len(DEMO_REPORTS)}"]
+    listed = {f["properties"]["report_id"]: f for f in client.get("/v1/reports").json()["features"]}
+    missing = [r.id for r in rows if r.id not in listed]
+    if missing:
+        problems.append(f"Stage 19: reports not listed: {missing}")
+    leaked = [
+        k for f in listed.values() for k in ("text", "note", "device") if k in f["properties"]
+    ]
+    if leaked:
+        problems.append(f"Stage 19: the public list shows {sorted(set(leaked))}")
+    tagged = [
+        r.photo
+        for r in rows
+        if r.photo and len(Image.open(io.BytesIO((photos.FOLDER / r.photo).read_bytes())).getexif())
+    ]
+    if tagged:
+        problems.append(f"Stage 19: photo metadata kept in {tagged}")
+    agreeing = [json.loads(r.score_parts)["nearby"]["value"] for r in rows if r.flooding]
+    if not agreeing or min(agreeing) <= 0.5:
+        problems.append("Stage 19: neighbouring reports did not raise each other's score")
+    scores = ", ".join(f"{r.ward_id} {r.score:.2f}" for r in rows)
+    print(f"  reports: {len(rows)} stored and scored ({scores}); photos without metadata")
+    return problems
 
 
 def check_delivery(client) -> list[str]:
@@ -605,6 +714,7 @@ STEPS = [
     ("voice", lambda: False, voice),
     ("assistant", lambda: False, assistant),
     ("delivery", lambda: False, delivery),
+    ("reports", lambda: False, reports),
     ("registry", lambda: False, models_registered),
 ]
 
