@@ -231,6 +231,26 @@ def test_operator_approves_sees_reach_and_cancels(db, monkeypatch):
     orange = next(x for x in view["active"] if x["alert_id"] == orange_alert)
     assert orange["reach"]["reached"] == 0 and orange["reach"]["subscribers"] == 1
 
+    # Unsubscribing after the delivery: still reached, and still one who could get it.
+    with db_engine.begin() as conn:
+        conn.execute(
+            text("UPDATE subscribers SET active = false WHERE id = :s"), {"s": made["subscriber"]}
+        )
+    red = next(
+        x for x in client.get("/api/overview").json()["active"] if x["alert_id"] == red_alert
+    )
+    assert (red["reach"]["reached"], red["reach"]["subscribers"]) == (1, 1)
+    assert red["reach"]["channels"]["sms"] == {
+        "subscribers": 1,
+        "reached": 1,
+        "failed": 0,
+        "skipped": 0,
+    }
+    with db_engine.begin() as conn:
+        conn.execute(
+            text("UPDATE subscribers SET active = true WHERE id = :s"), {"s": made["subscriber"]}
+        )
+
     # Ten minutes later the login is no longer fresh: cancelling needs a new code.
     with db_engine.begin() as conn:
         conn.execute(

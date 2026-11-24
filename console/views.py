@@ -85,44 +85,52 @@ def reach(conn: Connection, alert_ids: list[str], at: datetime) -> dict[str, dic
         ids=alert_ids,
         at=at,
     )
-    eligible = _rows(
+    following = _rows(
         conn,
         """
-        SELECT w.ward_id, s.channel, s.test, count(*) AS n
+        SELECT s.id, s.channel, s.test, w.ward_id
         FROM subscribers s, unnest(string_to_array(s.wards, ',')) AS w(ward_id)
         WHERE s.active
-        GROUP BY 1, 2, 3
         """,
     )
-    sent = _rows(
+    logged = _rows(
         conn,
         """
-        SELECT alert_id, channel, status, count(DISTINCT coalesce(subscriber_id, '')) AS n
-        FROM deliveries
+        SELECT alert_id, channel, subscriber_id, status FROM deliveries
         WHERE alert_id = ANY(:ids) AND (sent_at IS NULL OR sent_at <= :at)
-        GROUP BY 1, 2, 3
         """,
         ids=alert_ids,
         at=at,
     )
     out = {}
     for a in alerts:
-        channels: dict[str, dict] = {}
-        for e in eligible:
-            if e["ward_id"] == a["ward_id"] and (e["test"] or not a["is_test"]):
-                c = channels.setdefault(e["channel"], _empty())
-                c["subscribers"] += e["n"]
+        # Who could get it: active subscribers of the ward who accept this kind of alert, and
+        # anyone a delivery was logged for (they may have unsubscribed since).
+        could: dict[str, set] = {}
+        for f in following:
+            if f["ward_id"] == a["ward_id"] and (f["test"] or not a["is_test"]):
+                could.setdefault(f["channel"], set()).add(f["id"])
+        status: dict[str, dict[str, set]] = {}
         cap = False
-        for s in sent:
-            if s["alert_id"] != a["alert_id"]:
+        for d in logged:
+            if d["alert_id"] != a["alert_id"]:
                 continue
-            if s["channel"] == "cap":
-                cap = cap or s["status"] == "sent"
+            if d["channel"] == "cap":
+                cap = cap or d["status"] == "sent"
                 continue
-            c = channels.setdefault(s["channel"], _empty())
-            c[s["status"]] = c.get(s["status"], 0) + s["n"]
-            if s["status"] == "sent":
-                c["reached"] += s["n"]
+            could.setdefault(d["channel"], set()).add(d["subscriber_id"])
+            by = status.setdefault(d["channel"], {})
+            by.setdefault(d["status"], set()).add(d["subscriber_id"])
+        channels = {}
+        for channel, ids in could.items():
+            by = status.get(channel, {})
+            got = by.get("sent", set())
+            channels[channel] = {
+                "subscribers": len(ids),
+                "reached": len(got),
+                "failed": len(by.get("failed", set()) - got),
+                "skipped": len(by.get("skipped", set()) - got),
+            }
         subscribers = sum(c["subscribers"] for c in channels.values())
         reached = sum(c["reached"] for c in channels.values())
         out[a["alert_id"]] = {
@@ -131,14 +139,10 @@ def reach(conn: Connection, alert_ids: list[str], at: datetime) -> dict[str, dic
             "cap_feed": cap,
             "subscribers": subscribers,
             "reached": reached,
-            "share": None if subscribers == 0 else min(1.0, reached / subscribers),
+            "share": None if subscribers == 0 else reached / subscribers,
             "channels": channels,
         }
     return out
-
-
-def _empty() -> dict:
-    return {"subscribers": 0, "reached": 0, "failed": 0, "skipped": 0}
 
 
 def outcome(hazard: str, cancelled_by_operator: str | None, yes: int, no: int) -> str:

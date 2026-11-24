@@ -45,8 +45,7 @@ def decide(
     now: datetime | None = None,
 ) -> CitizenReportRow:
     now = now or datetime.now(UTC)
-    row = session.get(CitizenReportRow, report_id)
-    if row is None:
+    if session.get(CitizenReportRow, report_id) is None:
         raise ValueError(f"no report {report_id}")
     if not valid and not (note or "").strip():
         raise ValueError("a reason is needed to reject a report")
@@ -55,6 +54,24 @@ def decide(
     except operators.LoginError:
         session.commit()  # keep the failure count, as the alert engine does
         raise
+    return decide_as(session, report_id, operator, valid, note, now)
+
+
+def decide_as(
+    session: Session,
+    report_id: str,
+    operator: str,
+    valid: bool,
+    note: str | None = None,
+    now: datetime | None = None,
+) -> CitizenReportRow:
+    """Validate or reject for an operator whose two factors the caller has just checked."""
+    now = now or datetime.now(UTC)
+    row = session.get(CitizenReportRow, report_id)
+    if row is None:
+        raise ValueError(f"no report {report_id}")
+    if not valid and not (note or "").strip():
+        raise ValueError("a reason is needed to reject a report")
     row.status = "validated" if valid else "rejected"
     row.reviewed_by, row.reviewed_at, row.review_note = operator, now, (note or None)
     return row

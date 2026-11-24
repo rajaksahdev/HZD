@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HazardLens Poster</title>
+<style>
+  @page { size: 594mm 841mm; margin: 0; }
+  :root {
+    --ink: #14202b;
+    --muted: #4d5b66;
+    --line: #d5dce2;
+    --navy: #0c2a47;
+    --panel: #f3f6f8;
+    --red: #c62828;
+    --orange: #e8710a;
+    --yellow: #f2b705;
+    --green: #2e7d32;
+    --blue: #1565c0;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 6.75mm; }
+  body {
+    margin: 0;
+    width: 594mm;
+    height: 841mm;
+    font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: #fff;
+    line-height: 1.32;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16mm 20mm 13mm;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10mm;
+    align-items: end;
+  }
+  header h1 { margin: 0; font-size: 26mm; letter-spacing: -0.5mm; line-height: 1; }
+  header .sub { font-size: 9.5mm; margin-top: 5mm; max-width: 420mm; line-height: 1.2; }
+  header .meta { text-align: right; font-size: 5.2mm; opacity: 0.85; line-height: 1.5; }
+  .levels { display: flex; height: 4mm; }
+  .levels span { flex: 1; }
+  main { padding: 11mm 20mm 0; display: grid; gap: 10.5mm; }
+  h2 {
+    font-size: 10mm;
+    margin: 0 0 4mm;
+    color: var(--navy);
+    letter-spacing: -0.2mm;
+  }
+  h2 small { font-size: 6mm; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+  h3 { font-size: 7mm; margin: 0 0 2mm; }
+  p { margin: 0 0 3mm; }
+  .row { display: grid; gap: 9mm; }
+  .two { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: 1fr 1fr 1fr; }
+  .wide-left { grid-template-columns: 1.35fr 1fr; }
+  .panel { background: var(--panel); border-radius: 4mm; padding: 7mm 8mm; }
+  .lead { font-size: 7.4mm; line-height: 1.3; }
+  ul { margin: 0; padding-left: 6mm; }
+  li { margin-bottom: 2mm; }
+  .muted { color: var(--muted); }
+  .small { font-size: 5.2mm; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border-radius: 2.5mm; border: 0.4mm solid var(--line); }
+  figcaption { font-size: 5mm; color: var(--muted); margin-top: 2mm; }
+  .chain { width: 100%; height: auto; display: block; }
+  /* timeline */
+  .timeline { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3mm; }
+  .tstep { background: #fff; border: 0.5mm solid var(--line); border-radius: 3mm; padding: 4mm; }
+  .tstep .n { font-weight: 700; color: var(--blue); font-size: 5.4mm; }
+  .tstep .t { font-weight: 700; font-size: 6.2mm; margin: 1mm 0; }
+  .tstep .w { font-size: 4.9mm; color: var(--muted); line-height: 1.25; }
+  .tstep .s { font-size: 8mm; font-weight: 800; margin-top: 2mm; font-variant-numeric: tabular-nums; }
+  .tstep .s small { font-size: 4.6mm; font-weight: 400; color: var(--muted); }
+  .tstep.slow { border-color: var(--orange); }
+  /* numbers */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+  .stat { background: #fff; border-radius: 3mm; padding: 4mm 5mm; border-left: 2mm solid var(--blue); }
+  .stat b { display: block; font-size: 12mm; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 5mm; color: var(--muted); display: block; line-height: 1.25; }
+  .stat.warn { border-left-color: var(--orange); }
+  .stat.ok { border-left-color: var(--green); }
+  .sms {
+    background: #fff;
+    border-radius: 4mm;
+    border: 0.5mm solid var(--line);
+    padding: 5mm 6mm;
+    font-size: 6mm;
+    line-height: 1.35;
+  }
+  .sms .who { font-size: 4.6mm; color: var(--muted); margin-bottom: 1.5mm; }
+  .checks { list-style: none; padding: 0; columns: 2; column-gap: 8mm; }
+  .checks li { break-inside: avoid; padding-left: 8mm; position: relative; font-size: 5.6mm; }
+  .checks li::before {
+    content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800;
+  }
+  .checks li.part::before { content: "◐"; color: var(--orange); }
+  footer {
+    margin: 9mm 20mm 0;
+    padding: 6mm 0 0;
+    border-top: 0.5mm solid var(--line);
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 10mm;
+    font-size: 5.2mm;
+    color: var(--muted);
+  }
+  footer b { color: var(--ink); }
+  .tag {
+    display: inline-block; font-size: 4.8mm; font-weight: 700; padding: 0.5mm 3mm;
+    border-radius: 99mm; background: #ffe9a8; color: #5a4300; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>HazardLens</h1>
+    <div class="sub">Flood, heat and landslide warnings for each of Mumbai's 24 wards, from forecast
+      to a signed alert on a phone in Marathi, Hindi or English, and back through citizen
+      reports to the model.</div>
+  </div>
+  <div class="meta">
+    [Team names · Institution]<br />
+    Three semesters · 23 stages · 292 tests<br />
+    Decision-support prototype · every alert marked TEST
+  </div>
+</header>
+<div class="levels"><span style="background:var(--green)"></span><span style="background:var(--yellow)"></span><span style="background:var(--orange)"></span><span style="background:var(--red)"></span></div>
+
+<main>
+  <section class="row wide-left">
+    <div>
+      <h2>Why</h2>
+      <p class="lead">Official warnings in Mumbai cover the whole district. Flooding happens
+        street by street, in a city of 13 million people where many read Marathi or Hindi
+        first, and where a wrong alarm costs trust the next time.</p>
+      <p class="lead">HazardLens asks three things of every warning: that it says <b>which
+        ward</b>, in <b>the reader's language</b>, and that a <b>person</b> stands behind it
+        where the models are weak.</p>
+    </div>
+    <div class="panel">
+      <h3>What it is, and is not</h3>
+      <ul class="small">
+        <li>City-level rain × ward-level susceptibility: terrain, low-lying land, tide,
+          drainage, population. Not ward-level rain prediction; rain grids are 11-25 km.</li>
+        <li>Public data only: IMD gridded rain, six forecast models via Open-Meteo, ERA5,
+          tide, SRTM terrain, HRSL population, OpenStreetMap.</li>
+        <li>Decision support. Official warnings remain with IMD, NDMA and the state.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works <small>one loop, every link signed or checked by a person</small></h2>
+    <svg class="chain" viewBox="0 0 1500 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Nirmala UI, sans-serif">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4d5b66"/></marker>
+      </defs>
+      <g font-size="19" text-anchor="middle">
+        <!-- boxes -->
+        <g>
+          <rect x="5" y="40" width="160" height="110" rx="12" fill="#e3ecf7"/>
+          <text x="85" y="78" font-weight="700" font-size="21">Data</text>
+          <text x="85" y="104" fill="#4d5b66" font-size="16">rain, forecasts,</text>
+          <text x="85" y="124" fill="#4d5b66" font-size="16">tide, terrain, people</text>
+        </g>
+        <g>
+          <rect x="200" y="40" width="170" height="110" rx="12" fill="#e3ecf7"/>
+          <text x="285" y="78" font-weight="700" font-size="21">Models</text>
+          <text x="285" y="104" fill="#4d5b66" font-size="16">flood · heat · landslide</text>
+          <text x="285" y="124" fill="#4d5b66" font-size="16">blend → trust</text>
+        </g>
+        <g>
+          <rect x="405" y="40" width="160" height="110" rx="12" fill="#e3ecf7"/>
+          <text x="485" y="78" font-weight="700" font-size="21">Risk per ward</text>
+          <text x="485" y="104" fill="#4d5b66" font-size="16">level, people,</text>
+          <text x="485" y="124" fill="#4d5b66" font-size="16">shelter routes</text>
+        </g>
+        <g>
+          <rect x="600" y="40" width="160" height="110" rx="12" fill="#fff1e3"/>
+          <text x="680" y="78" font-weight="700" font-size="21">Alert rules</text>
+          <text x="680" y="104" fill="#4d5b66" font-size="16">orange: at once</text>
+          <text x="680" y="124" fill="#4d5b66" font-size="16">red: wait</text>
+        </g>
+        <g>
+          <rect x="795" y="40" width="160" height="110" rx="12" fill="#fdecea"/>
+          <text x="875" y="78" font-weight="700" font-size="21">Operator</text>
+          <text x="875" y="104" fill="#4d5b66" font-size="16">password + code</text>
+          <text x="875" y="124" fill="#4d5b66" font-size="16">Ed25519 signed</text>
+        </g>
+        <g>
+          <rect x="990" y="40" width="160" height="110" rx="12" fill="#e3ecf7"/>
+          <text x="1070" y="78" font-weight="700" font-size="21">Delivery</text>
+          <text x="1070" y="104" fill="#4d5b66" font-size="16">CAP · push · SMS</text>
+          <text x="1070" y="124" fill="#4d5b66" font-size="16">offline relay</text>
+        </g>
+        <g>
+          <rect x="1185" y="40" width="160" height="110" rx="12" fill="#e8f5e9"/>
+          <text x="1265" y="78" font-weight="700" font-size="21">Citizen</text>
+          <text x="1265" y="104" fill="#4d5b66" font-size="16">मराठी · हिन्दी · English</text>
+          <text x="1265" y="124" fill="#4d5b66" font-size="16">text, voice, card</text>
+        </g>
+        <g>
+          <rect x="1370" y="40" width="125" height="110" rx="12" fill="#e8f5e9"/>
+          <text x="1432" y="84" font-weight="700" font-size="21">Report</text>
+          <text x="1432" y="110" fill="#4d5b66" font-size="16">photo, level,</text>
+          <text x="1432" y="130" fill="#4d5b66" font-size="16">"no flooding"</text>
+        </g>
+        <!-- arrows -->
+        <g stroke="#4d5b66" stroke-width="3" marker-end="url(#a)">
+          <line x1="165" y1="95" x2="198" y2="95"/>
+          <line x1="370" y1="95" x2="403" y2="95"/>
+          <line x1="565" y1="95" x2="598" y2="95"/>
+          <line x1="760" y1="95" x2="793" y2="95"/>
+          <line x1="955" y1="95" x2="988" y2="95"/>
+          <line x1="1150" y1="95" x2="1183" y2="95"/>
+          <line x1="1345" y1="95" x2="1368" y2="95"/>
+        </g>
+        <!-- feedback loop -->
+        <path d="M1432 150 V 245 H 285 V 153" fill="none" stroke="#2e7d32" stroke-width="3.5" stroke-dasharray="10 7" marker-end="url(#a)"/>
+        <rect x="455" y="222" width="810" height="46" rx="23" fill="#fff" stroke="#2e7d32" stroke-width="2"/>
+        <text x="860" y="252" font-size="18" fill="#1b5e20">validated by an operator → label → retrain → promote only if a fixed rule says better</text>
+      </g>
+    </svg>
+  </section>
+
+  <section class="panel">
+    <h2>One run, forecast to model update <small>19 August 2025, a real Mumbai flood day, replayed as a TEST hindcast · ward F/North (Sion, Matunga)</small></h2>
+    <div class="timeline">
+      <div class="tstep"><div class="n">1</div><div class="t">Forecast</div><div class="w">day-ahead run, 18 Aug 00:00: all 24 wards red</div><div class="s">0.68 <small>s</small></div></div>
+      <div class="tstep"><div class="n">2</div><div class="t">Rules</div><div class="w">every draft held: red, ward over its false-alarm target</div><div class="s">0.07 <small>s</small></div></div>
+      <div class="tstep"><div class="n">3</div><div class="t">Operator</div><div class="w">approves F/North at 00:30; delivery to 4 subscribers + CAP</div><div class="s">0.54 <small>s</small></div></div>
+      <div class="tstep"><div class="n">4</div><div class="t">Language</div><div class="w">Marathi and Hindi text, cards, Marathi speech</div><div class="s">3.80 <small>s</small></div></div>
+      <div class="tstep"><div class="n">5</div><div class="t">Reports</div><div class="w">19 Aug 19:00: three flood reports, one photo, scored</div><div class="s">0.16 <small>s</small></div></div>
+      <div class="tstep"><div class="n">6</div><div class="t">Validate</div><div class="w">operator checks them: password + code</div><div class="s">0.20 <small>s</small></div></div>
+      <div class="tstep slow"><div class="n">7</div><div class="t">Retrain</div><div class="w">drift, candidate, fixed rule: keep current</div><div class="s">184 <small>s</small></div></div>
+      <div class="tstep"><div class="n">8</div><div class="t">Update</div><div class="w">sandbox v1 → v2, run again</div><div class="s">0.43 <small>s</small></div></div>
+    </div>
+    <p class="small muted" style="margin-top:4mm">Seconds of computing on one laptop. From forecast to phone: 1.3 s; the delay that matters in real use is the operator's decision. Retraining rebuilds nine monsoons of inputs to check drift and trains four models. The update runs in a sandbox: TEST labels never train the real model, and the rule's honest verdict was <b>keep current</b>.</p>
+  </section>
+
+  <section class="row three">
+    <div>
+      <h2>What people get</h2>
+      <div class="sms" style="margin-bottom:4mm">
+        <div class="who">SMS · Marathi · simulated gateway · 3 segments</div>
+        चाचणी संदेश. कोणतीही कृती करू नका. रेड अलर्ट: एफ/उत्तर विभाग (माटुंगा) येथे पाणी साचण्याची शक्यता. मंगळवार 19 ऑगस्ट, मध्यरात्री पर्यंत. आपत्कालीन 112 - BMC आपत्ती हेल्पलाइन 1916.
+      </div>
+      <div class="sms">
+        <div class="who">Web push · Hindi · encrypted (RFC 8291), signed (VAPID)</div>
+        <b>TEST · रेड अलर्ट · एफ/उत्तर वार्ड (माटुंगा)</b><br />मंगलवार 19 अगस्त, आधी रात तक. अगर घर में पानी घुसने लगे, तो लोगों, कागज़ात और दवाइयों को ऊपरी मंज़िल या नज़दीकी आश्रय स्थल पर ले जाएँ। बाढ़ के पानी में पैदल न चलें और गाड़ी न चलाएँ।
+      </div>
+      <p class="small muted" style="margin-top:3mm">Fixed templates, no generated text. Spoken versions with Meta MMS-TTS, offline. Hindi and Marathi await a native speaker's review <span class="tag">TEST only</span></p>
+    </div>
+    <div>
+      <h2>What we measured</h2>
+      <div class="stats" style="grid-template-columns:1fr 1fr">
+        <div class="stat"><b>0.9 °C</b><span>mean error of the corrected day-ahead heat forecast, 2025</span></div>
+        <div class="stat"><b>18 → 57</b><span>orange heat days a year, 1991-95 to 2021-25</span></div>
+        <div class="stat"><b>14 / 25</b><span>held-out landslide cells in the top 10% of land</span></div>
+        <div class="stat"><b>17% vs 4%</b><span>heavy-rain forecasts that bust at low vs high trust</span></div>
+        <div class="stat ok"><b>57 / 60</b><span>assistant test questions right, frozen before coding</span></div>
+        <div class="stat ok"><b>0 / 405</b><span>fake, altered or old packets any phone accepted in the relay attack test</span></div>
+        <div class="stat warn"><b>43-60%</b><span>monsoon ward-days the flood model flags: it over-warns</span></div>
+        <div class="stat warn"><b>24 / 24</b><span>wards over the false-alarm target, so a person sees every flood alert</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Safe by design</h2>
+      <ul class="checks">
+        <li>Every message signed (Ed25519), numbered, with an expiry</li>
+        <li>Two-factor operators; red alerts wait for one</li>
+        <li class="part">Signing key never on the public API (one laptop in the pilot)</li>
+        <li>Answers from templates; no free LLM text</li>
+        <li>Reports become labels only after a person checks them</li>
+        <li>Photos re-encoded: GPS and all metadata gone</li>
+        <li>Contacts sealed; consent kept; 90-day purge</li>
+        <li>Rate limits per device, not per IP</li>
+        <li>Relay: re-broadcasts capped; hop count not trusted</li>
+        <li>New model only if a fixed rule says better</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="row three">
+    <figure>
+      <img src="map.png" alt="The HazardLens map" />
+      <figcaption>The map: landslide risk per ward on 18 July 2021 (hindcast), with people at risk and routes that keep off hillside roads.</figcaption>
+    </figure>
+    <figure>
+      <img src="console.png" alt="The operator console" />
+      <figcaption>The operator console: drafts waiting and why, active alerts with their reach, false alarms per ward.</figcaption>
+    </figure>
+    <figure>
+      <img src="../relay/coverage_by_range.svg" alt="Relay coverage by radio range" style="background:#fff" />
+      <figcaption>Offline relay: coverage is all or nothing. Enough app users within range reach almost everyone; too few reach almost nobody.</figcaption>
+    </figure>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <b>Limits.</b> Flood labels are few and hand-built from news, with no heavy-rain days
+    without flooding; the fix is BMC waterlogging records and "no flooding here" reports from a
+    real monsoon. Rain grids are 11-25 km wide. SMS is simulated; Telegram waits for a token.
+    Relay results are a simulation. Shelters are OpenStreetMap candidates. Hindi and Marathi
+    text is not yet reviewed by a native speaker.
+  </div>
+  <div>
+    <b>Reproduce.</b> <code>bash start.sh</code> then <code>python -m scripts.demo</code>
+    builds and checks every stage from a fresh clone; <code>python -m scripts.e2e</code> runs
+    the loop above. Official warnings: IMD, NDMA (SACHET) and the Maharashtra state authorities.
+  </div>
+</footer>
+</body>
+</html>

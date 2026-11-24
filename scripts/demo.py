@@ -373,6 +373,7 @@ def check() -> list[str]:
     problems += check_feedback()
     problems += check_relay()
     problems += check_console()
+    problems += check_e2e()
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
@@ -803,6 +804,31 @@ def check_console() -> list[str]:
     return problems
 
 
+def e2e() -> None:
+    """Stage 23: forecast to local-language alert to citizen report to model update, in one
+    run (a TEST hindcast of 19 Aug 2025; the model update in a sandbox)."""
+    run("scripts.e2e", "--report", (OUT / "e2e.md").as_posix())
+
+
+def check_e2e() -> list[str]:
+    """Stage 23: every link of the chain happened in the last end-to-end run."""
+    import json
+
+    from scripts import e2e as end_to_end
+
+    path = settings.data_dir / "e2e" / "e2e.json"
+    if not path.exists():
+        return ["Stage 23: the end-to-end run did not run"]
+    r = json.loads(path.read_text("utf-8"))
+    print(
+        f"  e2e: {r['approve']['alert_id']} to {r['received']['sms']['language']} SMS and "
+        f"{r['received']['push'][0]['lang']} push, {len(r['reports']['ids'])} reports, rule "
+        f"'{r['cycle']['verdict']}', sandbox v{r['update']['sandbox_versions'][-1]}; "
+        f"{r['total_seconds']} s"
+    )
+    return [f"Stage 23: {p}" for p in end_to_end.problems(r)]
+
+
 def check_delivery(client) -> list[str]:
     """Stage 18: one alert reached three channels, and every delivery is in the log."""
     sent = sent_heat_alert()
@@ -938,6 +964,7 @@ STEPS = [
     ("feedback", lambda: False, feedback),
     ("relay", lambda: False, relay),
     ("console", lambda: False, console),
+    ("e2e", lambda: False, e2e),
     ("registry", lambda: False, models_registered),
 ]
 

@@ -551,13 +551,43 @@ python -m console --at 2025-08-19T07:00+05:30     # a drill, acting as at that t
   (reach 1 of 1 plus the CAP feed), then cancels it as a false alarm.
 - Details and limits: `docs/console.md`.
 
+## End-to-end run and final report (Stage 23)
+
+```bash
+python -m scripts.e2e --report docs/e2e.md     # about 3.5 minutes; also the demo step e2e
+```
+
+One run takes a TEST hindcast of 19 Aug 2025 (a real flood day) through every stage:
+1. the day-ahead forecast and the alert rules;
+2. an operator approving F/North on the console;
+3. delivery as an SMS in Marathi, a web push in Hindi (received and decrypted) and the CAP
+   feed;
+4. picture cards and Marathi speech;
+5. three citizen reports, validated by the operator;
+6. a feedback cycle and a model update.
+
+**The model update** runs in a sandbox copy (`data/e2e/sandbox/`), so TEST labels never
+train the real model. The rule's verdict is recorded as it is; then the candidate is promoted
+as a labelled drill, and the forecast is run again with it.
+
+**Timings:** each step is timed. Forecast to phone takes about 1.3 s of computing;
+retraining takes about 3 minutes. Public API calls take 10 to 50 ms.
+
+**Documents:**
+- `docs/e2e.md`: the run;
+- `docs/report_final.md`: the Semester 3 and final report, including the security
+  checklist;
+- `docs/poster/poster.pdf`: an A1 poster, made from `poster.html`; put the team names in
+  `[Team names · Institution]`.
+
 ## Layout
 
 ```
 api/        config, shared schemas (api/schemas.py), database tables, main.py (FastAPI)
 pipelines/  raw store, pilot grid, one fetcher per source (sources/sachet.py: official
             alerts), runner, QC checks, fault detector
-scripts/    load_wards.py, demo.py (the demo end to end)
+scripts/    load_wards.py, demo.py (the demo end to end), e2e.py and e2e_report.py
+            (forecast to model update in one run, Stage 23)
 models/     forecast.py (bias correction and skill scores), tide.py (harmonic tide),
             flood.py (XGBoost flood model), risk.py (risk run for every ward -> PostGIS),
             replay.py (past flood days as if live, lead time), heat.py (heat stress),
@@ -591,7 +621,7 @@ docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.
             official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
             review/ (sheets for native speakers), assistant.md, delivery.md, reports.md,
             feedback.md and feedback/ (cycle reports), relay.md and relay/ (coverage graphs),
-            console.md
+            console.md, e2e.md, report_final.md (final report), poster/ (A1 poster)
 data/       raw and processed files, not committed
 ```
 

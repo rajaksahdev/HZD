@@ -42,6 +42,7 @@ def test_steps_run_inputs_before_models_before_runs():
         "feedback",  # after reports: a cycle reads the validated ones
         "relay",  # needs nothing before it; a simulation
         "console",  # after replay (red drafts) and delivery (keys): an operator drill
+        "e2e",  # after everything it chains: forecast to alert to report to model
         "registry",  # last: registers whatever the steps above trained
     ]
 

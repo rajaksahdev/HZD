@@ -129,6 +129,7 @@ def _report(
 def test_only_validated_reports_become_labels_and_test_ones_only_when_asked(db):
     with SessionLocal.begin() as session:
         before = len(cycle.validated_labels(session))
+        before_test = len(cycle.validated_labels(session, include_test=True))  # demo, e2e
         _report(session, db, True, "validated", False)
         _report(session, db, False, "validated", False)  # same ward-day: flooded wins
         _report(session, db, True, "pending", False)
@@ -139,7 +140,7 @@ def test_only_validated_reports_become_labels_and_test_ones_only_when_asked(db):
         assert len(labels) == before + 1
         row = labels[(labels["ward_id"] == "G-N") & (labels["date"] == date(2025, 7, 8))]
         assert row["flooded"].tolist() == [1]
-        assert len(cycle.validated_labels(session, include_test=True)) == before + 2
+        assert len(cycle.validated_labels(session, include_test=True)) == before_test + 2
 
 
 def test_promotion_needs_the_rule_and_an_operator(db, tmp_path, monkeypatch):
