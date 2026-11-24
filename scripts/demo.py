@@ -372,6 +372,7 @@ def check() -> list[str]:
     problems += check_reports(client)
     problems += check_feedback()
     problems += check_relay()
+    problems += check_console()
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
@@ -655,6 +656,153 @@ def check_relay() -> list[str]:
     return problems
 
 
+DRILL_RUN = "replay-20250819-lead0d"  # issued 00:00 IST on 19 Aug 2025; red drafts wait
+DRILL_AT = "2025-08-19T07:00+05:30"  # the operator's shift that morning
+DRILL_WARD = "K-W"
+DRILL_PHONE = ("+919000000203", "mr")  # simulated gateway only
+DRILL_OPERATOR = "demo-operator"
+
+
+def console() -> None:
+    """Stage 22: a drill on the operator console as on the morning of 19 Aug 2025. A TEST
+    operator logs in with password and authenticator code, approves the red flood draft for
+    one ward, sees its reach (CAP feed and a simulated SMS subscriber), and cancels it as a
+    false alarm. The demo operator is removed afterwards; earlier drills are replaced."""
+    import json
+    import secrets as pysecrets
+    import warnings
+
+    from dotenv import load_dotenv
+    from fastapi.testclient import TestClient
+    from sqlalchemy import text
+
+    from alerts import operators
+    from api.db import SessionLocal, engine
+    from console.app import HEADER, Clock, create_app
+    from delivery import subscribers as subs
+
+    load_dotenv(ROOT / ".env")
+    warnings.filterwarnings("ignore", message=".*httpx.*")
+    with engine.begin() as conn:  # the last drill: what its operator sent, and the deliveries
+        old = (
+            conn.execute(
+                text("SELECT DISTINCT alert_id FROM alert_messages WHERE approved_by = :o"),
+                {"o": DRILL_OPERATOR},
+            )
+            .scalars()
+            .all()
+        )
+        conn.execute(text("DELETE FROM deliveries WHERE alert_id = ANY(:a)"), {"a": old})
+        conn.execute(
+            text("DELETE FROM alert_messages WHERE approved_by = :o"), {"o": DRILL_OPERATOR}
+        )
+        conn.execute(text("DELETE FROM operators WHERE name = :o"), {"o": DRILL_OPERATOR})
+        have_run = conn.execute(
+            text("SELECT count(*) FROM risk_runs WHERE run_id = :r"), {"r": DRILL_RUN}
+        ).scalar()
+        waiting = conn.execute(
+            text(
+                "SELECT count(*) FROM alert_messages WHERE run_id = :r AND ward_id = :w "
+                "AND status = 'pending'"
+            ),
+            {"r": DRILL_RUN, "w": DRILL_WARD},
+        ).scalar()
+    if not have_run:
+        print(f"  no {DRILL_RUN} run (the replay step makes it); no drill")
+        return
+    if not waiting:  # the engine makes the drafts again, as when the run came in
+        run("alerts.engine", "--run", DRILL_RUN, "--as-issued")
+
+    password = pysecrets.token_urlsafe(18)  # never shown; the operator is removed at the end
+    with SessionLocal.begin() as session:
+        secret = operators.add(session, DRILL_OPERATOR, password)
+        number, lang = DRILL_PHONE
+        subs.subscribe(session, "sms", {"number": number}, [DRILL_WARD], lang, consent=True)
+
+    client = TestClient(
+        create_app(Clock(datetime.fromisoformat(DRILL_AT))), base_url="http://127.0.0.1"
+    )
+    h = {HEADER: "1"}
+    step = operators.step_of(datetime.now(UTC))
+    login = {"name": DRILL_OPERATOR, "password": password, "code": operators.code_at(secret, step)}
+    client.post("/api/login", json=login, headers=h).raise_for_status()
+    began = time.monotonic()
+    view = client.get("/api/overview").json()
+    draft = next(
+        (w for w in view["waiting"] if w["ward_id"] == DRILL_WARD and w["severity"] == "red"),
+        None,
+    )
+    out = {"at": DRILL_AT, "waiting": len(view["waiting"]), "ward": DRILL_WARD}
+    print(f"  {len(view['waiting'])} drafts waiting at {DRILL_AT}; {len(view['active'])} active")
+    if draft is not None:
+        sent = client.post("/api/approve", json={"message_ids": [draft["id"]]}, headers=h).json()
+        result = out["approved"] = sent["results"][0]
+        print(f"  approved {result.get('alert_id')}: {result}; delivery {sent['delivery']}")
+    if draft is not None and result["ok"]:
+        view = client.get("/api/overview").json()
+        r = out["reach"] = next(a for a in view["active"] if a["alert_id"] == result["alert_id"])[
+            "reach"
+        ]
+        print(
+            f"  reach: {r['reached']} of {r['subscribers']} subscribers, CAP feed "
+            f"{'yes' if r['cap_feed'] else 'no'}, ward population {r['population']}"
+        )
+        resp = client.post(
+            "/api/cancel",
+            json={"alert_id": result["alert_id"], "reason": "False alarm: drill"},
+            headers=h,
+        )
+        out["cancel"] = resp.json() if resp.status_code == 200 else {"error": resp.text}
+        view = client.get("/api/overview").json()
+        ended = [x for x in view["false_alarms"]["recent"] if x["alert_id"] == result["alert_id"]]
+        out["outcome"] = ended[0]["outcome"] if ended else None
+        out["seconds"] = round(time.monotonic() - began, 1)
+        print(f"  cancelled: {out['cancel']}; outcome: {out['outcome']}")
+        print(f"  login to cancel, delivery included: {out['seconds']} s")
+    client.post("/api/logout", headers=h)
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM operators WHERE name = :o"), {"o": DRILL_OPERATOR})
+    (OUT / "console.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+
+
+def check_console() -> list[str]:
+    """Stage 22: the operator approved, saw reach and cancelled; both messages are signed."""
+    import json
+
+    from sqlalchemy import text
+
+    from alerts import keys
+    from alerts.engine import messages
+    from api.db import engine
+
+    path = OUT / "console.json"
+    if not path.exists():
+        return ["Stage 22: the console drill did not run"]
+    out = json.loads(path.read_text("utf-8"))
+    approved, reach = out.get("approved") or {}, out.get("reach") or {}
+    if not approved.get("ok"):
+        return [f"Stage 22: the operator could not approve: {approved or 'no draft'}"]
+    problems = []
+    if not reach.get("cap_feed") or not reach.get("reached"):
+        problems.append(f"Stage 22: the approved alert reached nobody: {reach}")
+    if "sequence" not in (out.get("cancel") or {}):
+        problems.append(f"Stage 22: the cancel failed: {out.get('cancel')}")
+    with engine.connect() as conn:
+        history = messages(conn, approved["alert_id"])
+        public = dict(conn.execute(text("SELECT key_id, public_key FROM alert_keys")).all())
+    kinds = [m.message_type.value for m in history]
+    if kinds != ["alert", "cancel"]:
+        problems.append(f"Stage 22: drill messages are {kinds}, expected alert then cancel")
+    if not all(keys.verify(public.get(m.key_id, ""), m.model_dump(mode="json")) for m in history):
+        problems.append("Stage 22: a drill message has a bad signature")
+    print(
+        f"  console: approved {approved['alert_id']}, reach {reach.get('reached')} of "
+        f"{reach.get('subscribers')} subscribers + CAP feed, cancelled; "
+        f"outcome {out.get('outcome')}"
+    )
+    return problems
+
+
 def check_delivery(client) -> list[str]:
     """Stage 18: one alert reached three channels, and every delivery is in the log."""
     sent = sent_heat_alert()
@@ -789,6 +937,7 @@ STEPS = [
     ("reports", lambda: False, reports),
     ("feedback", lambda: False, feedback),
     ("relay", lambda: False, relay),
+    ("console", lambda: False, console),
     ("registry", lambda: False, models_registered),
 ]
 

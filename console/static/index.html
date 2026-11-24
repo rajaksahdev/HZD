@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HazardLens Console</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/console.css" />
+    <script src="/static/console.js" defer></script>
+  </head>
+  <body>
+    <section id="login" class="login" hidden>
+      <form id="login-form" class="login-card" autocomplete="off">
+        <h1>HazardLens <span>operator console</span></h1>
+        <p class="muted">Password and authenticator code. Five failures lock the account for 15 minutes.</p>
+        <label>Operator <input name="name" required autocomplete="username" /></label>
+        <label>Password <input name="password" type="password" required autocomplete="current-password" /></label>
+        <label>Authenticator code <input name="code" inputmode="numeric" pattern="[0-9 ]{6,8}" required autocomplete="one-time-code" /></label>
+        <button type="submit" class="primary">Log in</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <div id="app" hidden>
+      <header class="top">
+        <div class="brand">HazardLens <span>operator console</span></div>
+        <div id="badges" class="badges"></div>
+        <div class="who">
+          <span id="fresh" class="fresh"></span>
+          <span id="operator" class="op"></span>
+          <button id="logout" class="ghost">Log out</button>
+        </div>
+      </header>
+
+      <div id="flash" class="flash" role="status" hidden></div>
+
+      <section class="stats" id="stats"></section>
+
+      <main class="grid">
+        <section class="panel wide" id="waiting-panel">
+          <div class="panel-head">
+            <h2>Waiting for approval <span id="waiting-count" class="count"></span></h2>
+            <div class="actions">
+              <button id="select-all" class="ghost">Select all</button>
+              <button id="reject-btn" class="ghost" disabled>Reject</button>
+              <button id="approve-btn" class="primary" disabled>Approve and send</button>
+            </div>
+          </div>
+          <div id="waiting" class="table-wrap"></div>
+        </section>
+
+        <section class="panel wide" id="active-panel">
+          <div class="panel-head">
+            <h2>Active alerts <span id="active-count" class="count"></span></h2>
+            <p class="muted small">Reach counts subscribers who could get the alert, not people.</p>
+          </div>
+          <div id="active" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" id="fa-panel">
+          <div class="panel-head">
+            <h2>False alarms</h2>
+          </div>
+          <div id="false-alarms"></div>
+        </section>
+
+        <section class="panel" id="log-panel">
+          <div class="panel-head"><h2>Action log</h2></div>
+          <div id="log" class="table-wrap"></div>
+        </section>
+      </main>
+      <footer class="foot muted small">
+        Decision-support prototype. Official warnings come from IMD, NDMA and the Maharashtra
+        state authorities. This console listens on this machine only.
+      </footer>
+    </div>
+
+    <dialog id="confirm">
+      <form id="confirm-form" method="dialog">
+        <h3 id="confirm-title"></h3>
+        <div id="confirm-body"></div>
+        <label id="reason-label" hidden>Reason
+          <input name="reason" list="reasons" maxlength="200" />
+          <datalist id="reasons">
+            <option value="False alarm: no flooding seen"></option>
+            <option value="Official warning withdrawn"></option>
+            <option value="Wrong ward"></option>
+            <option value="Forecast models disagree; waiting for the next run"></option>
+          </datalist>
+        </label>
+        <label id="code-label" hidden>Fresh authenticator code
+          <input name="code" inputmode="numeric" pattern="[0-9 ]{6,8}" autocomplete="one-time-code" />
+        </label>
+        <p id="confirm-error" class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button value="cancel" class="ghost" formnovalidate>Back</button>
+          <button id="confirm-go" value="go" class="primary"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="detail">
+      <div class="detail-head">
+        <h3 id="detail-title"></h3>
+        <form method="dialog"><button class="ghost">Close</button></form>
+      </div>
+      <div id="detail-body"></div>
+    </dialog>
+  </body>
+</html>

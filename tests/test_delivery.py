@@ -195,7 +195,16 @@ def _service(tmp_path, **kw):
     )
 
 
-def test_one_alert_reaches_three_channels_and_is_logged(db, tmp_path):
+def test_one_alert_reaches_three_channels_and_is_logged(db, tmp_path, monkeypatch):
+    from delivery import send
+
+    # Only this test's subscribers: demo subscribers may follow the same wards.
+    real = send.subs.for_ward
+    monkeypatch.setattr(
+        send.subs,
+        "for_ward",
+        lambda session, ward: [s for s in real(session, ward) if s.id in db["subscribers"]],
+    )
     with Receiver() as receiver, SessionLocal.begin() as session:
         a = subs.subscribe(session, "sms", {"number": "+919000000101"}, ["K-W"], "mr", True)
         b = subs.subscribe(session, "webpush", receiver.subscription(), ["K-W", "L"], "hi", True)

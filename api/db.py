@@ -213,6 +213,35 @@ class Operator(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class OperatorSession(Base):
+    """A login to the operator console (Stage 22). Only a hash of the cookie token is kept.
+    `verified_at`: the last time the operator gave both factors; sending needs it recent."""
+
+    __tablename__ = "operator_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    operator: Mapped[str] = mapped_column(ForeignKey("operators.name", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class OperatorAction(Base):
+    """Everything done on the operator console, refused attempts included (Stage 22)."""
+
+    __tablename__ = "operator_actions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)  # wall clock
+    acting_as: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # hindcast time
+    operator: Mapped[str | None] = mapped_column(String(64), index=True)
+    action: Mapped[str] = mapped_column(String(16))  # login, logout, approve, reject, cancel
+    target: Mapped[str | None] = mapped_column(String(64))  # message id or alert id
+    ok: Mapped[bool] = mapped_column(Boolean)
+    detail: Mapped[str | None] = mapped_column(String(300))
+
+
 class AlertTarget(Base):
     """False-alarm target per ward and hazard (Stage 13), and the share of past alerts that no
     flood report confirmed. Over the target, even orange alerts need an operator."""

@@ -527,6 +527,30 @@ python -m relay.attack --black-holes --report data/relay/attack.md             #
     everything.
 - Details and limits (a simulation, not radio): `docs/relay.md`.
 
+## Operator console (Stage 22)
+
+```bash
+python -m alerts.operators --add NAME             # once: password and authenticator secret
+python -m console                                 # http://127.0.0.1:8020, this machine only
+python -m console --at 2025-08-19T07:00+05:30     # a drill, acting as at that time
+```
+
+- **Where it runs:** beside the alert engine, with the signing key. The public API still never
+  signs.
+- **Login:** a password and an authenticator code. Approving or cancelling needs both factors
+  in the last 5 minutes, or a fresh code. Every action, refused ones too, is logged.
+- **Waiting for approval:** the held drafts and why they wait (red, low trust, ward over its
+  false-alarm target). Approve or reject them one at a time or in a batch.
+- **Active alerts:** each with its reach (subscribers who could get it, how many each
+  channel reached, the CAP feed, the ward's population) and a Cancel button that asks for a
+  reason. After a send, delivery runs at once.
+- **False alarms:** the unconfirmed share per ward against its target, and each recent
+  alert's outcome (confirmed by a validated report, cancelled by an operator, not seen, no
+  reports).
+- **Demo step `console`:** a drill on 19 Aug 2025. It logs in, approves the red K-W draft
+  (reach 1 of 1 plus the CAP feed), then cancels it as a false alarm.
+- Details and limits: `docs/console.md`.
+
 ## Layout
 
 ```
@@ -557,6 +581,8 @@ reports/    intake.py (checks, rate limits, validation score), photos.py (limits
 feedback/   cycle.py (compare, drift, retrain, promotion rule)
 relay/      device.py (what a phone accepts and relays), coverage.py (sweep and graphs),
             attack.py (fake, old and repeated packets)
+console/    app.py (operator console: login, approve, reject, cancel), auth.py (sessions,
+            fresh second factor), views.py (waiting, active, reach, false alarms), static/
 docker/db/  the database image: PostGIS plus pgvector
 labels/     flood_events.csv, the hand-kept flood label table
 docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,
@@ -564,7 +590,8 @@ docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.
             landslide.md, blend.md and blend_reliability.svg, impact.md, alerts.md,
             official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
             review/ (sheets for native speakers), assistant.md, delivery.md, reports.md,
-            feedback.md and feedback/ (cycle reports), relay.md and relay/ (coverage graphs)
+            feedback.md and feedback/ (cycle reports), relay.md and relay/ (coverage graphs),
+            console.md
 data/       raw and processed files, not committed
 ```
 

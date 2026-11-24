@@ -22,7 +22,7 @@ Also held for an operator: an update that lowers a red alert, a cancel that ends
 
 ## Operators
 
-Approval needs a password (scrypt hash) and a six-digit authenticator code (TOTP, RFC 6238). A code works once; five failures lock the operator for 15 minutes. Operators can also cancel any active alert by hand. The command line is the only approval screen until the Stage 22 dashboard.
+Approval needs a password (scrypt hash) and a six-digit authenticator code (TOTP, RFC 6238). A code works once; five failures lock the operator for 15 minutes. Operators can also cancel any active alert by hand. Approve and cancel on the operator console (Stage 22, `python -m console`) or the command line.
 
 ## False-alarm target per ward
 

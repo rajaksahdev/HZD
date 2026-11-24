@@ -41,6 +41,7 @@ def test_steps_run_inputs_before_models_before_runs():
         "reports",  # after delivery: uses the CONTACT_PEPPER it makes
         "feedback",  # after reports: a cycle reads the validated ones
         "relay",  # needs nothing before it; a simulation
+        "console",  # after replay (red drafts) and delivery (keys): an operator drill
         "registry",  # last: registers whatever the steps above trained
     ]
 

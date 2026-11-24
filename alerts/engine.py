@@ -394,6 +394,61 @@ def _login(session: Session, name: str, password: str, code: str, now: datetime)
         raise
 
 
+def approve_as(
+    session: Session, message_id: int, operator: str, now: datetime, private: Ed25519PrivateKey
+) -> Alert:
+    """Send a held draft for an operator whose two factors the caller has checked. On a
+    ValueError the caller should still commit, to keep a withdrawn or expired status."""
+    row = session.get(AlertMessage, message_id, with_for_update=True)
+    if row is None or row.status != "pending":
+        raise ValueError(f"message {message_id} is not waiting for approval")
+    return issue(session, row, private, now, approved_by=operator)
+
+
+def reject_as(session: Session, message_id: int, operator: str, reason: str, now: datetime):
+    row = session.get(AlertMessage, message_id, with_for_update=True)
+    if row is None or row.status != "pending":
+        raise ValueError(f"message {message_id} is not waiting for approval")
+    row.status, row.approved_by, row.closed_at = "rejected", operator, now
+    row.reason = f"{row.reason or ''}; rejected: {reason}".strip("; ")[:300]
+
+
+def cancel_as(
+    session: Session,
+    alert_id: str,
+    operator: str,
+    reason: str,
+    now: datetime,
+    private: Ed25519PrivateKey,
+) -> Alert:
+    """End an active alert by hand (e.g. a false alarm) for an operator already checked."""
+    current = latest_issued(session, alert_id)
+    if not is_active(current, now) or current.issued_at > now:
+        raise ValueError(f"alert {alert_id} is not active")
+    session.execute(
+        text(
+            "UPDATE alert_messages SET status = 'superseded', closed_at = :now "
+            "WHERE alert_id = :a AND status = 'pending'"
+        ),
+        {"a": alert_id, "now": now},
+    )
+    draft = Draft(
+        ward_id=current.ward_id,
+        hazard=Hazard(current.hazard),
+        message_type=MessageType.CANCEL,
+        severity=Severity(current.severity),
+        trust=Trust(current.trust),
+        action_code=ALL_CLEAR,
+        onset=current.onset,
+        expires_at=max(current.expires_at, now + CANCEL_LIFETIME),
+        run_id=current.run_id,
+        alert_id=alert_id,
+        reasons=[f"cancelled by operator: {reason}"[:300]],
+    )
+    row = store(session, draft, current.is_test, now)
+    return issue(session, row, private, now, approved_by=operator)
+
+
 def approve(
     message_id: int,
     name: str,
@@ -407,14 +462,10 @@ def approve(
     keys.register(private)
     with SessionLocal() as session:
         op = _login(session, name, password, code, now)
-        row = session.get(AlertMessage, message_id, with_for_update=True)
-        if row is None or row.status != "pending":
-            session.commit()
-            raise ValueError(f"message {message_id} is not waiting for approval")
         try:
-            alert = issue(session, row, private, now, approved_by=op.name)
+            alert = approve_as(session, message_id, op.name, now, private)
         except ValueError:
-            session.commit()  # keep the withdrawn or expired status
+            session.commit()  # keep the withdrawn or expired status, and the login
             raise
         session.commit()
         return alert
@@ -424,13 +475,10 @@ def reject(message_id: int, name: str, password: str, code: str, reason: str, no
     now = now or datetime.now(UTC)
     with SessionLocal() as session:
         op = _login(session, name, password, code, now)
-        row = session.get(AlertMessage, message_id, with_for_update=True)
-        if row is None or row.status != "pending":
+        try:
+            reject_as(session, message_id, op.name, reason, now)
+        finally:
             session.commit()
-            raise ValueError(f"message {message_id} is not waiting for approval")
-        row.status, row.approved_by, row.closed_at = "rejected", op.name, now
-        row.reason = f"{row.reason or ''}; rejected: {reason}".strip("; ")[:300]
-        session.commit()
 
 
 def cancel(
@@ -448,32 +496,11 @@ def cancel(
     keys.register(private)
     with SessionLocal() as session:
         op = _login(session, name, password, code, now)
-        current = latest_issued(session, alert_id)
-        if not is_active(current, now):
+        try:
+            alert = cancel_as(session, alert_id, op.name, reason, now, private)
+        except ValueError:
             session.commit()
-            raise ValueError(f"alert {alert_id} is not active")
-        session.execute(
-            text(
-                "UPDATE alert_messages SET status = 'superseded', closed_at = :now "
-                "WHERE alert_id = :a AND status = 'pending'"
-            ),
-            {"a": alert_id, "now": now},
-        )
-        draft = Draft(
-            ward_id=current.ward_id,
-            hazard=Hazard(current.hazard),
-            message_type=MessageType.CANCEL,
-            severity=Severity(current.severity),
-            trust=Trust(current.trust),
-            action_code=ALL_CLEAR,
-            onset=current.onset,
-            expires_at=max(current.expires_at, now + CANCEL_LIFETIME),
-            run_id=current.run_id,
-            alert_id=alert_id,
-            reasons=[f"cancelled by operator: {reason}"],
-        )
-        row = store(session, draft, current.is_test, now)
-        alert = issue(session, row, private, now, approved_by=op.name)
+            raise
         session.commit()
         return alert
 
@@ -661,8 +688,8 @@ def report(table: pd.DataFrame, period: str, command: str, example: str) -> str:
         "",
         "Approval needs a password (scrypt hash) and a six-digit authenticator code (TOTP, "
         "RFC 6238). A code works once; five failures lock the operator for 15 minutes. "
-        "Operators can also cancel any active alert by hand. The command line is the only "
-        "approval screen until the Stage 22 dashboard.",
+        "Operators can also cancel any active alert by hand. Approve and cancel on the "
+        "operator console (Stage 22, `python -m console`) or the command line.",
         "",
         "## False-alarm target per ward",
         "",

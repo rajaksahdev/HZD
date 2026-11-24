@@ -123,14 +123,25 @@ def login(
 ) -> Operator:
     """Check both factors. The caller's transaction must commit even when this raises, so that
     failures are counted."""
-    now = now or datetime.now(UTC)
+    return _check(session, name, password, code, now or datetime.now(UTC))
+
+
+def confirm(session: Session, name: str, code: str, now: datetime | None = None) -> Operator:
+    """A fresh authenticator code from an operator already logged in (the console asks for
+    one before sending when the login is more than a few minutes old). Failures count as for
+    login."""
+    return _check(session, name, None, code, now or datetime.now(UTC))
+
+
+def _check(session: Session, name: str, password: str | None, code: str, now: datetime):
     op = session.get(Operator, name, with_for_update=True)
     if op is None or not op.active:
         raise LoginError("login failed")
     if op.locked_until is not None and op.locked_until > now:
         raise LoginError(f"locked until {op.locked_until:%H:%M} UTC after repeated failures")
     step = matching_step(op.totp_secret, code, now, after=op.last_step)
-    if not check_password(password, op.password_hash) or step is None:
+    password_ok = password is None or check_password(password, op.password_hash)
+    if not password_ok or step is None:
         op.failures += 1
         if op.failures >= MAX_FAILURES:
             op.locked_until, op.failures = now + LOCKOUT, 0
