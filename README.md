@@ -504,6 +504,29 @@ python -m feedback.cycle --promote CYCLE_ID --operator NAME          # only if t
   43-60% of monsoon ward-days, which validated "no flooding here" reports could bring down.
 - Details and limits: `docs/feedback.md`.
 
+## Offline relay simulation (Stage 21)
+
+```bash
+python -m relay.coverage --figures docs/relay --report data/relay/coverage.md   # 320 settings
+python -m relay.attack --black-holes --report data/relay/attack.md             # attack test
+```
+
+- **The scene:** a 500 m patch with the network down; phones near its edge get the alert, and
+  app users pass it on phone to phone.
+- **Varied:** people 5 to 40 m apart, 5 to 40% with the app, 10/25/50/100 m range, hop
+  limits 2 to unlimited.
+- **Coverage graphs** in `docs/relay/`. The relay is all or nothing: it reaches almost every
+  app user once each has a few others in range (for example 10% adoption, people 10 m apart,
+  50 m range), and stays with the edge phones below that.
+- **Attack test**, with real Ed25519 signatures:
+  - 0 of 405 fake packets accepted (forged, altered, signed by another key, expired,
+    malformed);
+  - no old or repeated message accepted, even with the hop count reset;
+  - no phone sent more than its cap;
+  - the real update still reached every honest phone with half the phones dropping
+    everything.
+- Details and limits (a simulation, not radio): `docs/relay.md`.
+
 ## Layout
 
 ```
@@ -532,6 +555,8 @@ delivery/   keys.py (VAPID, contact key), seal.py (sealed contacts), subscribers
 reports/    intake.py (checks, rate limits, validation score), photos.py (limits, metadata
             removal), review.py (operator validation, labels)
 feedback/   cycle.py (compare, drift, retrain, promotion rule)
+relay/      device.py (what a phone accepts and relays), coverage.py (sweep and graphs),
+            attack.py (fake, old and repeated packets)
 docker/db/  the database image: PostGIS plus pgvector
 labels/     flood_events.csv, the hand-kept flood label table
 docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,
@@ -539,7 +564,7 @@ docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.
             landslide.md, blend.md and blend_reliability.svg, impact.md, alerts.md,
             official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
             review/ (sheets for native speakers), assistant.md, delivery.md, reports.md,
-            feedback.md and feedback/ (cycle reports)
+            feedback.md and feedback/ (cycle reports), relay.md and relay/ (coverage graphs)
 data/       raw and processed files, not committed
 ```
 

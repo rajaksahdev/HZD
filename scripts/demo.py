@@ -41,6 +41,8 @@ skipped, so an interrupted run resumes):
             stripped of metadata, stored and scored (Stage 19)
   feedback  one feedback cycle: validated reports against the flood model, drift of the 2025
             monsoon, a retrained candidate and the promotion rule's decision (Stage 20)
+  relay     the offline phone-to-phone relay: a small coverage sweep with graphs, and the
+            attack test with fake, old and repeated packets (Stage 21)
   registry  every trained model registered as an MLflow version (Stage 15)
   check     the API answers for every ward, flood, heat and landslide runs have impact and
             routes, every model is registered, one alert speaks three languages, and the map
@@ -369,6 +371,7 @@ def check() -> list[str]:
     problems += check_delivery(client)
     problems += check_reports(client)
     problems += check_feedback()
+    problems += check_relay()
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
@@ -616,6 +619,42 @@ def check_feedback() -> list[str]:
     return problems
 
 
+def relay() -> None:
+    """Stage 21: a small coverage sweep with its graphs, and the attack test."""
+    folder = OUT / "relay"
+    run(
+        "relay.coverage",
+        "--quick",
+        "--figures",
+        folder.as_posix(),
+        "--report",
+        (folder / "coverage.md").as_posix(),
+    )
+    run("relay.attack", "--report", (folder / "attack.md").as_posix())
+
+
+def check_relay() -> list[str]:
+    """Stage 21: coverage graphs drawn and zero fake packets accepted."""
+    import json
+
+    folder = OUT / "relay"
+    problems = []
+    graphs = sorted(folder.glob("coverage_by_*.png"))
+    if len(graphs) < 3:
+        problems.append(f"Stage 21: {len(graphs)} coverage graphs drawn, expected 3")
+    result = folder / "attack.json"
+    if not result.exists():
+        return problems + ["Stage 21: the attack test did not run"]
+    r = json.loads(result.read_text("utf-8"))
+    print(
+        f"  relay: {len(graphs)} coverage graphs; attack: {r['fakes_accepted']} fake and "
+        f"{r['wrong_accepts']} stale packets accepted, update reached {r['update_coverage']:.0%}"
+    )
+    if r["fakes_accepted"] or r["wrong_accepts"]:
+        problems.append("Stage 21: a phone accepted a fake, old or repeated packet")
+    return problems
+
+
 def check_delivery(client) -> list[str]:
     """Stage 18: one alert reached three channels, and every delivery is in the log."""
     sent = sent_heat_alert()
@@ -749,6 +788,7 @@ STEPS = [
     ("delivery", lambda: False, delivery),
     ("reports", lambda: False, reports),
     ("feedback", lambda: False, feedback),
+    ("relay", lambda: False, relay),
     ("registry", lambda: False, models_registered),
 ]
 
