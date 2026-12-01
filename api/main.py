@@ -706,6 +706,35 @@ def languages():
     return {"languages": out, "voice_installed": voice.available()}
 
 
+@app.get("/v1/guidance")
+def guidance(lang: Lang = "en"):
+    """What to do at each level, from the alert templates (Stage 16): the same words an alert
+    would carry, so the map can show them for a ward even before any alert is sent. Landslide
+    has no alert templates yet, so it has no advice here."""
+    from alerts.engine import ACTION
+
+    t = render.templates(lang)
+    advice: dict = {}
+    for (hazard, level), code in ACTION.items():
+        advice.setdefault(hazard.value, {})[level.value] = t["actions"][code]["text"]
+    areas = render.wards()["areas"]
+    places = {
+        ward: {"label": render.place(ward, lang), "area": names[lang]}
+        for ward, names in areas.items()
+    }
+    return {
+        "lang": lang,
+        "places": places,  # ward id -> "K/West (Andheri West)" and its best-known area
+        "reviewed": render.is_reviewed(lang),
+        "levels": t["levels"],
+        "events": t["events"],
+        "advice": advice,
+        "emergency": t["text"]["emergency"],
+        "official": t["text"]["official"],
+        "unreviewed": None if render.is_reviewed(lang) else t["text"]["unreviewed"],
+    }
+
+
 @app.get("/v1/alerts/{alert_id}/text", response_model=AlertText)
 def alert_text(conn: Conn, alert_id: str, lang: Lang = "en", sequence: Seq = None):
     return _rendered(_message(conn, alert_id, sequence), lang)

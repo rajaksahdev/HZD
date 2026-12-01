@@ -229,3 +229,16 @@ def test_samples_cover_update_and_cancel():
         a.issued_at.tzinfo == UTC or a.issued_at.utcoffset() == timedelta(0)
         for a in render.samples()
     )
+
+
+def test_guidance_gives_template_advice_and_ward_names_in_each_language():
+    client = TestClient(main.app)
+    for lang in render.LANGUAGES:
+        g = client.get("/v1/guidance", params={"lang": lang}).json()
+        t = render.templates(lang)
+        assert g["advice"]["flood"]["red"] == t["actions"]["FLOOD_MOVE_UP"]["text"]
+        assert g["advice"]["heat"]["orange"] == t["actions"]["HEAT_LIMIT_SUN"]["text"]
+        assert "landslide" not in g["advice"]  # no landslide alert templates yet
+        assert len(g["places"]) == 24 and g["places"]["K-W"]["label"] == render.place("K-W", lang)
+        assert (g["unreviewed"] is None) == render.is_reviewed(lang)
+    assert client.get("/v1/guidance", params={"lang": "fr"}).status_code == 422
