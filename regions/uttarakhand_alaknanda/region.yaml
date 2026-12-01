@@ -1,0 +1,25 @@
+# Region pack: Chamoli and Rudraprayag districts, Uttarakhand (upper Alaknanda and Mandakini).
+# See docs/regions.md.
+name: uttarakhand_alaknanda
+title: "Uttarakhand: Chamoli and Rudraprayag"
+timezone: Asia/Kolkata
+bbox: [78.75, 29.85, 80.15, 31.15]   # the two districts (78.82-80.11 E, 29.93-31.08 N) + margin
+hazards: [landslide, flood]
+languages: [hi, en]
+sources: [imd, openmeteo, copdem, glofas]
+blocked_sources:
+  glofas: EWDS_API_KEY in .env (docs/NEEDS_FROM_ME.md, item 1)
+h3:
+  cells: [7, 8]
+  query_res: 5
+area_layer: district                 # cells are the res-8 cells touching either district
+admin_layers:
+  - layer: district
+    source: datameet_districts
+    units:
+      - census: 57
+        name: Chamoli
+        lgd_note: LGD code not available without the LGD site's captcha (docs/NEEDS_FROM_ME.md)
+      - census: 58
+        name: Rudraprayag
+        lgd_note: LGD code not available without the LGD site's captcha (docs/NEEDS_FROM_ME.md)

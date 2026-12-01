@@ -7,7 +7,7 @@ its stage starts. Nothing secret goes into git: keys go in `.env` or `secrets/`.
 
 | # | Item | Stage | What exactly | How to get it | Where it goes | Status |
 |---|---|---|---|---|---|---|
-| 1 | EWDS API key | 27 | A personal API key for the Copernicus Early Warning Data Store, for GloFAS river discharge | Register at ewds.climate.copernicus.eu, accept the GloFAS dataset licence on its page, copy the key from your profile | `.env` as `EWDS_API_KEY` (empty line already planned in `.env.example`) | open |
+| 1 | EWDS API key | 27 (confirmed missing from `.env` on 2026-12-01) | A personal API key for the Copernicus Early Warning Data Store, for GloFAS river discharge | Register at ewds.climate.copernicus.eu, accept the GloFAS dataset licence on its page, copy the key from your profile | `.env` as `EWDS_API_KEY` (empty line already planned in `.env.example`) | open |
 | 2 | GSI landslide inventory | 28, 32 | The landslide inventory for Maharashtra (MMR, Raigad) and Uttarakhand (Chamoli, Rudraprayag), as shapefile, GeoPackage or GeoJSON | Log in at bhukosh.gsi.gov.in, open the landslide inventory layer, export the districts | `data/manual/gsi/` (gitignored) | open |
 | 3 | GSI susceptibility zonation | 32 | The landslide susceptibility zones for Chamoli and Rudraprayag | Same portal: the national landslide susceptibility map layer, exported for the two districts | `data/manual/gsi/` | open |
 | 4 | COOLR export link | 28 | NASA's Cooperative Open Online Landslide Repository export, if you can find a working link | NASA's old landslide data page returns 404; if you have a link, send it | a message to me | optional: the NASA Global Landslide Catalog export already in the repo is used otherwise |
@@ -19,6 +19,7 @@ its stage starts. Nothing secret goes into git: keys go in `.env` or `secrets/`.
 | 10 | Native-speaker review of Hindi and Marathi | before any live alert | A native speaker checks the alert templates and UI words | Sheets in `docs/review/hi.md` and `mr.md` | their changes, then `python -m alerts.render --sign-off LANG --reviewer NAME` | open since Stage 16 |
 | 11 | NDMA permission | before the repo is made public | NDMA's OK to reproduce its guidance text in the assistant | The draft email is in `docs/assistant.md` | — | open since Stage 17 (keep the repo private) |
 | 12 | Official shelter lists | 34 | BMC or Uttarakhand SDMA shelter lists (name, lat, lon) | Ask the disaster cells | `data/raw/shelters/` | optional: OSM candidates are used otherwise |
+| 13 | Verified LGD codes | 26 (stored without them), 28 | The LGD district codes of Mumbai, Mumbai Suburban, Chamoli and Rudraprayag, and the state codes of Maharashtra and Uttarakhand. Mumbai's 482/483 are inferred from SACHET, not verified | lgdirectory.gov.in → "LGD Codes of Districts" (needs the captcha typed by a person); or an LGD-coded file you trust | `regions/<pack>/region.yaml` (`lgd`, `lgd_verified: true`) | optional: Census 2011 codes are stored meanwhile |
 
 ## Not needed
 

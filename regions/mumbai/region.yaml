@@ -1,0 +1,28 @@
+# Region pack: Mumbai, the 24 BMC wards (Stages 0-23). See docs/regions.md.
+name: mumbai
+title: Mumbai (24 BMC wards)
+timezone: Asia/Kolkata
+bbox: [72.70, 18.85, 73.10, 19.35]   # min_lon, min_lat, max_lon, max_lat (the PILOT_BBOX)
+hazards: [flood, heat, landslide]
+languages: [en, hi, mr]
+sources: [imd, openmeteo, tide, chirps, sachet, copdem]
+h3:
+  cells: [7, 8]
+  query_res: 5
+area_layer: ward                     # cells are the res-8 cells touching any ward
+admin_layers:
+  - layer: ward
+    source: wards_table              # the wards table (scripts/load_wards.py)
+  - layer: district
+    source: datameet_districts
+    units:
+      - census: 519
+        name: Mumbai
+        lgd: 482
+        lgd_verified: false
+        lgd_note: inferred from SACHET's numbering of Maharashtra districts (Stage 14)
+      - census: 518
+        name: Mumbai Suburban
+        lgd: 483
+        lgd_verified: false
+        lgd_note: inferred from SACHET's numbering of Maharashtra districts (Stage 14)

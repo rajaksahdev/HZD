@@ -583,6 +583,23 @@ retraining takes about 3 minutes. Public API calls take 10 to 50 ms.
 - `docs/poster/poster.pdf`: an A1 poster, made from `poster.html`; put the team names in
   `[Team names · Institution]`.
 
+## Region packs and the H3 grid (Stage 26)
+
+```bash
+python -m regions.build --region mumbai                # cells, admin units, shares, elevation
+python -m regions.build --region uttarakhand_alaknanda # Chamoli + Rudraprayag (68 MB DEM, once)
+python -m regions.build --list
+```
+
+- **Packs:** `regions/<name>/region.yaml` gives a region's bbox, hazards, languages, sources
+  and admin layers. Two so far: `mumbai` (the 24 wards) and `uttarakhand_alaknanda`.
+- **Cells:** H3 res 8 (about 0.74 km²) and res 7 (about 5.2 km²) in PostGIS (`cells`), with the
+  share of each cell in each ward or district (`cell_admin`), Census 2011 district codes and
+  elevation and slope statistics. Mumbai: 789 res-8 cells; Uttarakhand: 12,751.
+- **Nothing changes for Mumbai users:** wards stay, as an admin layer mapped onto the cells.
+- **Limits:** LGD codes are not verified (the LGD site needs a captcha); district polygons are
+  Census 2011 shapes. Details: `docs/regions.md`.
+
 ## Layout
 
 ```
@@ -616,6 +633,8 @@ relay/      device.py (what a phone accepts and relays), coverage.py (sweep and 
             attack.py (fake, old and repeated packets)
 console/    app.py (operator console: login, approve, reject, cancel), auth.py (sessions,
             fresh second factor), views.py (waiting, active, reach, false alarms), static/
+regions/    region packs (<name>/region.yaml), build.py (H3 cells, admin shares, elevation),
+            boundaries.py (district polygons)
 docker/db/  the database image: PostGIS plus pgvector
 labels/     flood_events.csv, the hand-kept flood label table
 docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,

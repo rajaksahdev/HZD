@@ -51,6 +51,7 @@ python -m console                        # operator console, http://127.0.0.1:80
 python -m console --at 2025-08-19T07:00+05:30   # a drill, acting as at that time
 cd web && API_URL=http://localhost:8010 npm run dev   # map dev server on 5173
 python -m scripts.demo --serve --port 8010            # build everything missing, then serve
+python -m regions.build --region mumbai              # region pack cells (Stage 26), --list to see them
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -60,7 +61,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 293 tests at Stage 24
+pytest -q                                # 321 tests at Stage 26
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -78,6 +79,7 @@ delivery/     keys, seal (sealed contacts), subscribers, channels (CAP feed, web
 reports/      citizen reports: intake + score, photos (metadata removal), review (operator validation)
 feedback/     cycle.py: compare, drift, retrain, promotion rule
 relay/        offline phone-to-phone relay simulation and attack test
+regions/      region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells, admin shares, elevation
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
 web/          map (React + MapLibre), words.js (en/hi/mr UI labels)
@@ -117,6 +119,8 @@ Accepted decisions (2026-12-01):
 - Modules exchange the Pydantic models in `api/schemas.py`, keyed by `ward_id`; changing one
   means bumping `SCHEMA_VERSION` (1.6 now) with a note.
 - Training data is split by time, never randomly. Settings come from `api.config.settings`.
+- Schema changes from Stage 26 on are SQL files in `api/migrations/`, applied once by `init_db()`.
+- A point's res-7 cell is the parent of its res-8 cell (H3 cells don't nest exactly).
 - Commit only after the user says OK; stage explicit paths, never `git add -A`; the user pushes.
 - An external input that is missing goes behind config, and the stage is marked BLOCKED in
   `docs/ROADMAP.md` with exactly what's needed; the rest of the stage is finished.

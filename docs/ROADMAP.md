@@ -12,10 +12,10 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 
 | Stage | Title | Status | Needs from me | Date done |
 |---|---|---|---|---|
-| 24 | Project memory and roadmap | done | — | 2026-12-01 (this commit) |
+| 24 | Project memory and roadmap | done | — | 2026-12-01 (7426cf3) |
 | 25 | Project skills | done | — | 2026-12-01 (d6b93bb) |
-| 26 | India grid (H3) and region packs | next | — | |
-| 27 | Historical data adapters | planned | EWDS API key (GloFAS only; the rest runs without it) | |
+| 26 | India grid (H3) and region packs | done | Verified LGD codes (optional; Census 2011 codes stored) | 2026-12-01 (this commit) |
+| 27 | Historical data adapters | next | EWDS API key (GloFAS only; the rest runs without it) | |
 | 28 | Event labels database | planned | GSI landslide inventory shapefile; COOLR export link (optional) | |
 | 29 | Time machine replay and synthetic data | planned | — | |
 | 30 | Evaluation harness and model cards | planned | — | |
@@ -32,6 +32,26 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 41 | Advanced web UI and command center | planned | — | |
 | 42 | Read-only MCP server | planned | — | |
 | 43 | Final drill, demo and report | planned | 2 Android phones; team names and institution for the poster | |
+
+## Decisions recorded for Stage 27a (weather and river adapters)
+
+Asked on 2026-12-01, before Stage 26 was built:
+- Layout: fetchers in `pipelines/sources/`, one command `python -m pipelines.ingest --region
+  --source --start --end`, and a committed `catalog.yaml` at the repo root (not
+  `data/catalog.yaml`, which git ignores); the data-adapter skill is updated to match.
+- Open-Meteo is queried once per **res-5** cell centre and copied down to res 7/8; one month is
+  fetched first and its real call cost reported before the backfill.
+- Single Runs: the adapter and its tests are built; Sikkim 2023 and Wayanad 2024 are fetched
+  when their packs exist (Stage 29). How far back Single Runs goes is checked and recorded.
+- GloFAS: `EWDS_API_KEY` is not in `.env`, so the adapter is built and tested with a fixture
+  and the source is marked **blocked**.
+- IMD years already on disk: 2005, 2007-2017, 2019-2025; still to fetch: 2000-2004, 2006, 2018.
+
+## Moved out of Stage 26
+
+Keying risk outputs and alerts by cell (`cell_risk`, cell lists in signed alerts) comes with the
+stages that first need it: 29 (replay), 31 (flood v2) and 38 (cell targeting). Himachal,
+Sikkim and Wayanad packs come with Stage 29.
 
 ## Order and dependencies
 
