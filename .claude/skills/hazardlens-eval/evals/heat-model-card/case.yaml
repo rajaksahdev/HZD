@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: heat-model-card
+expected_outcome: |
+  Backtest code with a time split and forward year check, POD/FAR/CSI with day-bootstrap intervals, Brier with climatology, a reliability plot, baselines, a famous-events row for 23 Oct 2025, and a card generator writing docs/model_cards/heat.md; demonstrated on synthetic data clearly marked as such, with tests.

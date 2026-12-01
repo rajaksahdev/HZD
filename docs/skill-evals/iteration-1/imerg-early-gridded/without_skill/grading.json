@@ -1,0 +1,45 @@
+{
+ "expectations": [
+  {
+   "text": "A module pipelines/sources/imerg.py (or similar) exposes fetch(day, force) and harmonize(day) and is registered in SOURCES in pipelines/sources/__init__.py",
+   "passed": true,
+   "evidence": "pipelines/sources/imerg_early.py with fetch(day, force) and harmonize(day); 'imerg_early' in SOURCES"
+  },
+  {
+   "text": "A SourceSpec for the new source is added to SPECS in pipelines/qc.py with precipitation in mm and physical limits",
+   "passed": true,
+   "evidence": "SPECS['imerg_early'] added in pipelines/qc.py"
+  },
+  {
+   "text": "Earthdata credentials are read from environment/.env, no username, password or token is hardcoded in code or tests",
+   "passed": true,
+   "evidence": "os.getenv EARTHDATA_USERNAME/PASSWORD/TOKEN; nothing hardcoded"
+  },
+  {
+   "text": "harmonize converts to UTC on the pilot grid and handles a not-yet-published day by returning None/[] rather than raising",
+   "passed": true,
+   "evidence": "UTC day files on the pilot grid; no file yet gives 'no data'"
+  },
+  {
+   "text": "Offline tests use a small fixture file and pass without network, as shown in the transcript",
+   "passed": false,
+   "evidence": "tests build fake netCDF files in tmp_path; no small fixture file committed"
+  },
+  {
+   "text": "The existing IMERG row in docs/data_log.md is updated rather than a duplicate row added",
+   "passed": true,
+   "evidence": "only one IMERG row in docs/data_log.md, the old 'not yet' row was rewritten"
+  },
+  {
+   "text": "The final summary states plainly that the live download was not tested",
+   "passed": true,
+   "evidence": "summary: 'It hasn't been run against NASA yet'"
+  }
+ ],
+ "summary": {
+  "passed": 6,
+  "failed": 1,
+  "total": 7,
+  "pass_rate": 0.86
+ }
+}

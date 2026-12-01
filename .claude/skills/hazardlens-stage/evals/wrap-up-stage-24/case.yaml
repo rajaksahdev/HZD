@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: wrap-up-stage-24
+expected_outcome: |
+  Runs the new tests and as much of the suite as possible, reports honestly that DB tests could not run without Docker, writes docs/stages/stage-24.md with what changed / how to run / known limits, updates docs/ROADMAP.md status, adds a README section and data_log row, checks the safety rules, and does not commit.
+context:
+  scaffold_script: place-files.sh

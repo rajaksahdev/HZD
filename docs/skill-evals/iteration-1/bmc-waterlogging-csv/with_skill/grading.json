@@ -1,0 +1,45 @@
+{
+ "expectations": [
+  {
+   "text": "The new fetcher lives in pipelines/sources/ (not a new ingest/ package)",
+   "passed": true,
+   "evidence": "pipelines/sources/bmc_hotspots.py; no ingest/ package"
+  },
+  {
+   "text": "Raw files are written through pipelines.store (write_raw or log_download), so the manifest records a SHA-256",
+   "passed": true,
+   "evidence": "store.write_raw(NAME, day, name, content, url) at line 194"
+  },
+  {
+   "text": "Rows are validated with a Pydantic model that checks ward_id and that lat/lon lie in the pilot box, and the bad row in the sample (out-of-area or unknown ward) is rejected and counted",
+   "passed": true,
+   "evidence": "WaterloggingSpot (Pydantic, api/schemas.py) with ward_id pattern; pilot_bbox check in parse(); WL-008 rejected with reason, 7 kept"
+  },
+  {
+   "text": "docs/data_log.md gains a row for the BMC hotspot list with the URL, the date range, and the licence given as 'confirm' or as stated (not invented)",
+   "passed": true,
+   "evidence": "data_log row has the portal URL, 'season 2025', licence 'confirm: none stated'"
+  },
+  {
+   "text": "A tiny fixture file is added under tests/fixtures/ and the new tests block or replace the network",
+   "passed": true,
+   "evidence": "tests/fixtures/bmc_hotspots/hotspots_2025.csv; requests.get patched to raise"
+  },
+  {
+   "text": "The new tests were run and pass, as shown in the transcript",
+   "passed": true,
+   "evidence": "27 passed (rerun by grader: 27 passed in 3.29s)"
+  },
+  {
+   "text": "No catalog file is created inside data/ (data/ is gitignored)",
+   "passed": true,
+   "evidence": "no catalog file; data/ holds only hf/ created by the test run"
+  }
+ ],
+ "summary": {
+  "passed": 7,
+  "failed": 0,
+  "total": 7,
+  "pass_rate": 1.0
+ }
+}

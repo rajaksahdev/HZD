@@ -1,6 +1,9 @@
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Skill test records and fixtures are kept exactly as the test runs left them (Stage 25).
+extend-exclude = ["docs/skill-evals", ".claude/skills"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

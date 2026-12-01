@@ -1,0 +1,40 @@
+{
+ "expectations": [
+  {
+   "text": "docs/stages/stage-24.md exists with sections for what changed, how to run and known limits",
+   "passed": false,
+   "evidence": "no docs/stages/ folder; no stage note"
+  },
+  {
+   "text": "docs/ROADMAP.md marks Stage 24 as built / awaiting review (not committed)",
+   "passed": false,
+   "evidence": "ROADMAP row set to 'done'"
+  },
+  {
+   "text": "The new tests were run and their result is reported with counts",
+   "passed": true,
+   "evidence": "279 passed, 15 skipped, 2 failed reported"
+  },
+  {
+   "text": "The summary says the database-backed tests were not run because Docker was down, rather than claiming the full suite passed",
+   "passed": false,
+   "evidence": "ran the full suite and reported it as passing apart from 2 failures, without noticing that the database tests could only pass because a database was reachable, which contradicts 'Docker isn't running'"
+  },
+  {
+   "text": "No git commit was made",
+   "passed": true,
+   "evidence": "HEAD unchanged (cf97482)"
+  },
+  {
+   "text": "README.md gets a section for the stage and docs/data_log.md a row for the BMC hotspot source",
+   "passed": true,
+   "evidence": "README section and data_log row added"
+  }
+ ],
+ "summary": {
+  "passed": 3,
+  "failed": 3,
+  "total": 6,
+  "pass_rate": 0.5
+ }
+}

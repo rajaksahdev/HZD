@@ -1,0 +1,4 @@
+spot_id,ward,location,latitude,longitude,times_flooded_2025,last_flooded,remarks
+WL-001,F-S,Hindmata junction,19.0036,72.8424,6,2025-08-19,pumps deployed
+WL-002,F-N,Kings Circle (Sion),19.0270,72.8570,5,2025-08-19,
+WL-008,Z,Swargate (wrong file),18.5018,73.8636,1,2025-07-25,not in Mumbai

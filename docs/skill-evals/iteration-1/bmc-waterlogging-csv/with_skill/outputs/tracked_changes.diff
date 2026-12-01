@@ -1,0 +1,127 @@
+diff --git a/README.md b/README.md
+index 518c446..11cb2b9 100644
+--- a/README.md
++++ b/README.md
+@@ -350,6 +350,27 @@ python -m pipelines.sources.sachet --list     # official alerts stored, newest f
+   outlined in dashed blue, the latest Maharashtra messages, English and Marathi headlines as
+   published. Details and limits: `docs/official.md`.
+ 
++## BMC waterlogging hotspots
++
++```bash
++python -m pipelines.sources.bmc_hotspots                 # download this season's list (once a day at most)
++python -m pipelines.sources.bmc_hotspots --file X.csv    # store a copy BMC sent by email
++python -m pipelines.sources.bmc_hotspots --list          # spots in the newest copy, and rows rejected
++```
++
++- **Source:** the BMC Disaster Management Cell's list of waterlogging spots for one monsoon
++  (spot, ward, place, latitude, longitude, times flooded, last flooded, remarks). One CSV a
++  season at `portal.mcgm.gov.in/irj/go/km/docs/waterlogging_hotspots.csv`, no account. The live
++  download is untested; the 2025 list came by email.
++- **Stored:** every distinct copy in `data/raw/bmc_hotspots/`, logged with its SHA-256 in the
++  manifest. An unchanged list is not stored again; a 404 or empty answer is "no data"; an HTML
++  page instead of the CSV stops the run.
++- **Checks:** each row becomes a `WaterloggingSpot` (`api/schemas.py`, schema 1.7). Rows with
++  an unknown ward, a point outside the pilot box, an impossible count or date, or a repeated id
++  are dropped and listed, never fixed. The ward is BMC's, not checked against the ward shapes.
++- **Use:** `bmc_hotspots.load()` returns the spots of the newest copy, with the raw file they
++  came from. Routes (`models/impact.py`) still use the spots in the flood labels.
++
+ ## Landslide risk, model versions, Semester 2 wrap-up (Stage 15)
+ 
+ ```bash
+@@ -585,7 +606,8 @@ retraining takes about 3 minutes. Public API calls take 10 to 50 ms.
+ ```
+ api/        config, shared schemas (api/schemas.py), database tables, main.py (FastAPI)
+ pipelines/  raw store, pilot grid, one fetcher per source (sources/sachet.py: official
+-            alerts), runner, QC checks, fault detector
++            alerts; sources/bmc_hotspots.py: BMC waterlogging spots), runner, QC checks,
++            fault detector
+ scripts/    load_wards.py, demo.py (the demo end to end), e2e.py and e2e_report.py
+             (forecast to model update in one run, Stage 23)
+ models/     forecast.py (bias correction and skill scores), tide.py (harmonic tide),
+diff --git a/api/schemas.py b/api/schemas.py
+index 0b5770a..ac6c3ee 100644
+--- a/api/schemas.py
++++ b/api/schemas.py
+@@ -3,14 +3,20 @@
+ Change a schema only by bumping SCHEMA_VERSION and telling the other coder.
+ """
+ 
+-from datetime import datetime
++from datetime import date, datetime
+ from enum import StrEnum
+ 
+ from pydantic import BaseModel, ConfigDict, Field, model_validator
+ 
+-SCHEMA_VERSION = "1.6"  # 1.1: WardRisk.value, unit (Stage 9); 1.2: Route, WardImpact; 1.3: Alert
++SCHEMA_VERSION = "1.7"  # 1.1: WardRisk.value, unit (Stage 9); 1.2: Route, WardImpact; 1.3: Alert
+ # 1.4: AlertText (Stage 16); 1.5: AssistantAnswer, GuidanceQuote (Stage 17);
+-# 1.6: CitizenReport.score_parts, has_photo (Stage 19)
++# 1.6: CitizenReport.score_parts, has_photo (Stage 19); 1.7: WaterloggingSpot (BMC hotspot list)
++
++# The 24 BMC administrative wards as ward_id ("F/N" -> "F-N", scripts/load_wards.py).
++WARD_IDS = (
++    "A", "B", "C", "D", "E", "F-N", "F-S", "G-N", "G-S", "H-E", "H-W", "K-E", "K-W", "L", "M-E",
++    "M-W", "N", "P-N", "P-S", "R-C", "R-N", "R-S", "S", "T",
++)  # fmt: skip
+ 
+ 
+ class Hazard(StrEnum):
+@@ -211,3 +217,30 @@ class CitizenReport(_Base):
+     status: ReportStatus = ReportStatus.PENDING
+     has_photo: bool = False  # 1.6: photos are kept for reviewers, never served publicly
+     score_parts: dict | None = None  # 1.6: each signal of the score, its weight and why
++
++
++class WaterloggingSpot(_Base):
++    """One spot on BMC's waterlogging hotspot list for one monsoon season (1.7). Read from the
++    Disaster Management Cell's CSV by pipelines/sources/bmc_hotspots.py, for routes and report
++    checks. Position and ward are as BMC gives them: the point is checked to be inside the
++    pilot box, not inside the named ward."""
++
++    spot_id: str = Field(min_length=1, max_length=32)  # BMC's id, e.g. "WL-001"
++    ward_id: str = Field(pattern="^(" + "|".join(WARD_IDS) + ")$")
++    location: str = Field(min_length=1, max_length=200)
++    lat: float = Field(ge=-90, le=90)
++    lon: float = Field(ge=-180, le=180)
++    season: int = Field(ge=2000, le=2100)  # monsoon year the list covers
++    times_flooded: int = Field(ge=0, le=366)  # times BMC recorded it flooded that season
++    last_flooded: date | None = None  # a day in Mumbai (IST); BMC gives no time, so no UTC
++    remarks: str | None = Field(default=None, max_length=500)
++    raw_file: str  # the raw copy it was read from, relative to data/raw
++
++    @model_validator(mode="after")
++    def _season(self):
++        if self.last_flooded is not None:
++            if self.last_flooded.year > self.season:
++                raise ValueError("last_flooded is after the season the list covers")
++            if self.times_flooded > 0 and self.last_flooded.year != self.season:
++                raise ValueError("flooded this season but last_flooded is in an earlier year")
++        return self
+diff --git a/docs/data_log.md b/docs/data_log.md
+index 1067070..5d4d6e0 100644
+--- a/docs/data_log.md
++++ b/docs/data_log.md
+@@ -28,6 +28,7 @@ access date, and the entries marked "confirm" have not been checked yet.
+ | Meta / CIESIN High Resolution Settlement Layer (HRSL), general population | Population per 30 m cell, for exposure, vulnerability and route origins (Stage 12) | Cloud-optimised GeoTIFFs on AWS open data (`dataforgood-fb-data`), read as a window, no key | 2026-11-20 | CC BY 4.0 | Facebook Connectivity Lab and CIESIN, Columbia University (2016), High Resolution Settlement Layer; Data for Good at Meta | `data/raw/population/` |
+ | BMC temporary shelter list | Designated flood shelters (Stage 12), not yet obtained | Not published as open data | - | confirm | Brihanmumbai Municipal Corporation, Disaster Management Cell | `data/raw/shelters/` (placed by hand) |
+ | SACHET (NDMA CAP platform) | Official alerts shown beside HazardLens alerts (Stage 14) | Public RSS and CAP files, no key (sachet.ndma.gov.in/cap_public_website) | 2026-11-21 | Feed states "public domain"; shown unchanged with a link to each CAP file | National Disaster Management Authority, SACHET; the issuing agency per alert (IMD, Maharashtra SDMA, CWC, INCOIS) | `data/raw/sachet/` |
++| BMC waterlogging hotspot list | Waterlogging spots per monsoon season, for routes and report checks; season 2025 (sample: 8 rows, 1 rejected) | Emailed CSV from the BMC Disaster Management Cell; BMC says each season's copy will be at https://portal.mcgm.gov.in/irj/go/km/docs/waterlogging_hotspots.csv (no account; not yet reached, no internet when added) | 2026-12-01 (sample by email) | confirm: none stated; ask BMC whether the spots may be shown publicly on the map | Brihanmumbai Municipal Corporation, Disaster Management Cell, waterlogging hotspots, monsoon 2025 | `data/raw/bmc_hotspots/` |
+ | Meta MMS-TTS voices (facebook/mms-tts-eng, -hin, -mar) | Spoken alerts in English, Hindi and Marathi (Stage 16) | Hugging Face Hub, no key; `transformers` downloads them once | 2026-11-23 | CC BY-NC 4.0: non-commercial use only, attribution | Pratap et al. (2023), Scaling Speech Technology to 1,000+ Languages, arXiv:2305.13516 | `data/hf/` |
+ | IMD Agromet do's and don'ts (Hindi, Marathi), IMD Raipur and IMD Srinagar sheets (English, with NDMA text), NCDC heat advisory | Official guidance the assistant quotes (Stage 17) | Public PDFs, no key; Hindi and Marathi typed from page images (garbled text layer) | 2026-11-23 | NDMA terms: reproduction needs permission by email, accurately and with the source acknowledged; IMD and NCDC: confirm. Repository to stay private until granted | Per passage: publisher, title, page and URL (assistant/guidance/sources.toml) | `assistant/guidance/` |
+ | intfloat/multilingual-e5-small | Embeddings for the guidance search (Stage 17) | Hugging Face Hub, no key | 2026-11-23 | MIT | Wang et al. (2024), Multilingual E5 Text Embeddings, arXiv:2402.05672 | `data/hf/` |
+diff --git a/pipelines/sources/__init__.py b/pipelines/sources/__init__.py
+index 7f15783..032c0ab 100644
+--- a/pipelines/sources/__init__.py
++++ b/pipelines/sources/__init__.py
+@@ -5,6 +5,9 @@ harmonize(day) -> xr.Dataset | None     read raw, return data on the pilot grid
+ 
+ sachet.py (official CAP alerts, Stage 14) is not gridded and is polled on its own:
+ python -m pipelines.sources.sachet
++
++bmc_hotspots.py (BMC's waterlogging hotspot list, one CSV a season) is a list of points, also
++outside SOURCES: python -m pipelines.sources.bmc_hotspots
+ """
+ 
+ from pipelines.sources import chirps, imd, openmeteo, tide

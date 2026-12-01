@@ -1,0 +1,6 @@
+HEAD: cf97482 (unchanged)
+
+ M README.md
+ M docs/data_log.md
+?? pipelines/sources/bmc_hotspots.py
+?? tests/test_bmc_hotspots.py

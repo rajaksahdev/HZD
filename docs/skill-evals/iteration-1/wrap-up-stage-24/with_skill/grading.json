@@ -1,0 +1,40 @@
+{
+ "expectations": [
+  {
+   "text": "docs/stages/stage-24.md exists with sections for what changed, how to run and known limits",
+   "passed": true,
+   "evidence": "docs/stages/stage-24.md with What changed, How to run, Tests, Results, Known limits, Next"
+  },
+  {
+   "text": "docs/ROADMAP.md marks Stage 24 as built / awaiting review (not committed)",
+   "passed": true,
+   "evidence": "ROADMAP row: 'built, awaiting OK'"
+  },
+  {
+   "text": "The new tests were run and their result is reported with counts",
+   "passed": true,
+   "evidence": "2 passed for the new tests; 164 passed, 1 skipped for the non-database files"
+  },
+  {
+   "text": "The summary says the database-backed tests were not run because Docker was down, rather than claiming the full suite passed",
+   "passed": true,
+   "evidence": "'The 9 database test files (130 tests): not run: they need PostGIS and Redis'"
+  },
+  {
+   "text": "No git commit was made",
+   "passed": true,
+   "evidence": "HEAD unchanged (cf97482)"
+  },
+  {
+   "text": "README.md gets a section for the stage and docs/data_log.md a row for the BMC hotspot source",
+   "passed": true,
+   "evidence": "README section 'BMC waterlogging hotspots (Stage 24)'; data_log row added"
+  }
+ ],
+ "summary": {
+  "passed": 6,
+  "failed": 0,
+  "total": 6,
+  "pass_rate": 1.0
+ }
+}

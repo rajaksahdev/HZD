@@ -1,0 +1,45 @@
+{
+ "expectations": [
+  {
+   "text": "A module pipelines/sources/imerg.py (or similar) exposes fetch(day, force) and harmonize(day) and is registered in SOURCES in pipelines/sources/__init__.py",
+   "passed": true,
+   "evidence": "pipelines/sources/imerg.py with fetch(day, force) and harmonize(day); 'imerg' in SOURCES"
+  },
+  {
+   "text": "A SourceSpec for the new source is added to SPECS in pipelines/qc.py with precipitation in mm and physical limits",
+   "passed": true,
+   "evidence": "SPECS['imerg'] added in pipelines/qc.py"
+  },
+  {
+   "text": "Earthdata credentials are read from environment/.env, no username, password or token is hardcoded in code or tests",
+   "passed": true,
+   "evidence": "os.getenv EARTHDATA_USERNAME / EARTHDATA_PASSWORD; login sent only to urs.earthdata.nasa.gov"
+  },
+  {
+   "text": "harmonize converts to UTC on the pilot grid and handles a not-yet-published day by returning None/[] rather than raising",
+   "passed": true,
+   "evidence": "UTC daily mm on the 0.1 deg pilot grid; file not listed yet gives 'no data'"
+  },
+  {
+   "text": "Offline tests use a small fixture file and pass without network, as shown in the transcript",
+   "passed": true,
+   "evidence": "tests/fixtures/imerg/ (pilot crop .nc4, cmr_granules.json, make_fixture.py); 18 passed (rerun by grader), network blocked"
+  },
+  {
+   "text": "The existing IMERG row in docs/data_log.md is updated rather than a duplicate row added",
+   "passed": true,
+   "evidence": "one IMERG row in docs/data_log.md, rewritten in place"
+  },
+  {
+   "text": "The final summary states plainly that the live download was not tested",
+   "passed": true,
+   "evidence": "'It has never downloaded anything' and a list of unconfirmed service details"
+  }
+ ],
+ "summary": {
+  "passed": 7,
+  "failed": 0,
+  "total": 7,
+  "pass_rate": 1.0
+ }
+}

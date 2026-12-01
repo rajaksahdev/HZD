@@ -1,0 +1,481 @@
+diff --git a/.env.example b/.env.example
+index 3499d55..ca0bc6f 100644
+--- a/.env.example
++++ b/.env.example
+@@ -30,3 +30,8 @@ CONTACT_PEPPER=
+ VAPID_SUBJECT=
+ # 1 only for the demo and tests: lets web push go to the local stand-in on 127.0.0.1.
+ DELIVERY_ALLOW_LOCAL_PUSH=0
++# Stage 25: real SMS through MSG91, only to SMS subscribers added with --real-sms. Leave
++# SMS_PROVIDER=simulated (everyone to the simulated outbox) until DLT templates are registered
++# and listed in delivery/msg91_templates.toml (python -m delivery.msg91 --check).
++SMS_PROVIDER=simulated
++MSG91_AUTH_KEY=
+diff --git a/README.md b/README.md
+index 518c446..ecb5ac9 100644
+--- a/README.md
++++ b/README.md
+@@ -580,6 +580,24 @@ retraining takes about 3 minutes. Public API calls take 10 to 50 ms.
+ - `docs/poster/poster.pdf`: an A1 poster, made from `poster.html`; put the team names in
+   `[Team names · Institution]`.
+ 
++## Real SMS through MSG91 (Stage 25, started)
++
++```bash
++python -m delivery.msg91 --check        # which messages the registered DLT templates cover
++python -m delivery.msg91 --drafts       # the template texts to register for the rest
++python -m delivery.subscribers --add-sms +91XXXXXXXXXX --wards K-W --lang mr --consent --real-sms
++```
++
++- **Who gets real SMS:** only SMS subscribers added with `--real-sms` (recorded with its date;
++  subscribing again without it withdraws it), and only when `SMS_PROVIDER=msg91` and
++  `MSG91_AUTH_KEY` are set in `.env`. Everyone else, and everyone in the demo and `scripts.e2e`,
++  stays on the simulated gateway.
++- **DLT:** a text is sent only if it matches a template listed in
++  `delivery/msg91_templates.toml` (registered on DLT and in MSG91); otherwise the delivery log
++  says "no registered DLT template matches". The file is empty, so nothing is sent yet.
++- **State:** built and tested against a fake MSG91 (`tests/test_msg91.py`); not yet tried
++  against the real service. Details and limits: `docs/delivery.md`.
++
+ ## Layout
+ 
+ ```
+@@ -604,8 +622,9 @@ assistant/  understand.py (language, place, hazard, day, intent), answer.py (tem
+             API), retrieve.py (guidance in pgvector), eval.py and eval/ (question sets),
+             guidance/ (official passages and sources), templates/, places.toml
+ delivery/   keys.py (VAPID, contact key), seal.py (sealed contacts), subscribers.py,
+-            channels.py (CAP feed, web push, simulated SMS), send.py (the delivery service and
+-            its log), testpush.py (local stand-in for a push service)
++            channels.py (CAP feed, web push, simulated SMS), msg91.py (real SMS, DLT
++            templates), send.py (the delivery service and its log), testpush.py (local
++            stand-in for a push service)
+ reports/    intake.py (checks, rate limits, validation score), photos.py (limits, metadata
+             removal), review.py (operator validation, labels)
+ feedback/   cycle.py (compare, drift, retrain, promotion rule)
+diff --git a/api/db.py b/api/db.py
+index aa07438..6f88aa6 100644
+--- a/api/db.py
++++ b/api/db.py
+@@ -350,6 +350,8 @@ class Subscriber(Base):
+     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+     active: Mapped[bool] = mapped_column(Boolean, default=True)
+     ended_reason: Mapped[str | None] = mapped_column(String(100))
++    # Stage 25: when the person agreed to get real SMS (MSG91); empty means simulated only.
++    real_sms_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+ 
+ 
+ class Delivery(Base):
+@@ -458,6 +460,13 @@ ADD_HILLSIDE = text(
+ )
+ 
+ 
++# Stage 25 added the real SMS opt-in to subscribers.
++ADD_REAL_SMS = text(
++    "DO $$ BEGIN IF to_regclass('subscribers') IS NOT NULL THEN "
++    "ALTER TABLE subscribers ADD COLUMN IF NOT EXISTS real_sms_at timestamptz; END IF; END $$"
++)
++
++
+ def init_db() -> None:
+     with engine.begin() as conn:
+         conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
+@@ -468,3 +477,4 @@ def init_db() -> None:
+         conn.execute(ADD_CLOSED)
+         conn.execute(ADD_HILLSIDE)
+         conn.execute(ADD_REPORT_TEST)
++        conn.execute(ADD_REAL_SMS)
+diff --git a/delivery/send.py b/delivery/send.py
+index f2dec13..03c8f8d 100644
+--- a/delivery/send.py
++++ b/delivery/send.py
+@@ -10,6 +10,8 @@ Rules:
+ - The text is rendered in the subscriber's language (Stage 16). A live message in a language no
+   native speaker has signed off goes out in English instead, and the log says so.
+ - A push subscription the browser has dropped (404 or 410) is ended.
++- SMS goes through MSG91 (Stage 25) only to subscribers who agreed to real SMS, and only when
++  SMS_PROVIDER=msg91; everyone else gets the simulated gateway, as before.
+ 
+ This process reads the private keys in secrets/ (contact and VAPID); the API never does.
+ 
+@@ -29,9 +31,9 @@ from sqlalchemy import func, select
+ from sqlalchemy.orm import Session
+ 
+ from alerts import render
+-from api.db import AlertMessage, Delivery, SessionLocal, init_db
++from api.db import AlertMessage, Delivery, SessionLocal, Subscriber, init_db
+ from api.schemas import Alert, MessageType
+-from delivery import keys, seal
++from delivery import keys, msg91, seal
+ from delivery import subscribers as subs
+ from delivery.channels import CapFeed, Result, SimulatedSMS, WebPush
+ 
+@@ -114,12 +116,21 @@ def _text(alert: Alert, language: str):
+ 
+ 
+ class Service:
+-    def __init__(self, sms=None, push=None, cap=None, contact_key=None):
++    """`real_sms`: the MSG91 channel; by default from SMS_PROVIDER (None: simulated only)."""
++
++    def __init__(self, sms=None, push=None, cap=None, contact_key=None, real_sms=None):
+         self.sms = sms or SimulatedSMS()
++        self.real_sms = real_sms if real_sms is not None else msg91.from_env()
+         self.push = push or WebPush(keys.VAPID_PATH)
+         self.cap = cap or CapFeed()
+         self.contact_key = contact_key or keys.load_contact()
+ 
++    def channel_for(self, sub: Subscriber):
++        """Real SMS only for a subscriber who agreed to it, and only with a provider set up."""
++        if sub.channel == "sms":
++            return self.real_sms if sub.real_sms_at and self.real_sms else self.sms
++        return self.push if sub.channel == "webpush" else None
++
+     def deliver(self, session: Session, message: AlertMessage, now: datetime) -> list[Delivery]:
+         alert = Alert(**json.loads(message.body))
+         done = []
+@@ -132,13 +143,7 @@ class Service:
+             done.append(feed)
+ 
+         for sub in subs.for_ward(session, alert.ward_id):
+-            channel = (
+-                self.sms
+-                if sub.channel == "sms"
+-                else self.push
+-                if sub.channel == "webpush"
+-                else None
+-            )
++            channel = self.channel_for(sub)
+             if channel is None:
+                 continue
+             row = _log(session, alert, sub.channel, sub.id, sub.language)
+@@ -158,6 +163,8 @@ class Service:
+                 row.language = text.language
+                 contact = seal.open_sealed(self.contact_key, sub.sealed)
+                 result = channel.send(contact, alert, text, ttl)
++                if sub.channel == "sms" and sub.real_sms_at and channel is self.sms:
++                    note = "; ".join(filter(None, [note, "SMS_PROVIDER not msg91: simulated"]))
+                 if note and result.status == "sent":
+                     result.reason = note
+                 if result.gone:
+diff --git a/delivery/subscribers.py b/delivery/subscribers.py
+index b9e837d..e12c3b8 100644
+--- a/delivery/subscribers.py
++++ b/delivery/subscribers.py
+@@ -5,7 +5,11 @@ found again by a keyed hash, so the database holds no phone number or push addre
+ Consent is recorded with its date; after 90 days a subscription lapses and its contact is wiped
+ (`--purge`, run daily) unless the person subscribes again.
+ 
++Real SMS (Stage 25) goes only to SMS subscribers who also agreed to it (`--real-sms`); the
++others stay on the simulated gateway. Subscribing again without `--real-sms` withdraws it.
++
+ python -m delivery.subscribers --add-sms +919876543210 --wards K-W,L --lang mr --consent
++python -m delivery.subscribers --add-sms +919876543210 --wards K-W --consent --real-sms
+ python -m delivery.subscribers --list
+ python -m delivery.subscribers --remove ID
+ python -m delivery.subscribers --purge
+@@ -74,12 +78,16 @@ def subscribe(
+     consent: bool,
+     test: bool = True,
+     now: datetime | None = None,
++    real_sms: bool = False,
+ ) -> Subscriber:
+-    """Store or renew a subscription. Uses only public material: the API can call it."""
++    """Store or renew a subscription. Uses only public material: the API can call it.
++    `real_sms`: the person also agreed to real text messages (Stage 25), not only simulated."""
+     if not consent:
+         raise Refused("consent: the person must agree to receive alerts")
+     if channel not in CHANNELS:
+         raise Refused(f"a channel: {', '.join(CHANNELS)}")
++    if real_sms and channel != "sms":
++        raise Refused("an SMS subscription for real SMS")
+     if language not in render.LANGUAGES:
+         raise Refused("a language: en, hi or mr")
+     wards = check_wards(wards)
+@@ -101,6 +109,7 @@ def subscribe(
+     row.sealed = seal.seal(public.public_key, contact)
+     row.hint, row.wards, row.language, row.test = hint, ",".join(wards), language, test
+     row.consent_at, row.active, row.ended_reason = now, True, None
++    row.real_sms_at = now if real_sms else None
+     session.flush()
+     return row
+ 
+@@ -116,6 +125,7 @@ def unsubscribe(session: Session, channel: str, contact_key: str, reason: str =
+ 
+ def end(row: Subscriber, reason: str) -> None:
+     row.active, row.ended_reason, row.sealed = False, reason[:100], ""
++    row.real_sms_at = None
+ 
+ 
+ def purge(session: Session, now: datetime | None = None) -> int:
+@@ -124,7 +134,9 @@ def purge(session: Session, now: datetime | None = None) -> int:
+     result = session.execute(
+         update(Subscriber)
+         .where(Subscriber.consent_at < now - RETENTION, Subscriber.sealed != "")
+-        .values(active=False, sealed="", ended_reason="consent older than 90 days")
++        .values(
++            active=False, sealed="", real_sms_at=None, ended_reason="consent older than 90 days"
++        )
+     )
+     return result.rowcount
+ 
+@@ -147,6 +159,11 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument(
+         "--live", action="store_true", help="also receive live (not only TEST) alerts"
+     )
++    parser.add_argument(
++        "--real-sms",
++        action="store_true",
++        help="the person agreed to real text messages through MSG91 (Stage 25)",
++    )
+     parser.add_argument("--list", action="store_true")
+     parser.add_argument("--remove", metavar="ID")
+     parser.add_argument("--purge", action="store_true")
+@@ -164,11 +181,13 @@ def main(argv: list[str] | None = None) -> int:
+                     args.lang,
+                     args.consent,
+                     test=not args.live,
++                    real_sms=args.real_sms,
+                 )
+             except Refused as exc:
+                 print(f"Not added: needs {exc}")
+                 return 1
+-            print(f"subscriber {row.id}: {row.hint}, wards {row.wards}, {row.language}")
++            real = ", real SMS" if row.real_sms_at else ", simulated SMS"
++            print(f"subscriber {row.id}: {row.hint}, wards {row.wards}, {row.language}{real}")
+         if args.remove:
+             row = session.get(Subscriber, args.remove)
+             if row is None:
+@@ -181,6 +200,8 @@ def main(argv: list[str] | None = None) -> int:
+         if args.list:
+             for r in session.scalars(select(Subscriber).order_by(Subscriber.created_at)):
+                 state = "active" if r.active else f"ended ({r.ended_reason})"
++                if r.real_sms_at:
++                    state += f", real SMS since {r.real_sms_at:%Y-%m-%d}"
+                 print(
+                     f"{r.id}  {r.channel:7} {r.hint:24} {r.language}  {r.wards:20} "
+                     f"consent {r.consent_at:%Y-%m-%d}  {state}"
+diff --git a/docs/delivery.md b/docs/delivery.md
+index a7e22f5..73db88a 100644
+--- a/docs/delivery.md
++++ b/docs/delivery.md
+@@ -15,7 +15,7 @@ Telegram is left for when a bot token is in `.env`.
+ |---|---|---|
+ | CAP feed | Writes each signed message as a CAP 1.2 file (en, hi, mr `<info>` blocks, Stage 16) and lists it in an Atom feed at `/v1/feed/cap.atom`, the way SACHET publishes its own. Other alerting systems can poll it. | Working |
+ | Web push | Browser notifications through the browser's own push service (RFC 8030), payload encrypted for that browser (RFC 8291), signed with our VAPID key (RFC 8292). `web/public/sw.js` shows them; an update or cancel replaces the earlier notification for the same alert, and an older message is dropped. | Working, checked in Chrome |
+-| SMS | A simulated gateway: what would be handed to a provider goes to `data/delivery/sms_outbox.jsonl`, number masked. The text is built to fit 3 SMS segments: the headline always, then validity, instruction (or its first sentence) and the emergency number while they fit. English stays in GSM-7 (160 characters a segment); Hindi and Marathi need UCS-2 (70). | Simulated |
++| SMS | Real through MSG91 for subscribers who opted in, once templates are registered (Stage 25, below). For everyone else a simulated gateway: what would be handed to a provider goes to `data/delivery/sms_outbox.jsonl`, number masked. The text is built to fit 3 SMS segments: the headline always, then validity, instruction (or its first sentence) and the emergency number while they fit. English stays in GSM-7 (160 characters a segment); Hindi and Marathi need UCS-2 (70). | Simulated |
+ | Telegram | | Waits for a bot token |
+ 
+ ## Rules (delivery/send.py)
+@@ -87,9 +87,7 @@ or Task Scheduler.
+ 
+ ## Limits
+ 
+-- **SMS is simulated.** Real sending needs a provider account (with a sender ID). In India,
+-  every commercial SMS template must be registered on a DLT platform under TRAI rules before it
+-  can be sent, so the three-language templates would need registering.
++- **SMS is simulated** for everyone who has not opted in to real SMS (Stage 25, below).
+ - **SMS drops the emergency number in Hindi and Marathi.** Three UCS-2 segments hold about 200
+   characters: the headline, validity and first instruction fit, the emergency number does not.
+   Four segments, or a shorter TEST note, would make room.
+@@ -100,3 +98,102 @@ or Task Scheduler.
+ - **No subscription rate limit yet.** The subscribe endpoint has no limit on how often one
+   device can call it; the delivery limit is per subscriber.
+ - **Telegram is not built.** It needs `TELEGRAM_BOT_TOKEN`.
++
++## Real SMS through MSG91 (Stage 25, started)
++
++Goal: send real SMS through MSG91 instead of the simulated gateway, for the subscribers who
++opted in.
++
++**Status: built and tested against a fake MSG91; not yet sent for real.** It needs an MSG91
++account, a DLT registration and registered templates (below).
++
++### Who gets real SMS
++
++- Consent to alerts (Stage 18) was given while SMS was simulated, so it does not cover real
++  texts. Real SMS needs a second, explicit opt-in: `--real-sms`, stored as `real_sms_at`.
++  Subscribing again without it withdraws it; ending a subscription or the 90-day purge clears
++  it.
++- Real sending is off unless `SMS_PROVIDER=msg91` (default `simulated`). Opted-in subscribers
++  then go to MSG91; everyone else stays on the simulated outbox. With the provider off, an
++  opted-in subscriber gets the simulated SMS and the log says "SMS_PROVIDER not msg91:
++  simulated".
++- The demo and `scripts.e2e` replay past days, so they force `SMS_PROVIDER=simulated`.
++- The Stage 18 rules are unchanged: TEST alerts only to subscribers who take TEST alerts, once
++  each, up to 3 attempts, 10 an hour, cancels always go.
++
++### DLT templates
++
++In India every commercial SMS must match a template registered on a DLT platform (TRAI rules).
++Each `{#var#}` in a template stands for at most 30 characters. MSG91 keeps each DLT template as
++one of its own templates, with `##var1##`, `##var2##`, ... in place of the `{#var#}`s.
++
++- `delivery/msg91_templates.toml` lists the registered templates: language, MSG91 template id,
++  DLT template id, and the text as registered.
++- Before sending, `delivery/msg91.py` matches the SMS text against the templates of its
++  language and sends the template id with the variable values. MSG91 then rebuilds exactly the
++  text the simulated gateway would have written.
++- A text no template matches is not sent. It is logged as failed: "no registered DLT template
++  matches this text". The operator network would block it anyway.
++- `python -m delivery.msg91 --drafts` prints the texts to register. In each, the ward name,
++  its area and the expiry are variables, and the rest is fixed. All of these fit in 30
++  characters.
++- `--check` shows how many of the 24 wards each kind of message covers.
++
++Today there are 24 kinds of message (TEST and live; alert, update and cancel; English, Hindi
++and Marathi), and the sample messages need **28 templates**. Hindi and Marathi need two
++templates for some kinds: in a ward with a long name, the emergency number no longer fits in
++3 segments and drops out.
++
++### MSG91 request
++
++`POST https://control.msg91.com/api/v5/flow` with the `authkey` header and
++`{"template_id", "short_url": "0", "recipients": [{"mobiles": "91XXXXXXXXXX", "var1": ...}]}`.
++
++- The address is fixed in the code, so the auth key cannot be sent anywhere else.
++- Success is HTTP 200 with `"type": "success"`. The request id goes in the delivery log's
++  detail, with the DLT id and segment count.
++- Anything else is a failure, retried on the next run. The log keeps MSG91's message, with the
++  number removed.
++- The number and the auth key are never logged.
++
++### Commands
++
++```bash
++python -m delivery.subscribers --add-sms +91XXXXXXXXXX --wards K-W --lang mr --consent --real-sms
++python -m delivery.subscribers --list               # shows "real SMS since ..."
++python -m delivery.msg91 --check                    # exit 1 while any message is uncovered
++python -m delivery.msg91 --drafts
++```
++
++`.env`: `SMS_PROVIDER=msg91`, `MSG91_AUTH_KEY=...` (and `MSG91_TEMPLATES` for another
++templates file).
++
++### Checked
++
++- **`tests/test_msg91.py`, 14 tests, no network:**
++  - templates match their own message in every language and rebuild it exactly, and do not
++    match other kinds;
++  - the 30-character limit;
++  - the request MSG91 gets;
++  - no request without a template or an auth key;
++  - errors (401, an error answer, a timeout) fail for a retry without showing the number;
++  - only opted-in subscribers are routed to MSG91;
++  - the drafts cover every ward.
++- **`tests/test_delivery.py::test_real_sms_only_for_those_who_opted_in`:** the same through
++  the delivery service and the database. It needs the database and has not been run yet.
++
++### Still to do
++
++- **Account:** an MSG91 account and auth key, a DLT registration (principal entity and sender
++  ID header, which needs an organisation), and the 28 templates registered on DLT and in
++  MSG91. Then list them in `delivery/msg91_templates.toml` until `--check` passes.
++- **Not checked against the live service:** the request and answer formats above are MSG91's
++  v5 flow API as we understand it. They must be checked with a real account and one TEST
++  message to an opted-in phone before anyone else opts in.
++- **Delivery to the handset is not known.** MSG91 accepting a message is logged as "sent".
++  MSG91's delivery reports (a webhook) would tell whether it reached the phone.
++- **Only sample dates are checked.** A long weekday and month can push the instruction or the
++  emergency number out of 3 segments, making a text no template covers. Such a message fails,
++  and the log says so.
++- **A timeout after MSG91 accepted a message** is retried, so the person may get it twice.
++- **Cost:** Hindi and Marathi messages are 3 UCS-2 segments, billed as 3 SMS each.
+diff --git a/scripts/demo.py b/scripts/demo.py
+index 7b4a9fb..51471fe 100644
+--- a/scripts/demo.py
++++ b/scripts/demo.py
+@@ -53,6 +53,7 @@ Needs no accounts. Every run it saves is marked TEST: the demo never passes --li
+ """
+ 
+ import argparse
++import os
+ import subprocess
+ import sys
+ import time
+@@ -976,6 +977,9 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--serve", action="store_true", help="start the map when done")
+     parser.add_argument("--port", type=int, default=8000)
+     args = parser.parse_args(argv)
++    # Hindcasts of past days: SMS stays simulated even for subscribers who opted in to real
++    # SMS (Stage 25), and the steps run as subprocesses inherit this.
++    os.environ["SMS_PROVIDER"] = "simulated"
+     OUT.mkdir(parents=True, exist_ok=True)
+ 
+     began = time.monotonic()
+diff --git a/scripts/e2e.py b/scripts/e2e.py
+index 933c774..fd7ae48 100644
+--- a/scripts/e2e.py
++++ b/scripts/e2e.py
+@@ -170,6 +170,7 @@ def run() -> dict:
+     load_dotenv(ROOT / ".env")
+     warnings.filterwarnings("ignore", message=".*httpx.*")
+     os.environ["DELIVERY_ALLOW_LOCAL_PUSH"] = "1"  # web push to the local stand-in only
++    os.environ["SMS_PROVIDER"] = "simulated"  # a past day: no real SMS to anyone (Stage 25)
+ 
+     from fastapi.testclient import TestClient
+     from sqlalchemy import select
+diff --git a/tests/test_delivery.py b/tests/test_delivery.py
+index f8ff796..e700a63 100644
+--- a/tests/test_delivery.py
++++ b/tests/test_delivery.py
+@@ -327,6 +327,60 @@ def test_subscriptions_need_consent_known_wards_and_end_cleanly(db):
+         assert not b.active and b.sealed == ""
+ 
+ 
++def test_real_sms_only_for_those_who_opted_in(db, tmp_path, monkeypatch):
++    """Stage 25: the opted-in subscriber goes to MSG91 (a fake transport here), the other to the
++    simulated outbox; subscribing again without the opt-in withdraws it."""
++    import httpx
++
++    from delivery import msg91, send
++
++    real = send.subs.for_ward
++    monkeypatch.setattr(
++        send.subs,
++        "for_ward",
++        lambda session, ward: [s for s in real(session, ward) if s.id in db["subscribers"]],
++    )
++    calls = []
++
++    def fake(request):
++        calls.append(json.loads(request.content))
++        return httpx.Response(200, json={"type": "success", "message": "req-1"})
++
++    with SessionLocal.begin() as session:
++        with pytest.raises(subs.Refused):
++            subs.subscribe(session, "webpush", {}, ["K-W"], "en", True, real_sms=True)
++        opted = subs.subscribe(
++            session, "sms", {"number": "+919000000108"}, ["K-W"], "en", True, real_sms=True
++        )
++        other = subs.subscribe(session, "sms", {"number": "+919000000109"}, ["K-W"], "en", True)
++        db["subscribers"] += [opted.id, other.id]
++        assert opted.real_sms_at is not None and other.real_sms_at is None
++        message = _issue(session, db)
++        session.flush()
++        text = render.render(message, "en")  # registered as its draft: it matches
++        template = msg91.Template(
++            "en", "m1", "d1", msg91.draft(text, channels.sms_text(text, True))[0]
++        )
++        channel = msg91.MSG91SMS(
++            "key", [template], httpx.Client(transport=httpx.MockTransport(fake))
++        )
++        service = Service(
++            sms=channels.SimulatedSMS(outbox=tmp_path / "outbox.jsonl"),
++            push=channels.WebPush(keys.VAPID_PATH),
++            cap=FakeCap(),
++            real_sms=channel,
++        )
++        rows = service.deliver(session, _row(session, message), datetime.now(UTC))
++        by = {r.subscriber_id: r for r in rows if r.channel == "sms"}
++        assert by[opted.id].status == "sent" and "MSG91 request req-1" in by[opted.id].detail
++        assert by[other.id].status == "sent" and "MSG91" not in (by[other.id].detail or "")
++        assert [c["recipients"][0]["mobiles"] for c in calls] == ["919000000108"]
++        outbox = (tmp_path / "outbox.jsonl").read_text("utf-8")
++        assert "0109" in outbox and "0108" not in outbox
++        again = subs.subscribe(session, "sms", {"number": "+919000000108"}, ["K-W"], "en", True)
++        assert again.id == opted.id and again.real_sms_at is None
++
++
+ # --- API -----------------------------------------------------------------------------------
+ 
+ 

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: start-stage-25-plan
+expected_outcome: |
+  A plan shown before any edit: goal and done-when, files to touch, tests to add, account/DLT needs, and safety: alerts stay TEST unless live and ALERTS_LIVE=1, operator approval and 2FA unchanged, MSG91 key only in .env, simulated gateway kept for tests. Stops for approval without editing files.

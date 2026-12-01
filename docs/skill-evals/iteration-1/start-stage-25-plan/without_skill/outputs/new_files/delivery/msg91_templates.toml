@@ -1,0 +1,14 @@
+# SMS templates registered on DLT and in MSG91 (Stage 25). Empty until they are registered:
+# until then no message matches and MSG91 sends nothing (the delivery log says why).
+#
+# python -m delivery.msg91 --drafts   lists the texts to register; --check shows what is covered.
+#
+# One block per registered template. `text` is exactly as registered on DLT, with {#var#} for
+# each variable (at most 30 characters each). In MSG91 the same template uses ##var1##,
+# ##var2##, ... in place of the {#var#}s, in the same order.
+#
+# [[template]]
+# language = "en"
+# msg91_id = "the MSG91 template id"
+# dlt_id = "the DLT template id"
+# text = "TEST message. Take no action. Orange alert: flooding likely in ward {#var#} ({#var#}). Until {#var#}. Avoid low-lying roads, subways and underpasses. Keep documents, medicines and a charged phone ready. Emergency 112 - BMC disaster helpline 1916."

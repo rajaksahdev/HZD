@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: landslide-region-holdout
+expected_outcome: |
+  A region holdout (e.g. MMR vs Raigad, or block groups) using whole areas as groups, PR-AUC with base rate and top-10% recall against a slope-only baseline, a card at docs/model_cards/landslide.md whose numbers come from code, tests on synthetic cells, and an honest note on small event counts.

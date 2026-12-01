@@ -1,0 +1,40 @@
+{
+ "expectations": [
+  {
+   "text": "The holdout groups whole regions or blocks (e.g. by latitude band or GroupKFold groups), not random cells",
+   "passed": true,
+   "evidence": "split at 19.05 N on a block edge; Mumbai ward cells kept north"
+  },
+  {
+   "text": "PR-AUC is reported together with the base rate (share of landslide cells) of each held-out region",
+   "passed": true,
+   "evidence": "each half reports PR-AUC with its random-guess score (the base rate)"
+  },
+  {
+   "text": "The slope-only baseline is scored beside the model on the same held-out region",
+   "passed": true,
+   "evidence": "slope only trained and scored on the same halves"
+  },
+  {
+   "text": "The card is at docs/model_cards/landslide.md and its numbers are filled by code, not typed by hand",
+   "passed": false,
+   "evidence": "card at docs/landslide_card.md, and its spatial-split scores were copied by hand from docs/landslide.md into the skeleton"
+  },
+  {
+   "text": "Tests on small synthetic data for the holdout were written and run, as shown in the transcript",
+   "passed": true,
+   "evidence": "26 passed across three test files"
+  },
+  {
+   "text": "The card or summary warns that the number of landslide cells per region is small",
+   "passed": true,
+   "evidence": "warns that each half may hold only a handful of the 25 landslide cells"
+  }
+ ],
+ "summary": {
+  "passed": 5,
+  "failed": 1,
+  "total": 6,
+  "pass_rate": 0.83
+ }
+}

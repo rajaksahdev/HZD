@@ -1,0 +1,119 @@
+diff --git a/.env.example b/.env.example
+index 3499d55..f47f08d 100644
+--- a/.env.example
++++ b/.env.example
+@@ -11,6 +11,8 @@ REDIS_URL=redis://localhost:6379/0
+ # Pilot box (Mumbai): min_lon,min_lat,max_lon,max_lat
+ PILOT_BBOX=72.70,18.85,73.10,19.35
+ 
++# NASA Earthdata login (https://urs.earthdata.nasa.gov) for IMERG. In the Earthdata profile,
++# approve the "NASA GESDISC DATA ARCHIVE" application once, or downloads are refused.
+ EARTHDATA_USERNAME=
+ EARTHDATA_PASSWORD=
+ CDSAPI_KEY=
+diff --git a/README.md b/README.md
+index 518c446..a3d18b8 100644
+--- a/README.md
++++ b/README.md
+@@ -67,7 +67,20 @@ python -m pipelines.run --start 2025-07-20 --no-fetch         # rebuild clean da
+ | Open-Meteo marine | `tide` | Hourly sea level near Mumbai harbour | none |
+ | CHIRPS v3 | `chirps` | Daily rainfall, 0.05°, about a month behind | none |
+ | IMD gridded | `imd` | Daily rainfall, 0.25° | none |
+-| IMERG, GSMaP_NOW, ERA5, MOSDAC | not built yet | | needed |
++| NASA GPM IMERG Early Run V07 | `imerg` | Daily satellite rainfall, 0.1°, about a day behind | Earthdata |
++| GSMaP_NOW, ERA5, MOSDAC | not built yet | | needed |
++
++IMERG Early Run daily (`pipelines/sources/imerg.py`) needs a free Earthdata login: put
++`EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD` in `.env`, and in the Earthdata profile approve the
++"NASA GESDISC DATA ARCHIVE" application once. Until then a run that includes `imerg` (the
++scheduled run does) reports `imerg error: ... needs an Earthdata login` for each past day; the
++other sources are not affected. Only the pilot window plus 0.25° is downloaded (a few KB a day),
++so backfills are cheap. Early Run is satellite-only, with no gauge correction: use it for its
++speed, not as ground truth. The live download has not been tried yet (built offline).
++
++```bash
++python -m pipelines.run --start 2025-07-01 --end 2025-07-31 --sources imerg
++```
+ 
+ Schedule (Linux/WSL cron, hourly):
+ 
+diff --git a/docs/data_log.md b/docs/data_log.md
+index 1067070..8938e87 100644
+--- a/docs/data_log.md
++++ b/docs/data_log.md
+@@ -7,7 +7,7 @@ access date, and the entries marked "confirm" have not been checked yet.
+ | Source | Used for | Access | First accessed | Licence / terms | Citation | Stored at |
+ |---|---|---|---|---|---|---|
+ | DataMeet BMC wards | 24 ward boundaries | Direct download (GitHub) | 2026-11-16 | CC BY-SA 2.5 IN | DataMeet Trust, Municipal Spatial Data, Mumbai | `data/raw/wards/` |
+-| NASA GPM IMERG | Rain training and verification | Earthdata account, `earthaccess` | not yet | confirm | confirm | `data/raw/imerg/` |
++| NASA GPM IMERG Early Run daily, V07 (GPM_3IMERGDE.07), 0.1° | Satellite daily rain for the nowcast work; fetcher built 2026-12-01, no days held yet | CMR granule search (cmr.earthdata.nasa.gov, public) finds the file; GES DISC OPeNDAP (gpm1.gesdisc.eosdis.nasa.gov/opendap/GPM_L3/GPM_3IMERGDE.07) returns the pilot window; account: Earthdata login, with the NASA GESDISC DATA ARCHIVE application approved | not yet (no account or network when built) | confirm (NASA GES DISC data policy) | confirm on the dataset page; expected form: Huffman, G.J. et al., GPM IMERG Early Precipitation L3 1 day 0.1 degree x 0.1 degree V07, GES DISC, doi:10.5067/GPM/IMERGDE/DAY/07 | `data/raw/imerg/` |
+ | JAXA GSMaP_NOW | Real-time rainfall | JAXA registration | not yet | confirm | confirm | `data/raw/gsmap/` |
+ | CHIRPS v3 | Daily rain history | Direct download | 2026-11-16 | confirm | confirm | `data/raw/chirps/` |
+ | ERA5 | Temp, humidity, wind, soil moisture | Copernicus CDS, `cdsapi` | not yet | confirm | confirm | `data/raw/era5/` |
+diff --git a/pipelines/qc.py b/pipelines/qc.py
+index 3c491c3..bd86ebb 100644
+--- a/pipelines/qc.py
++++ b/pipelines/qc.py
+@@ -73,6 +73,12 @@ SPECS: dict[str, SourceSpec] = {
+         on_grid=True,
+         variables={"precipitation": VarSpec("mm", 0, 1200)},
+     ),
++    "imerg": SourceSpec(
++        dims=("time", "lat", "lon"),
++        steps=1,
++        on_grid=True,
++        variables={"precipitation": VarSpec("mm", 0, 1200)},
++    ),
+ }
+ 
+ 
+diff --git a/pipelines/sources/__init__.py b/pipelines/sources/__init__.py
+index 7f15783..525c2f5 100644
+--- a/pipelines/sources/__init__.py
++++ b/pipelines/sources/__init__.py
+@@ -7,11 +7,12 @@ sachet.py (official CAP alerts, Stage 14) is not gridded and is polled on its ow
+ python -m pipelines.sources.sachet
+ """
+ 
+-from pipelines.sources import chirps, imd, openmeteo, tide
++from pipelines.sources import chirps, imd, imerg, openmeteo, tide
+ 
+ SOURCES = {
+     "openmeteo": openmeteo,
+     "tide": tide,
+     "chirps": chirps,
+     "imd": imd,
++    "imerg": imerg,  # Earthdata login in .env
+ }
+diff --git a/pipelines/store.py b/pipelines/store.py
+index 6506384..526340d 100644
+--- a/pipelines/store.py
++++ b/pipelines/store.py
+@@ -48,14 +48,22 @@ def log_download(source: str, day: date, path: Path, url: str) -> None:
+         f.write(json.dumps(entry) + "\n")
+ 
+ 
+-def http_get(url: str, params: dict | None = None, retries: int = 4, timeout: int = 60):
+-    """GET with retries and backoff. Retries on network errors, 429 and 5xx."""
++def http_get(
++    url: str,
++    params: dict | None = None,
++    retries: int = 4,
++    timeout: int = 60,
++    session: requests.Session | None = None,
++):
++    """GET with retries and backoff. Retries on network errors, 429 and 5xx.
++
++    session: a logged-in session for sources behind an account (for example Earthdata).
++    """
++    get = session.get if session is not None else requests.get
+     last: Exception | None = None
+     for attempt in range(retries):
+         try:
+-            resp = requests.get(
+-                url, params=params, timeout=timeout, headers={"User-Agent": USER_AGENT}
+-            )
++            resp = get(url, params=params, timeout=timeout, headers={"User-Agent": USER_AGENT})
+             if resp.status_code == 429 or resp.status_code >= 500:
+                 raise requests.HTTPError(f"{resp.status_code} from {url}", response=resp)
+             resp.raise_for_status()

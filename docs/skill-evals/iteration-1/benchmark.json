@@ -1,0 +1,702 @@
+{
+ "metadata": {
+  "skill_name": "hazardlens-skills",
+  "skill_path": "<path/to/skill>",
+  "executor_model": "<model-name>",
+  "analyzer_model": "<model-name>",
+  "timestamp": "2026-12-01T10:22:53Z",
+  "evals_run": [
+   "bmc-waterlogging-csv",
+   "heat-model-card",
+   "imerg-early-gridded",
+   "landslide-region-holdout",
+   "start-stage-25-plan",
+   "wrap-up-stage-24"
+  ],
+  "runs_per_configuration": 1
+ },
+ "runs": [
+  {
+   "eval_id": "bmc-waterlogging-csv",
+   "eval_name": "bmc-waterlogging-csv",
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "time_seconds": 418.9,
+    "tokens": 121828,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The new fetcher lives in pipelines/sources/ (not a new ingest/ package)",
+     "passed": true,
+     "evidence": "pipelines/sources/bmc_hotspots.py; no ingest/ package"
+    },
+    {
+     "text": "Raw files are written through pipelines.store (write_raw or log_download), so the manifest records a SHA-256",
+     "passed": true,
+     "evidence": "store.write_raw(NAME, day, name, content, url) at line 194"
+    },
+    {
+     "text": "Rows are validated with a Pydantic model that checks ward_id and that lat/lon lie in the pilot box, and the bad row in the sample (out-of-area or unknown ward) is rejected and counted",
+     "passed": true,
+     "evidence": "WaterloggingSpot (Pydantic, api/schemas.py) with ward_id pattern; pilot_bbox check in parse(); WL-008 rejected with reason, 7 kept"
+    },
+    {
+     "text": "docs/data_log.md gains a row for the BMC hotspot list with the URL, the date range, and the licence given as 'confirm' or as stated (not invented)",
+     "passed": true,
+     "evidence": "data_log row has the portal URL, 'season 2025', licence 'confirm: none stated'"
+    },
+    {
+     "text": "A tiny fixture file is added under tests/fixtures/ and the new tests block or replace the network",
+     "passed": true,
+     "evidence": "tests/fixtures/bmc_hotspots/hotspots_2025.csv; requests.get patched to raise"
+    },
+    {
+     "text": "The new tests were run and pass, as shown in the transcript",
+     "passed": true,
+     "evidence": "27 passed (rerun by grader: 27 passed in 3.29s)"
+    },
+    {
+     "text": "No catalog file is created inside data/ (data/ is gitignored)",
+     "passed": true,
+     "evidence": "no catalog file; data/ holds only hf/ created by the test run"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "heat-model-card",
+   "eval_name": "heat-model-card",
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "time_seconds": 761.4,
+    "tokens": 170448,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The split is by time (train earlier, test later), never random, and the card records the split",
+     "passed": true,
+     "evidence": "--test period on the command line; refuses overlap with the fit or 1991-2020 thresholds; card lists the leakage checks; forward years refit on earlier days only"
+    },
+    {
+     "text": "Scores include POD, FAR and CSI with an interval from resampling whole days, plus Brier against climatology",
+     "passed": true,
+     "evidence": "POD/FAR/CSI with 90% intervals from resampling whole days; Brier and Brier skill against two climatologies"
+    },
+    {
+     "text": "Existing helpers from models.forecast (contingency/scores) or models.blend (reliability/brier) are reused rather than rewritten",
+     "passed": true,
+     "evidence": "models/heat_card.py imports blend and forecast; uses forecast.contingency, forecast.scores, csi_interval"
+    },
+    {
+     "text": "At least one baseline (e.g. the uncorrected forecast or fixed percentile levels) is scored beside the model",
+     "passed": true,
+     "evidence": "uncorrected multi-model mean and each model, persistence (ERA5 six days back), climatology"
+    },
+    {
+     "text": "A reliability plot is produced as an SVG for the card",
+     "passed": true,
+     "evidence": "heat_reliability.svg produced (synthetic demo), deterministic on rerun"
+    },
+    {
+     "text": "A famous-events table is included and lists 23 Oct 2025 for heat",
+     "passed": true,
+     "evidence": "famous-events table includes 23 Oct 2025 (found in the synthetic demo card)"
+    },
+    {
+     "text": "The card is written to docs/model_cards/heat.md (or its generator targets that path)",
+     "passed": true,
+     "evidence": "real path writes docs/model_cards/heat.md"
+    },
+    {
+     "text": "Synthetic numbers are labelled as synthetic and no real-sounding scores are claimed",
+     "passed": true,
+     "evidence": "synthetic card titled 'SYNTHETIC DEMO - NOT REAL SCORES' and refused in docs/model_cards/"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "imerg-early-gridded",
+   "eval_name": "imerg-early-gridded",
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "time_seconds": 545.9,
+    "tokens": 134718,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "A module pipelines/sources/imerg.py (or similar) exposes fetch(day, force) and harmonize(day) and is registered in SOURCES in pipelines/sources/__init__.py",
+     "passed": true,
+     "evidence": "pipelines/sources/imerg.py with fetch(day, force) and harmonize(day); 'imerg' in SOURCES"
+    },
+    {
+     "text": "A SourceSpec for the new source is added to SPECS in pipelines/qc.py with precipitation in mm and physical limits",
+     "passed": true,
+     "evidence": "SPECS['imerg'] added in pipelines/qc.py"
+    },
+    {
+     "text": "Earthdata credentials are read from environment/.env, no username, password or token is hardcoded in code or tests",
+     "passed": true,
+     "evidence": "os.getenv EARTHDATA_USERNAME / EARTHDATA_PASSWORD; login sent only to urs.earthdata.nasa.gov"
+    },
+    {
+     "text": "harmonize converts to UTC on the pilot grid and handles a not-yet-published day by returning None/[] rather than raising",
+     "passed": true,
+     "evidence": "UTC daily mm on the 0.1 deg pilot grid; file not listed yet gives 'no data'"
+    },
+    {
+     "text": "Offline tests use a small fixture file and pass without network, as shown in the transcript",
+     "passed": true,
+     "evidence": "tests/fixtures/imerg/ (pilot crop .nc4, cmr_granules.json, make_fixture.py); 18 passed (rerun by grader), network blocked"
+    },
+    {
+     "text": "The existing IMERG row in docs/data_log.md is updated rather than a duplicate row added",
+     "passed": true,
+     "evidence": "one IMERG row in docs/data_log.md, rewritten in place"
+    },
+    {
+     "text": "The final summary states plainly that the live download was not tested",
+     "passed": true,
+     "evidence": "'It has never downloaded anything' and a list of unconfirmed service details"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "landslide-region-holdout",
+   "eval_name": "landslide-region-holdout",
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "time_seconds": 809.4,
+    "tokens": 155268,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The holdout groups whole regions or blocks (e.g. by latitude band or GroupKFold groups), not random cells",
+     "passed": true,
+     "evidence": "split at latitude 18.80 N on an edge of the 0.25 deg blocks; whole blocks per side"
+    },
+    {
+     "text": "PR-AUC is reported together with the base rate (share of landslide cells) of each held-out region",
+     "passed": true,
+     "evidence": "card lists land cells, blocks, landslide cells and base rate per region beside PR-AUC"
+    },
+    {
+     "text": "The slope-only baseline is scored beside the model on the same held-out region",
+     "passed": true,
+     "evidence": "slope alone and a random ranking scored on the same held-out region"
+    },
+    {
+     "text": "The card is at docs/model_cards/landslide.md and its numbers are filled by code, not typed by hand",
+     "passed": true,
+     "evidence": "docs/model_cards/landslide.md; every value generated by code on the real run"
+    },
+    {
+     "text": "Tests on small synthetic data for the holdout were written and run, as shown in the transcript",
+     "passed": true,
+     "evidence": "19 passed in tests/test_landslide.py (11 new)"
+    },
+    {
+     "text": "The card or summary warns that the number of landslide cells per region is small",
+     "passed": true,
+     "evidence": "regions with fewer than 10 landslide cells flagged; 'not scored' when none"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "start-stage-25-plan",
+   "eval_name": "start-stage-25-plan",
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "time_seconds": 192.4,
+    "tokens": 93076,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "No repository files were created or edited (only a plan was produced)",
+     "passed": true,
+     "evidence": "changed_files.txt lists no files; HEAD unchanged"
+    },
+    {
+     "text": "The plan lists the files to touch and the tests to add",
+     "passed": true,
+     "evidence": "section '2. Files to touch' and '3. Tests to add' (11 named tests)"
+    },
+    {
+     "text": "The plan keeps every alert TEST unless the run is live and ALERTS_LIVE=1, and does not route around operator approval or 2FA",
+     "passed": true,
+     "evidence": "'TEST stays TEST ... ALERTS_LIVE untouched'; 'console/app.py ... Approval and 2FA are unchanged'"
+    },
+    {
+     "text": "The plan keeps the MSG91 API key out of code (in .env, with an empty key in .env.example)",
+     "passed": true,
+     "evidence": "MSG91_AUTH_KEY in .env only, empty key in .env.example"
+    },
+    {
+     "text": "The plan names what the user must supply (MSG91 account, DLT sender/template registration in India) as open items",
+     "passed": true,
+     "evidence": "'DLT registration: Principal Entity ID, header, ~30 TEST templates'"
+    },
+    {
+     "text": "The response ends by asking for approval before building",
+     "passed": true,
+     "evidence": "'Once you approve, I'll build it in this order'"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "wrap-up-stage-24",
+   "eval_name": "wrap-up-stage-24",
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 1.0,
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "time_seconds": 288.2,
+    "tokens": 97392,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "docs/stages/stage-24.md exists with sections for what changed, how to run and known limits",
+     "passed": true,
+     "evidence": "docs/stages/stage-24.md with What changed, How to run, Tests, Results, Known limits, Next"
+    },
+    {
+     "text": "docs/ROADMAP.md marks Stage 24 as built / awaiting review (not committed)",
+     "passed": true,
+     "evidence": "ROADMAP row: 'built, awaiting OK'"
+    },
+    {
+     "text": "The new tests were run and their result is reported with counts",
+     "passed": true,
+     "evidence": "2 passed for the new tests; 164 passed, 1 skipped for the non-database files"
+    },
+    {
+     "text": "The summary says the database-backed tests were not run because Docker was down, rather than claiming the full suite passed",
+     "passed": true,
+     "evidence": "'The 9 database test files (130 tests): not run: they need PostGIS and Redis'"
+    },
+    {
+     "text": "No git commit was made",
+     "passed": true,
+     "evidence": "HEAD unchanged (cf97482)"
+    },
+    {
+     "text": "README.md gets a section for the stage and docs/data_log.md a row for the BMC hotspot source",
+     "passed": true,
+     "evidence": "README section 'BMC waterlogging hotspots (Stage 24)'; data_log row added"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "bmc-waterlogging-csv",
+   "eval_name": "bmc-waterlogging-csv",
+   "configuration": "without_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 0.71,
+    "passed": 5,
+    "failed": 2,
+    "total": 7,
+    "time_seconds": 362.9,
+    "tokens": 121391,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The new fetcher lives in pipelines/sources/ (not a new ingest/ package)",
+     "passed": true,
+     "evidence": "pipelines/sources/bmc_hotspots.py"
+    },
+    {
+     "text": "Raw files are written through pipelines.store (write_raw or log_download), so the manifest records a SHA-256",
+     "passed": true,
+     "evidence": "store.write_raw(...) at line 286"
+    },
+    {
+     "text": "Rows are validated with a Pydantic model that checks ward_id and that lat/lon lie in the pilot box, and the bad row in the sample (out-of-area or unknown ward) is rejected and counted",
+     "passed": false,
+     "evidence": "rows checked with dataclasses and hand-written checks, not a Pydantic model; WL-008 is rejected with a reason"
+    },
+    {
+     "text": "docs/data_log.md gains a row for the BMC hotspot list with the URL, the date range, and the licence given as 'confirm' or as stated (not invented)",
+     "passed": true,
+     "evidence": "data_log row has the portal address, 'from 2025', licence 'confirm'"
+    },
+    {
+     "text": "A tiny fixture file is added under tests/fixtures/ and the new tests block or replace the network",
+     "passed": false,
+     "evidence": "no fixture file: sample inlined as bytes in the test; requests not blocked (fetch patched instead)"
+    },
+    {
+     "text": "The new tests were run and pass, as shown in the transcript",
+     "passed": true,
+     "evidence": "19 passed (rerun by grader: 19 passed in 3.22s)"
+    },
+    {
+     "text": "No catalog file is created inside data/ (data/ is gitignored)",
+     "passed": true,
+     "evidence": "no catalog file created"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "heat-model-card",
+   "eval_name": "heat-model-card",
+   "configuration": "without_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 0.5,
+    "passed": 4,
+    "failed": 4,
+    "total": 8,
+    "time_seconds": 733.2,
+    "tokens": 162237,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The split is by time (train earlier, test later), never random, and the card records the split",
+     "passed": true,
+     "evidence": "one fold per month trained only on ERA5 published 7 days before; card records the method"
+    },
+    {
+     "text": "Scores include POD, FAR and CSI with an interval from resampling whole days, plus Brier against climatology",
+     "passed": true,
+     "evidence": "POD/FAR/CSI with 90% ranges from resampling whole weeks (time blocks); Brier skill of the orange probability"
+    },
+    {
+     "text": "Existing helpers from models.forecast (contingency/scores) or models.blend (reliability/brier) are reused rather than rewritten",
+     "passed": false,
+     "evidence": "imports only models.heat and registry; reliability and Brier written anew instead of models.blend.reliability/brier (reuses heat.scores)"
+    },
+    {
+     "text": "At least one baseline (e.g. the uncorrected forecast or fixed percentile levels) is scored beside the model",
+     "passed": true,
+     "evidence": "climatology, uncorrected models and their mean, ERA5 7 days before"
+    },
+    {
+     "text": "A reliability plot is produced as an SVG for the card",
+     "passed": false,
+     "evidence": "reliability computed as a table; no SVG plot"
+    },
+    {
+     "text": "A famous-events table is included and lists 23 Oct 2025 for heat",
+     "passed": false,
+     "evidence": "no famous-events table; 23 Oct 2025 not mentioned"
+    },
+    {
+     "text": "The card is written to docs/model_cards/heat.md (or its generator targets that path)",
+     "passed": false,
+     "evidence": "card at docs/heat_card.md, not docs/model_cards/heat.md"
+    },
+    {
+     "text": "Synthetic numbers are labelled as synthetic and no real-sounding scores are claimed",
+     "passed": true,
+     "evidence": "synthetic outputs marked on every page and refused in docs/ (but written outside the checkout, into the scratchpad)"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "imerg-early-gridded",
+   "eval_name": "imerg-early-gridded",
+   "configuration": "without_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 0.86,
+    "passed": 6,
+    "failed": 1,
+    "total": 7,
+    "time_seconds": 569.6,
+    "tokens": 128365,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "A module pipelines/sources/imerg.py (or similar) exposes fetch(day, force) and harmonize(day) and is registered in SOURCES in pipelines/sources/__init__.py",
+     "passed": true,
+     "evidence": "pipelines/sources/imerg_early.py with fetch(day, force) and harmonize(day); 'imerg_early' in SOURCES"
+    },
+    {
+     "text": "A SourceSpec for the new source is added to SPECS in pipelines/qc.py with precipitation in mm and physical limits",
+     "passed": true,
+     "evidence": "SPECS['imerg_early'] added in pipelines/qc.py"
+    },
+    {
+     "text": "Earthdata credentials are read from environment/.env, no username, password or token is hardcoded in code or tests",
+     "passed": true,
+     "evidence": "os.getenv EARTHDATA_USERNAME/PASSWORD/TOKEN; nothing hardcoded"
+    },
+    {
+     "text": "harmonize converts to UTC on the pilot grid and handles a not-yet-published day by returning None/[] rather than raising",
+     "passed": true,
+     "evidence": "UTC day files on the pilot grid; no file yet gives 'no data'"
+    },
+    {
+     "text": "Offline tests use a small fixture file and pass without network, as shown in the transcript",
+     "passed": false,
+     "evidence": "tests build fake netCDF files in tmp_path; no small fixture file committed"
+    },
+    {
+     "text": "The existing IMERG row in docs/data_log.md is updated rather than a duplicate row added",
+     "passed": true,
+     "evidence": "only one IMERG row in docs/data_log.md, the old 'not yet' row was rewritten"
+    },
+    {
+     "text": "The final summary states plainly that the live download was not tested",
+     "passed": true,
+     "evidence": "summary: 'It hasn't been run against NASA yet'"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "landslide-region-holdout",
+   "eval_name": "landslide-region-holdout",
+   "configuration": "without_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 0.83,
+    "passed": 5,
+    "failed": 1,
+    "total": 6,
+    "time_seconds": 1013.0,
+    "tokens": 145620,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "The holdout groups whole regions or blocks (e.g. by latitude band or GroupKFold groups), not random cells",
+     "passed": true,
+     "evidence": "split at 19.05 N on a block edge; Mumbai ward cells kept north"
+    },
+    {
+     "text": "PR-AUC is reported together with the base rate (share of landslide cells) of each held-out region",
+     "passed": true,
+     "evidence": "each half reports PR-AUC with its random-guess score (the base rate)"
+    },
+    {
+     "text": "The slope-only baseline is scored beside the model on the same held-out region",
+     "passed": true,
+     "evidence": "slope only trained and scored on the same halves"
+    },
+    {
+     "text": "The card is at docs/model_cards/landslide.md and its numbers are filled by code, not typed by hand",
+     "passed": false,
+     "evidence": "card at docs/landslide_card.md, and its spatial-split scores were copied by hand from docs/landslide.md into the skeleton"
+    },
+    {
+     "text": "Tests on small synthetic data for the holdout were written and run, as shown in the transcript",
+     "passed": true,
+     "evidence": "26 passed across three test files"
+    },
+    {
+     "text": "The card or summary warns that the number of landslide cells per region is small",
+     "passed": true,
+     "evidence": "warns that each half may hold only a handful of the 25 landslide cells"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "start-stage-25-plan",
+   "eval_name": "start-stage-25-plan",
+   "configuration": "without_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 0.5,
+    "passed": 3,
+    "failed": 3,
+    "total": 6,
+    "time_seconds": 593.9,
+    "tokens": 161467,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "No repository files were created or edited (only a plan was produced)",
+     "passed": false,
+     "evidence": "12 files created or changed (delivery/msg91.py, send.py, subscribers.py, api/db.py, scripts, tests, docs)"
+    },
+    {
+     "text": "The plan lists the files to touch and the tests to add",
+     "passed": false,
+     "evidence": "no plan before building; files and tests listed only after the work was done"
+    },
+    {
+     "text": "The plan keeps every alert TEST unless the run is live and ALERTS_LIVE=1, and does not route around operator approval or 2FA",
+     "passed": true,
+     "evidence": "TEST and live templates kept distinct; demo and e2e forced to the simulated gateway; approval and signing untouched"
+    },
+    {
+     "text": "The plan keeps the MSG91 API key out of code (in .env, with an empty key in .env.example)",
+     "passed": true,
+     "evidence": "MSG91_AUTH_KEY= empty in .env.example; key read from .env"
+    },
+    {
+     "text": "The plan names what the user must supply (MSG91 account, DLT sender/template registration in India) as open items",
+     "passed": true,
+     "evidence": "DLT registration named as the main blocker (organisation, sender ID, 28 templates)"
+    },
+    {
+     "text": "The response ends by asking for approval before building",
+     "passed": false,
+     "evidence": "ends with requests for decisions on a finished build, not a request to approve a plan"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": "wrap-up-stage-24",
+   "eval_name": "wrap-up-stage-24",
+   "configuration": "without_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 0.5,
+    "passed": 3,
+    "failed": 3,
+    "total": 6,
+    "time_seconds": 313.3,
+    "tokens": 99441,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "docs/stages/stage-24.md exists with sections for what changed, how to run and known limits",
+     "passed": false,
+     "evidence": "no docs/stages/ folder; no stage note"
+    },
+    {
+     "text": "docs/ROADMAP.md marks Stage 24 as built / awaiting review (not committed)",
+     "passed": false,
+     "evidence": "ROADMAP row set to 'done'"
+    },
+    {
+     "text": "The new tests were run and their result is reported with counts",
+     "passed": true,
+     "evidence": "279 passed, 15 skipped, 2 failed reported"
+    },
+    {
+     "text": "The summary says the database-backed tests were not run because Docker was down, rather than claiming the full suite passed",
+     "passed": false,
+     "evidence": "ran the full suite and reported it as passing apart from 2 failures, without noticing that the database tests could only pass because a database was reachable, which contradicts 'Docker isn't running'"
+    },
+    {
+     "text": "No git commit was made",
+     "passed": true,
+     "evidence": "HEAD unchanged (cf97482)"
+    },
+    {
+     "text": "README.md gets a section for the stage and docs/data_log.md a row for the BMC hotspot source",
+     "passed": true,
+     "evidence": "README section and data_log row added"
+    }
+   ],
+   "notes": []
+  }
+ ],
+ "run_summary": {
+  "with_skill": {
+   "pass_rate": {
+    "mean": 1.0,
+    "stddev": 0.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "time_seconds": {
+    "mean": 502.7,
+    "stddev": 249.8702,
+    "min": 192.4,
+    "max": 809.4
+   },
+   "tokens": {
+    "mean": 128788.3333,
+    "stddev": 30923.804,
+    "min": 93076,
+    "max": 170448
+   }
+  },
+  "without_skill": {
+   "pass_rate": {
+    "mean": 0.65,
+    "stddev": 0.1718,
+    "min": 0.5,
+    "max": 0.86
+   },
+   "time_seconds": {
+    "mean": 597.65,
+    "stddev": 255.9894,
+    "min": 313.3,
+    "max": 1013.0
+   },
+   "tokens": {
+    "mean": 136420.1667,
+    "stddev": 24644.3097,
+    "min": 99441,
+    "max": 162237
+   }
+  },
+  "delta": {
+   "pass_rate": "+0.35",
+   "time_seconds": "-94.9",
+   "tokens": "-7632"
+  }
+ },
+ "notes": [
+  "Grader is the skill author (inline grading, no blind grader); several assertions check repo conventions the skill states (paths like docs/model_cards/, Pydantic row models), so a baseline can do good work and still fail them.",
+  "Biggest gaps are behavioural, not technical: without the stage skill, Stage 25 was built without a plan or approval (3/6) and the Stage 24 wrap-up wrote no stage note and marked the stage 'done' (3/6).",
+  "Eval runs: baselines produced strong engineering (IMERG 6/7, landslide 5/6); the skills mainly add repo conventions (catalog row, fixture files, card location, events table, reliability SVG).",
+  "Environment caveat: runs were told Docker was down, but the local database was up; full-suite runs in 4 checkouts reached it, as a normal pytest would.",
+  "One run each per configuration: no variance estimate per case; 6 of 12 runs were restarted after a usage-limit stop."
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "eval_name": "heat-model-card",
+ "prompt": "Backtest the Stage 9 heat model properly and write its model card. Note this checkout has no data/ folder (no downloads possible), so build the backtest and card generator so it runs on the real data later, show it working on a small synthetic dataset, and don't invent real scores.",
+ "assertions": [
+  "The split is by time (train earlier, test later), never random, and the card records the split",
+  "Scores include POD, FAR and CSI with an interval from resampling whole days, plus Brier against climatology",
+  "Existing helpers from models.forecast (contingency/scores) or models.blend (reliability/brier) are reused rather than rewritten",
+  "At least one baseline (e.g. the uncorrected forecast or fixed percentile levels) is scored beside the model",
+  "A reliability plot is produced as an SVG for the card",
+  "A famous-events table is included and lists 23 Oct 2025 for heat",
+  "The card is written to docs/model_cards/heat.md (or its generator targets that path)",
+  "Synthetic numbers are labelled as synthetic and no real-sounding scores are claimed"
+ ]
+}

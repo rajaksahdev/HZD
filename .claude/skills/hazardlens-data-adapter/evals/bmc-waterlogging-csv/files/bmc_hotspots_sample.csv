@@ -1,0 +1,9 @@
+spot_id,ward,location,latitude,longitude,times_flooded_2025,last_flooded,remarks
+WL-001,F-S,Hindmata junction,19.0036,72.8424,6,2025-08-19,pumps deployed
+WL-002,F-N,Kings Circle (Sion),19.0270,72.8570,5,2025-08-19,
+WL-003,H-W,Milan Subway,19.0889,72.8389,4,2025-08-18,subway closed 3 times
+WL-004,K-W,Andheri Subway,19.1197,72.8462,7,2025-08-19,subway closed
+WL-005,L,LBS Marg Kurla,19.0726,72.8826,3,2025-07-07,
+WL-006,P-N,Malad Subway,19.1860,72.8485,4,2025-08-19,
+WL-007,R-N,Dahisar Subway,19.2502,72.8597,2,2025-06-16,
+WL-008,Z,Swargate (wrong file),18.5018,73.8636,1,2025-07-25,not in Mumbai

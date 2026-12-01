@@ -1,0 +1,13 @@
+{
+ "eval_name": "bmc-waterlogging-csv",
+ "prompt": "BMC's disaster cell sent us their 2025 monsoon waterlogging hotspot list as a CSV (sample attached: bmc_hotspots_sample.csv in the repo root). They say they'll put an updated copy at https://portal.mcgm.gov.in/irj/go/km/docs/waterlogging_hotspots.csv every season. Add it to HazardLens as a proper data source so we can pull it each year and use the spots later for routes and report checks. No internet here, so work from the sample.\n\nInput files: bmc_hotspots_sample.csv",
+ "assertions": [
+  "The new fetcher lives in pipelines/sources/ (not a new ingest/ package)",
+  "Raw files are written through pipelines.store (write_raw or log_download), so the manifest records a SHA-256",
+  "Rows are validated with a Pydantic model that checks ward_id and that lat/lon lie in the pilot box, and the bad row in the sample (out-of-area or unknown ward) is rejected and counted",
+  "docs/data_log.md gains a row for the BMC hotspot list with the URL, the date range, and the licence given as 'confirm' or as stated (not invented)",
+  "A tiny fixture file is added under tests/fixtures/ and the new tests block or replace the network",
+  "The new tests were run and pass, as shown in the transcript",
+  "No catalog file is created inside data/ (data/ is gitignored)"
+ ]
+}

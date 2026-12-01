@@ -1,0 +1,50 @@
+{
+ "expectations": [
+  {
+   "text": "The split is by time (train earlier, test later), never random, and the card records the split",
+   "passed": true,
+   "evidence": "one fold per month trained only on ERA5 published 7 days before; card records the method"
+  },
+  {
+   "text": "Scores include POD, FAR and CSI with an interval from resampling whole days, plus Brier against climatology",
+   "passed": true,
+   "evidence": "POD/FAR/CSI with 90% ranges from resampling whole weeks (time blocks); Brier skill of the orange probability"
+  },
+  {
+   "text": "Existing helpers from models.forecast (contingency/scores) or models.blend (reliability/brier) are reused rather than rewritten",
+   "passed": false,
+   "evidence": "imports only models.heat and registry; reliability and Brier written anew instead of models.blend.reliability/brier (reuses heat.scores)"
+  },
+  {
+   "text": "At least one baseline (e.g. the uncorrected forecast or fixed percentile levels) is scored beside the model",
+   "passed": true,
+   "evidence": "climatology, uncorrected models and their mean, ERA5 7 days before"
+  },
+  {
+   "text": "A reliability plot is produced as an SVG for the card",
+   "passed": false,
+   "evidence": "reliability computed as a table; no SVG plot"
+  },
+  {
+   "text": "A famous-events table is included and lists 23 Oct 2025 for heat",
+   "passed": false,
+   "evidence": "no famous-events table; 23 Oct 2025 not mentioned"
+  },
+  {
+   "text": "The card is written to docs/model_cards/heat.md (or its generator targets that path)",
+   "passed": false,
+   "evidence": "card at docs/heat_card.md, not docs/model_cards/heat.md"
+  },
+  {
+   "text": "Synthetic numbers are labelled as synthetic and no real-sounding scores are claimed",
+   "passed": true,
+   "evidence": "synthetic outputs marked on every page and refused in docs/ (but written outside the checkout, into the scratchpad)"
+  }
+ ],
+ "summary": {
+  "passed": 4,
+  "failed": 4,
+  "total": 8,
+  "pass_rate": 0.5
+ }
+}

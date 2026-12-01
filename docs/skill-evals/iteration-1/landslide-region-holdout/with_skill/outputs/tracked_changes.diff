@@ -1,0 +1,887 @@
+diff --git a/README.md b/README.md
+index 518c446..a66e76b 100644
+--- a/README.md
++++ b/README.md
+@@ -225,6 +225,8 @@ python -m models.heat --date 2025-10-23 --source era5   # a past hot day from ER
+ ```bash
+ python -m models.landslide --fetch                       # catalog, DEM, land cover, OSM lines
+ python -m models.landslide --report docs/landslide.md    # 1 km cells, spatial split, final model
++python -m models.landslide --report docs/landslide.md --card docs/model_cards/landslide.md
++                                                         # also the region holdout, model card
+ ```
+ 
+ - **Area:** a box around the Mumbai Metropolitan Region and Raigad (72.75-73.85 E,
+@@ -239,6 +241,9 @@ python -m models.landslide --report docs/landslide.md    # 1 km cells, spatial s
+   where landslides get reported, so they are left out. Details and limits:
+   `docs/landslide.md`. Saved: `data/processed/models/landslide_xgb.json` and the map
+   `data/processed/landslide/susceptibility.tif`. On the map as landslide risk from Stage 15.
++- **Region holdout:** with `--card`, the area is cut along 18.80 N (Mumbai-Thane side against
++  most of Raigad) and each side is scored by models trained only on the other, beside the
++  block-split scores of the same cells: `docs/model_cards/landslide.md`.
+ 
+ ## Blending and bust detection (Stage 11)
+ 
+diff --git a/models/landslide.py b/models/landslide.py
+index da1879b..d4ae4bf 100644
+--- a/models/landslide.py
++++ b/models/landslide.py
+@@ -25,9 +25,16 @@ Bias       A news-based inventory reports landslides that hit roads, railways an
+            vegetation shares turned out to be its two strongest features (decided from the
+            feature importance, not the scores). Both variants are still scored and reported.
+            The final model uses terrain, distance to rivers and monsoon rain only.
++Holdout   Region holdout: the area is cut in two along 18.80 N (a block edge, fixed before any
++           holdout score was seen). North: Mumbai, Thane, Navi Mumbai, Panvel, Karjat. South:
++           most of Raigad (Alibag, Pen, Roha, Mahad) and the Khandala-Lonavala ghat. Each side is
++           scored by models trained only on the other, beside the block scores of the same
++           cells, and written to a model card.
+ 
+ python -m models.landslide --fetch                      inventory, DEM, land cover, OSM lines
+ python -m models.landslide --report docs/landslide.md   build cells, score, save the final model
++python -m models.landslide --report docs/landslide.md --card docs/model_cards/landslide.md
++                                                        also the region holdout and model card
+ """
+ 
+ import argparse
+@@ -100,6 +107,17 @@ FEATURE_SETS = {
+     "with_roads": TERRAIN + LAND + OTHER + TRANSPORT,
+ }
+ FINAL = "terrain"
++# Region holdout. The line is a block edge (19.80 - 4 x 0.25), so no block is cut in two. It was
++# fixed before any holdout score was seen; moving it after a run has to be said in the card.
++HOLDOUT_CUT = 18.80  # degrees north
++HOLDOUT_REGIONS = ("north", "south")  # fold 0, fold 1
++HOLDOUT_NAMES = {
++    "north": "north of 18.80 N: Mumbai, Thane, Navi Mumbai, Panvel and Karjat",
++    "south": "south of 18.80 N: most of Raigad (Alibag, Pen, Roha, Mahad) and the "
++    "Khandala-Lonavala ghat",
++}
++THIN = 10  # fewer landslide cells than this in a test region: too few to tell much
++BOOT_REPS = 500
+ 
+ RAW = settings.raw_dir
+ OUT = settings.processed_dir / "landslide"
+@@ -488,19 +506,21 @@ def folds(table: pd.DataFrame) -> np.ndarray:
+     return fold
+ 
+ 
+-def held_out(table: pd.DataFrame) -> pd.DataFrame:
+-    """Held-out scores for every method: each cell is scored by a model that never saw its block."""
+-    fold = folds(table)
++def predict_held_out(table: pd.DataFrame, fold: np.ndarray) -> pd.DataFrame:
++    """Scores for every method; each cell's from models trained on the cells of other folds.
++    A fold whose training cells hold no landslide (or nothing else) is left NaN: not scored."""
+     out = pd.DataFrame({"block": table["block"], "fold": fold, "landslide": table["landslide"]})
+     for key, (kind, feature_set, _) in METHODS.items():
+-        scores = np.zeros(len(table))
+-        for k in range(FOLDS):
++        scores = np.full(len(table), np.nan)
++        for k in np.unique(fold):
+             test = fold == k
+             if kind is None:
+                 scores[test] = table.loc[test, "slope_p90_deg"]
+                 continue
+             train = table[~test]
+             y = train["landslide"]
++            if y.nunique() < 2:
++                continue
+             model = make_model(kind, int(y.sum()), int((y == 0).sum()))
+             model.fit(train[FEATURE_SETS[feature_set]], y)
+             scores[test] = model.predict_proba(table.loc[test, FEATURE_SETS[feature_set]])[:, 1]
+@@ -508,6 +528,27 @@ def held_out(table: pd.DataFrame) -> pd.DataFrame:
+     return out
+ 
+ 
++def held_out(table: pd.DataFrame) -> pd.DataFrame:
++    """Held-out scores for every method: each cell is scored by a model that never saw its block."""
++    return predict_held_out(table, folds(table))
++
++
++def region_of(table: pd.DataFrame, cut: float = HOLDOUT_CUT) -> np.ndarray:
++    """'north' or 'south' of the holdout line, by cell centre. The line must be a block edge."""
++    steps = (REGION[3] - cut) / BLOCK
++    if not np.isclose(steps, round(steps)):
++        raise ValueError(f"holdout line {cut} N is not a {BLOCK} degree block edge")
++    return np.where(table["lat"].to_numpy() > cut, HOLDOUT_REGIONS[0], HOLDOUT_REGIONS[1])
++
++
++def region_holdout(table: pd.DataFrame, cut: float = HOLDOUT_CUT) -> pd.DataFrame:
++    """Each region scored by models trained only on the other region (fold = region index)."""
++    region = region_of(table, cut)
++    out = predict_held_out(table, (region == HOLDOUT_REGIONS[1]).astype(int))
++    out.insert(0, "region", region)
++    return out
++
++
+ def recall_at(predictions: pd.DataFrame, key: str, share: float) -> tuple[int, int]:
+     """Landslide cells inside the top `share` of each fold's land, summed over folds."""
+     hits = total = 0
+@@ -519,25 +560,62 @@ def recall_at(predictions: pd.DataFrame, key: str, share: float) -> tuple[int, i
+     return hits, total
+ 
+ 
+-def block_bootstrap(predictions: pd.DataFrame, key: str, reps: int = 500) -> tuple[float, float]:
++def _block_samples(predictions: pd.DataFrame, reps: int | None):
++    """Resamples of whole blocks, with replacement; the same draws on every call."""
++    reps = reps or BOOT_REPS
+     rng = np.random.default_rng(0)
+     groups = {b: g for b, g in predictions.groupby("block")}
+     names = list(groups)
+-    values = []
+     for _ in range(reps):
+-        sample = pd.concat([groups[b] for b in rng.choice(names, size=len(names))])
+-        if sample["landslide"].sum() > 0:
+-            values.append(average_precision_score(sample["landslide"], sample[key]))
++        yield pd.concat([groups[b] for b in rng.choice(names, size=len(names))])
++
++
++def _range(values: list[float]) -> tuple[float, float]:
++    if not values:
++        return np.nan, np.nan
+     return float(np.percentile(values, 5)), float(np.percentile(values, 95))
+ 
+ 
++def block_bootstrap(
++    predictions: pd.DataFrame, key: str, reps: int | None = None
++) -> tuple[float, float]:
++    values = [
++        average_precision_score(s["landslide"], s[key])
++        for s in _block_samples(predictions, reps)
++        if s["landslide"].sum() > 0
++    ]
++    return _range(values)
++
++
++def paired_difference(
++    predictions: pd.DataFrame, key: str, baseline: str, reps: int | None = None
++) -> tuple[float, float, float]:
++    """PR-AUC of `key` minus that of `baseline`, with a 90% range from the same block resamples
++    for both (so the range is of the difference, not two ranges side by side)."""
++    if not _scorable(predictions, key) or not _scorable(predictions, baseline):
++        return np.nan, np.nan, np.nan
++
++    def gap(frame):
++        y = frame["landslide"]
++        return average_precision_score(y, frame[key]) - average_precision_score(y, frame[baseline])
++
++    values = [gap(s) for s in _block_samples(predictions, reps) if s["landslide"].sum() > 0]
++    return (float(gap(predictions)), *_range(values))
++
++
++def _scorable(predictions: pd.DataFrame, key: str) -> bool:
++    return bool(predictions["landslide"].sum() > 0 and predictions[key].notna().all())
++
++
+ def score(predictions: pd.DataFrame) -> pd.DataFrame:
+     rows = []
+     for key, (_, _, label_text) in METHODS.items():
++        row = {"key": key, "method": label_text}
++        if not _scorable(predictions, key):  # no landslide to find, or no model trained
++            rows.append(row)
++            continue
+         low, high = block_bootstrap(predictions, key)
+-        row = {
+-            "key": key,
+-            "method": label_text,
++        row |= {
+             "pr_auc": average_precision_score(predictions["landslide"], predictions[key]),
+             "pr_auc_low": low,
+             "pr_auc_high": high,
+@@ -547,9 +625,58 @@ def score(predictions: pd.DataFrame) -> pd.DataFrame:
+             row[f"recall_{int(share * 100)}"] = hits / total if total else np.nan
+             row[f"hits_{int(share * 100)}"] = hits
+         rows.append(row)
++    columns = ["key", "method", "pr_auc", "pr_auc_low", "pr_auc_high"] + [
++        f"{p}_{int(s * 100)}" for s in TOP_SHARES for p in ("recall", "hits")
++    ]
++    return pd.DataFrame(rows).reindex(columns=columns)
++
++
++def holdout_scores(
++    table: pd.DataFrame, block_run: pd.DataFrame, holdout: pd.DataFrame
++) -> pd.DataFrame:
++    """One row per test region and method: the region holdout score, the counts behind it, and
++    the block-split PR-AUC of the same cells (the existing run, whose models saw both regions)."""
++    rows = []
++    for k, region in enumerate(HOLDOUT_REGIONS):
++        test = (holdout["region"] == region).to_numpy()
++        part, same_cells = holdout[test], block_run[test]
++        counts = {
++            "test_region": region,
++            "trained_on": HOLDOUT_REGIONS[1 - k],
++            "cells": int(test.sum()),
++            "blocks": int(part["block"].nunique()),
++            "positives": int(part["landslide"].sum()),
++            "train_positives": int(holdout.loc[~test, "landslide"].sum()),
++            "prevalence": float(part["landslide"].mean()) if test.any() else np.nan,
++        }
++        block_scores = score(same_cells).set_index("key")
++        for _, r in score(part).iterrows():
++            rows.append(
++                counts
++                | r.to_dict()
++                | {
++                    f"block_{c}": block_scores.loc[r["key"], c]
++                    for c in ("pr_auc", "pr_auc_low", "pr_auc_high")
++                }
++            )
+     return pd.DataFrame(rows)
+ 
+ 
++def holdout_gaps(block_run: pd.DataFrame, holdout: pd.DataFrame) -> pd.DataFrame:
++    """Final model minus slope alone (PR-AUC, paired 90% range): the whole block run, and each
++    region under the holdout."""
++    rows = [("block split, all cells", *paired_difference(block_run, "xgb_terrain", "slope"))]
++    for region in HOLDOUT_REGIONS:
++        part = holdout[holdout["region"] == region]
++        rows.append(
++            (
++                f"region holdout, tested on {region}",
++                *paired_difference(part, "xgb_terrain", "slope"),
++            )
++        )
++    return pd.DataFrame(rows, columns=["setting", "gap", "gap_low", "gap_high"])
++
++
+ def train_final(table: pd.DataFrame) -> tuple[XGBClassifier, dict]:
+     features = FEATURE_SETS[FINAL]
+     y = table["landslide"]
+@@ -764,14 +891,417 @@ def report(table, inventory, scored, importance, wards, command) -> str:
+     return "\n".join(lines) + "\n"
+ 
+ 
++# --- Model card -----------------------------------------------------------------------------
++
++CARD_PATH = Path("docs/model_cards/landslide.md")
++CARD_COMMAND = (
++    "python -m models.landslide --report docs/landslide.md --card docs/model_cards/landslide.md"
++)
++CARD_HEADINGS = [
++    "Verdict",
++    "What it predicts",
++    "Data",
++    "Split",
++    "Scores",
++    "Reliability",
++    "Famous events",
++    "Known limits",
++    "Reproduce",
++]
++
++
++def famous_events(
++    checks: dict, block_wards: pd.DataFrame, holdout_wards: pd.DataFrame, high: float
++) -> pd.DataFrame:
++    """For each remembered landslide day (outside the catalogue) and each ward around it, the
++    ward's most susceptible cell as a percentile: block split, and region holdout (a model that
++    never saw the ward's region)."""
++    block = block_wards.set_index("ward_id")["top_percentile"]
++    holdout = holdout_wards.set_index("ward_id")["top_percentile"]
++    rows = []
++    for day, (place, ward_ids) in sorted(checks.items()):
++        for ward in ward_ids:
++            b, h = block.get(ward, np.nan), holdout.get(ward, np.nan)
++            rows.append(
++                {
++                    "date": day,
++                    "place": place,
++                    "ward": ward,
++                    "block": b,
++                    "holdout": h,
++                    "high_block": bool(b >= high),
++                    "high_holdout": bool(h >= high),
++                }
++            )
++    return pd.DataFrame(rows)
++
++
++def _pr(value, low, high) -> str:
++    if pd.isna(value):
++        return "not scored"
++    return f"{value:.3f} ({low:.3f} to {high:.3f})"
++
++
++def _hits(r: pd.Series, share: int, positives: int) -> str:
++    if pd.isna(r.get(f"hits_{share}")):
++        return "not scored"
++    return f"{int(r[f'hits_{share}'])} of {positives} ({r[f'recall_{share}']:.0%})"
++
++
++def _gap_words(gap, low, high) -> str:
++    if pd.isna(gap):
++        return "could not be compared"
++    if low > 0:
++        return "beats slope alone"
++    if high < 0:
++        return "is worse than slope alone"
++    return "does not clearly beat slope alone (the range of the difference includes 0)"
++
++
++def _percentile(value) -> str:
++    return "not scored" if pd.isna(value) else f"{value:.2f}"
++
++
++def _what_it_predicts() -> list[str]:
++    west, south, east, north = REGION
++    return [
++        f"- **Target:** whether a 0.01 degree cell (about 1.1 x 1.05 km) of land in {west}-{east} "
++        f"E, {south}-{north} N (Mumbai Metropolitan Region, Raigad and the Khandala-Lonavala "
++        "ghat) holds a catalogued landslide.",
++        "- **Output:** an XGBoost score per cell from terrain, distance to rivers and monsoon "
++        "rain (`"
++        + "`, `".join(FEATURE_SETS[FINAL])
++        + "`). It is used as a ranking: a ward's class comes from its most susceptible cell as "
++        "a percentile of the land (high in the top 10%, moderate in the top 20%; Stage 15, "
++        "`docs/landslide_risk.md`).",
++        "- **Lead time:** none. This is where landslides are likely, not when; the rain trigger "
++        "on top of it is Stage 15.",
++    ]
++
++
++def _split_rules() -> list[str]:
++    return [
++        "- **No time split.** Susceptibility is a static map and the inventory (2007-2017) is "
++        "too small to split by year. The days in Famous events are outside its years.",
++        f"- **Block split (the existing scores):** {BLOCK} degree blocks (about 27 km), {FOLDS} "
++        "folds with `GroupKFold`, each block held out once. Every model in it was trained on "
++        "cells from both regions.",
++        f"- **Region holdout:** the area is cut along {HOLDOUT_CUT} N, a block edge, so no block "
++        "is split. "
++        + "; ".join(f"**{r}** = {HOLDOUT_NAMES[r]}" for r in HOLDOUT_REGIONS)
++        + ". Models are trained on one region and score the other, both ways. The line follows "
++        "latitude, not the district boundary: most of Raigad's Panvel, Uran, Karjat and "
++        "Khalapur fall in the north, and the ghat at Khandala and Lonavala (Pune district) "
++        "in the south.",
++        "- **Fixed before scoring:** the line was set in code before any region holdout score "
++        "was computed. If it is moved after a run, this card has to say so.",
++    ]
++
++
++def _reliability() -> list[str]:
++    return [
++        "Not drawn. The score is a ranking, not a probability: training weights landslide cells "
++        "up by the ratio of other cells to landslide cells (`scale_pos_weight`), so its values "
++        "are not calibrated (they sit well above the observed frequency), and cells without a "
++        "reported landslide include unreported ones. The map and the wards use percentiles of "
++        "the score for that reason.",
++    ]
++
++
++def card_skeleton(version: str = "landslide (not yet run)", day: str | None = None) -> str:
++    """The card before the real run: the definitions are fixed here, the numbers are not."""
++    pending = f"_Pending: written by `{CARD_COMMAND}` on a machine with `data/`._"
++    sections = {
++        "Verdict": [pending],
++        "What it predicts": _what_it_predicts(),
++        "Data": [
++            "- **Inventory:** NASA Global Landslide Catalog (news-based, 2007-2017), events "
++            "located to 1 km or better, plus a GSI export in `data/raw/gsi/` when present. "
++            "Downloads are logged in `docs/data_log.md`; details in `docs/landslide.md`.",
++            "- **Counts:** " + pending,
++        ],
++        "Split": _split_rules() + ["", "Counts per region: " + pending],
++        "Scores": [
++            "Until the run, the existing block-split scores are in `docs/landslide.md` (Held-out "
++            "scores). The run puts them here beside the region holdout.",
++            "",
++            pending,
++        ],
++        "Reliability": _reliability(),
++        "Famous events": [pending],
++        "Known limits": [pending],
++        "Reproduce": [f"`{CARD_COMMAND}`"],
++    }
++    return _card_text(version, day or _today(), CARD_COMMAND, sections)
++
++
++def _card_text(version: str, day: str, command: str, sections: dict[str, list[str]]) -> str:
++    lines = [
++        "# Landslide susceptibility - model card",
++        "",
++        f"Version: {version} · Date: {day} · Command: `{command}`",
++        "",
++        "Generated by code. Do not edit by hand.",
++    ]
++    for heading in CARD_HEADINGS:
++        lines += ["", f"## {heading}", "", *sections[heading]]
++    return "\n".join(lines) + "\n"
++
++
++def card(
++    table: pd.DataFrame,
++    inventory: pd.DataFrame,
++    scored: pd.DataFrame,
++    holdout: pd.DataFrame,
++    gaps: pd.DataFrame,
++    famous: pd.DataFrame,
++    version: str,
++    command: str,
++) -> str:
++    positives = int(table["landslide"].sum())
++    prevalence = positives / len(table)
++    good = inventory["accuracy"].isin(GOOD_ACCURACY)
++    by_key = scored.set_index("key")
++    final, slope = by_key.loc["xgb_terrain"], by_key.loc["slope"]
++    gap = gaps.set_index("setting")
++    finals = holdout[holdout["key"] == "xgb_terrain"].set_index("test_region")
++    slopes = holdout[holdout["key"] == "slope"].set_index("test_region")
++
++    whole = gap.loc["block split, all cells"]
++    verdict = [
++        f"- **Block split (existing scores):** the final model {_gap_words(*whole)} on PR-AUC: "
++        f"{final['pr_auc']:.3f} against {slope['pr_auc']:.3f}, difference {whole['gap']:+.3f} "
++        f"(90% range {whole['gap_low']:+.3f} to {whole['gap_high']:+.3f}). It puts "
++        f"{int(final['hits_10'])} of {positives} held-out landslide cells in the top 10% of land; "
++        f"slope alone puts {int(slope['hits_10'])}.",
++    ]
++    for region in HOLDOUT_REGIONS:
++        f, s = finals.loc[region], slopes.loc[region]
++        g = gap.loc[f"region holdout, tested on {region}"]
++        head = (
++            f"- **Trained on the {f['trained_on']}, tested on the {region}** "
++            f"({int(f['positives'])} landslide cells in {int(f['cells'])}; the training side had "
++            f"{int(f['train_positives'])}):"
++        )
++        if pd.isna(f["pr_auc"]):
++            verdict.append(f"{head} not scored, a side with no landslide cell.")
++            continue
++        thin = (
++            f" Only {int(f['positives'])} landslide cells: too few to tell much."
++            if f["positives"] < THIN
++            else ""
++        )
++        verdict.append(
++            f"{head} PR-AUC {_pr(f['pr_auc'], f['pr_auc_low'], f['pr_auc_high'])}; slope alone "
++            f"{s['pr_auc']:.3f}; random {f['prevalence']:.4f}. The model {_gap_words(*g)} here. "
++            f"The block split scored the same cells {f['block_pr_auc']:.3f}.{thin}"
++        )
++    verdict.append(
++        "- **Fit for:** ranking cells and wards for the Stage 15 rain levels, not a probability "
++        "of a landslide. The labels are news reports, so a high score partly means 'where "
++        "landslides get reported' (see Known limits)."
++    )
++
++    region_rows = [
++        _row(["Region", "Land cells", "Blocks", "Landslide cells", "Base rate"]),
++        _row(["---"] * 5),
++        *[
++            _row(
++                [
++                    f"{r} ({HOLDOUT_NAMES[r]})",
++                    int(finals.loc[r, "cells"]),
++                    int(finals.loc[r, "blocks"]),
++                    int(finals.loc[r, "positives"]),
++                    f"{finals.loc[r, 'prevalence']:.4f}",
++                ]
++            )
++            for r in HOLDOUT_REGIONS
++        ],
++    ]
++
++    block_table = [
++        _row(["Method", "PR-AUC (90% range)", "Recall, top 10%", "Recall, top 20%"]),
++        _row(["---"] * 4),
++        *[
++            _row(
++                [
++                    r["method"],
++                    _pr(r["pr_auc"], r["pr_auc_low"], r["pr_auc_high"]),
++                    _hits(r, 10, positives),
++                    _hits(r, 20, positives),
++                ]
++            )
++            for _, r in scored.iterrows()
++        ],
++        _row(["random ranking", f"{prevalence:.4f}", "10%", "20%"]),
++    ]
++
++    holdout_table = [
++        _row(
++            [
++                "Tested on (trained on)",
++                "Method",
++                "PR-AUC (90% range)",
++                "Recall, top 10%",
++                "Recall, top 20%",
++                "Block split, same cells: PR-AUC (90% range)",
++            ]
++        ),
++        _row(["---"] * 6),
++    ]
++    for _, r in holdout.iterrows():
++        holdout_table.append(
++            _row(
++                [
++                    f"{r['test_region']} ({r['trained_on']})",
++                    r["method"],
++                    _pr(r["pr_auc"], r["pr_auc_low"], r["pr_auc_high"]),
++                    _hits(r, 10, int(r["positives"])),
++                    _hits(r, 20, int(r["positives"])),
++                    _pr(r["block_pr_auc"], r["block_pr_auc_low"], r["block_pr_auc_high"]),
++                ]
++            )
++        )
++    for region in HOLDOUT_REGIONS:
++        f = finals.loc[region]
++        holdout_table.append(
++            _row(
++                [
++                    f"{region} ({f['trained_on']})",
++                    "random ranking",
++                    f"{f['prevalence']:.4f}",
++                    "10%",
++                    "20%",
++                    f"{f['prevalence']:.4f}",
++                ]
++            )
++        )
++
++    gap_table = [
++        _row(["Setting", "Final model minus slope alone, PR-AUC", "90% range", "Reading"]),
++        _row(["---"] * 4),
++        *[
++            _row(
++                [
++                    setting,
++                    "not scored" if pd.isna(g["gap"]) else f"{g['gap']:+.3f}",
++                    "" if pd.isna(g["gap"]) else f"{g['gap_low']:+.3f} to {g['gap_high']:+.3f}",
++                    _gap_words(g["gap"], g["gap_low"], g["gap_high"]),
++                ]
++            )
++            for setting, g in gap.iterrows()
++        ],
++    ]
++
++    famous_rows = [
++        _row(
++            [
++                "Date",
++                "What happened",
++                "Ward",
++                "Top cell percentile, block split",
++                "Top cell percentile, region holdout",
++            ]
++        ),
++        _row(["---"] * 5),
++        *[
++            _row(
++                [
++                    f"{r['date']:%d %b %Y}",
++                    r["place"],
++                    r["ward"],
++                    _percentile(r["block"]) + (" (high)" if r["high_block"] else ""),
++                    _percentile(r["holdout"]) + (" (high)" if r["high_holdout"] else ""),
++                ]
++            )
++            for _, r in famous.iterrows()
++        ],
++    ]
++
++    sections = {
++        "Verdict": verdict,
++        "What it predicts": _what_it_predicts(),
++        "Data": [
++            f"- **Inventory:** NASA Global Landslide Catalog, {len(inventory)} events in the area, "
++            f"{int(good.sum())} located to 1 km or better and used "
++            f"({inventory[good].groupby('source').size().to_dict()}); they fall in {positives} "
++            f"of {len(table)} land cells. News-based: landslides that hit roads, railways and "
++            "homes are over-represented, those in forest missed. GSI export used when present in "
++            "`data/raw/gsi/`.",
++            "- **Features:** Copernicus DEM 30 m, OpenStreetMap rivers, IMD June-September rain. "
++            "Downloads are logged in `docs/data_log.md`; details in `docs/landslide.md`.",
++        ],
++        "Split": _split_rules() + ["", *region_rows],
++        "Scores": [
++            "Block split (the existing scores, also in `docs/landslide.md`):",
++            "",
++            *block_table,
++            "",
++            "Region holdout (models trained only on the other region). The last column is the "
++            "block split's score of the same cells, by models that saw cells of both regions. "
++            "Recall is within the tested region's land.",
++            "",
++            *holdout_table,
++            "",
++            "Final model against slope alone, with the 90% range of the difference from the same "
++            "block resamples for both:",
++            "",
++            *gap_table,
++            "",
++            f"Ranges resample whole {BLOCK} degree blocks ({BOOT_REPS} draws), since "
++            "neighbouring cells are not independent.",
++        ],
++        "Reliability": _reliability(),
++        "Famous events": [
++            "Deadly Mumbai landslides reported in the news, outside the catalogue's years "
++            "(2007-2017), so never in training. Run: the susceptibility map only (no rain); the "
++            "rain hindcasts of the same days are in `docs/landslide_risk.md`. All the wards are in "
++            "the north, so the region holdout column comes from models trained on the south "
++            "alone. High = top 10% of the land in its fold or region.",
++            "",
++            *famous_rows,
++            "",
++            "Taliye (Mahad, 2021) and Irshalwadi (Khalapur, 2023) are the Raigad landslides to add "
++            "here once their places are in the inventory (GSI export).",
++        ],
++        "Known limits": [
++            f"- **Few landslides:** {positives} landslide cells in all; "
++            + ", ".join(f"{int(finals.loc[r, 'positives'])} in the {r}" for r in HOLDOUT_REGIONS)
++            + f". Below {THIN} in a region, its holdout score says little; the ranges show how "
++            "little.",
++            "- **Label bias:** cells without a reported landslide count as none, so precision is "
++            "a lower bound, and reports follow people and roads.",
++            "- **Location in the features:** rain rises from the coast to the Ghats and elevation "
++            "with it, so part of what the model learns is where reports come from. Trees do not "
++            "extrapolate: a region whose rain lies outside the other's range gets the score of "
++            "the training region's edge.",
++            "- **The line is not the district boundary** (see Split).",
++            "- **What would change the verdict:** a field inventory (GSI) with landslides in the "
++            "forested Ghats and in southern Raigad.",
++        ],
++        "Reproduce": [
++            f"- `{command}`",
++            "- Seeds: XGBoost and random forest `random_state=0`; block resamples "
++            f"`numpy.random.default_rng(0)`, {BOOT_REPS} draws.",
++            f"- MLflow: {version} (`python -m models.registry --list`).",
++        ],
++    }
++    return _card_text(version, _today(), command, sections)
++
++
+ def main(argv: list[str] | None = None) -> int:
+     parser = argparse.ArgumentParser(description="Landslide susceptibility (Stage 10).")
+     parser.add_argument("--fetch", action="store_true", help="download what is missing")
+     parser.add_argument("--rebuild", action="store_true", help="recompute the cell features")
+     parser.add_argument("--report", type=Path, help="score, save the final model, write report")
++    parser.add_argument(
++        "--card", type=Path, help=f"with --report: region holdout and model card ({CARD_PATH})"
++    )
+     args = parser.parse_args(argv)
+     if not (args.fetch or args.report):
+         parser.error("give --fetch and/or --report")
++    if args.card and not args.report:
++        parser.error("--card needs --report")
+     if args.fetch:
+         fetch()
+     if args.report:
+@@ -806,8 +1336,36 @@ def main(argv: list[str] | None = None) -> int:
+             report=args.report,
+         )
+         print(f"Registered landslide v{version}")
++        if args.card:
++            write_card(args.card, table, inventory, predictions, scored, wards, command)
+     return 0
+ 
+ 
++def write_card(path, table, inventory, predictions, scored, wards, command) -> None:
++    """Region holdout (trains its own models; the saved final model is not touched) and card."""
++    from models import landslide_risk  # imports this module, so not at the top
++
++    holdout = region_holdout(table)
++    by_region = holdout_scores(table, predictions, holdout)
++    print("Region holdout:")
++    print(
++        by_region[["test_region", "trained_on", "positives", "method", "pr_auc", "block_pr_auc"]]
++        .round(3)
++        .to_string(index=False)
++    )
++    gaps = holdout_gaps(predictions, holdout)
++    holdout_wards = ward_summary(table, held_out_percentile(holdout, "xgb_terrain"))
++    famous = famous_events(
++        landslide_risk.CHECKS, wards, holdout_wards, high=landslide_risk.SUSCEPTIBILITY[0][0]
++    )
++    version = registry.label("landslide", "landslide_xgb")
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(
++        card(table, inventory, scored, by_region, gaps, famous, version, command),
++        encoding="utf-8",
++    )
++    print(f"Wrote {path}")
++
++
+ if __name__ == "__main__":
+     sys.exit(main())
+diff --git a/tests/test_landslide.py b/tests/test_landslide.py
+index a36a05d..25fd381 100644
+--- a/tests/test_landslide.py
++++ b/tests/test_landslide.py
+@@ -1,5 +1,7 @@
+ """Stage 10: landslide susceptibility. Offline: synthetic cells and inventories."""
+ 
++from pathlib import Path
++
+ import numpy as np
+ import pandas as pd
+ import pytest
+@@ -108,3 +110,172 @@ def test_gsi_export_is_read_when_present(monkeypatch, tmp_path):
+     out = landslide.gsi_events()
+     assert len(out) == 1 and out.loc[0, "source"] == "GSI"
+     assert out.loc[0, "lat"] == pytest.approx(18.9)
++
++
++# --- Region holdout and model card ----------------------------------------------------------
++
++
++@pytest.fixture(autouse=True)
++def fewer_resamples(monkeypatch):
++    monkeypatch.setattr(landslide, "BOOT_REPS", 40)
++
++
++def synthetic_regions() -> pd.DataFrame:
++    """Ten blocks: 0-4 north of the holdout line, 5-9 south, two landslides in each block."""
++    table = synthetic_cells()
++    table["lat"] = np.where(table["block"] < 5, 19.5, 18.5)
++    return table.assign(built_frac=0.0, elev_mean_m=100.0)
++
++
++def no_wards() -> pd.DataFrame:
++    return pd.DataFrame(columns=["ward_id", "top_percentile"])
++
++
++def run_card(table: pd.DataFrame, famous: pd.DataFrame | None = None) -> str:
++    block_run = landslide.held_out(table)
++    holdout = landslide.region_holdout(table)
++    return landslide.card(
++        table,
++        pd.DataFrame({"accuracy": ["1km", "1km", "25km"], "source": "NASA GLC"}),
++        landslide.score(block_run),
++        landslide.holdout_scores(table, block_run, holdout),
++        landslide.holdout_gaps(block_run, holdout),
++        famous if famous is not None else landslide.famous_events({}, no_wards(), no_wards(), 0.9),
++        "landslide_xgb v3",
++        "cmd",
++    )
++
++
++@pytest.fixture(scope="module")
++def holdout_run():
++    table = synthetic_regions()
++    return table, landslide.held_out(table), landslide.region_holdout(table)
++
++
++def _headings(text: str) -> list[str]:
++    return [line[3:] for line in text.splitlines() if line.startswith("## ")]
++
++
++def test_region_line_splits_by_cell_centre_and_must_be_a_block_edge():
++    north = landslide.REGION[3]
++    cut = landslide.HOLDOUT_CUT
++    table = pd.DataFrame({"lat": [cut + 0.005, cut - 0.005, north - 0.005]})
++    assert landslide.region_of(table).tolist() == ["north", "south", "north"]
++    with pytest.raises(ValueError, match="block edge"):
++        landslide.region_of(table, cut=18.9)
++    # on the real grid, no row of blocks has cells on both sides of the line
++    rows = np.arange(landslide.grid_shape()[0])
++    lat = north - landslide.CELL * (rows + 0.5)
++    block_row = rows // round(landslide.BLOCK / landslide.CELL)
++    side = landslide.region_of(pd.DataFrame({"lat": lat}))
++    assert pd.Series(side).groupby(block_row).nunique().max() == 1
++    assert set(side) == {"north", "south"}
++
++
++def test_region_holdout_trains_each_model_only_on_the_other_region(monkeypatch):
++    table = synthetic_regions()
++    region = landslide.region_of(table)
++    seen = []
++
++    class Spy:
++        def fit(self, x, y):
++            seen.append(set(region[x.index]))
++
++        def predict_proba(self, x):
++            return np.column_stack([np.zeros(len(x)), np.ones(len(x))])
++
++    monkeypatch.setattr(landslide, "make_model", lambda *a: Spy())
++    out = landslide.region_holdout(table)
++    assert (out["fold"] == (out["region"] == "south")).all()
++    trained = [k for k, (kind, _, _) in landslide.METHODS.items() if kind]
++    # per model: the first fit scores the north (trained on the south), the second the south
++    assert seen == [{"south"}, {"north"}] * len(trained)
++
++
++def test_a_side_without_landslides_is_not_scored():
++    table = synthetic_regions()
++    table.loc[table["block"] >= 5, "landslide"] = 0  # none in the south
++    out = landslide.region_holdout(table)
++    north, south = out[out["region"] == "north"], out[out["region"] == "south"]
++    assert north["xgb_terrain"].isna().all()  # its training side had nothing to learn from
++    assert south["xgb_terrain"].notna().all()
++    assert landslide.score(south)["pr_auc"].isna().all()  # nothing to find in the south
++    assert np.isnan(landslide.score(north).set_index("key").loc["xgb_terrain", "pr_auc"])
++
++
++def test_paired_difference_is_zero_for_a_method_against_itself(holdout_run):
++    _, block_run, _ = holdout_run
++    assert landslide.paired_difference(block_run, "slope", "slope", reps=50) == (0.0, 0.0, 0.0)
++
++
++def test_paired_difference_sees_a_worse_ranking(holdout_run):
++    _, block_run, _ = holdout_run
++    frame = block_run.assign(reverse=-block_run["slope"])
++    gap, low, high = landslide.paired_difference(frame, "reverse", "slope", reps=50)
++    assert gap < 0 and high < 0
++
++
++def test_holdout_scores_count_both_sides_and_keep_the_block_score(holdout_run):
++    table, block_run, holdout = holdout_run
++    out = landslide.holdout_scores(table, block_run, holdout)
++    final = out[out["key"] == "xgb_terrain"].set_index("test_region")
++    assert final.loc["north", "trained_on"] == "south"
++    counts = ["cells", "blocks", "positives", "train_positives"]
++    assert final.loc["north", counts].tolist() == [300, 5, 10, 10]
++    assert final.loc["south", "prevalence"] == pytest.approx(10 / 300)
++    slope = out[out["key"] == "slope"].set_index("test_region")
++    # slope is not trained: both splits rank the same cells the same way
++    assert slope.loc["south", "pr_auc"] == pytest.approx(slope.loc["south", "block_pr_auc"])
++    assert slope.loc["south", "recall_10"] == pytest.approx(1.0)
++
++
++def test_famous_events_take_each_wards_top_cell():
++    block = pd.DataFrame({"ward_id": ["L", "K-E"], "top_percentile": [0.95, 0.85]})
++    holdout = pd.DataFrame({"ward_id": ["L"], "top_percentile": [0.50]})
++    checks = {pd.Timestamp("2005-07-26").date(): ("Saki Naka", ["L", "K-E"])}
++    out = landslide.famous_events(checks, block, holdout, high=0.90)
++    assert out["block"].tolist() == [0.95, 0.85]
++    assert out["high_block"].tolist() == [True, False]
++    assert out["holdout"].iloc[0] == 0.50 and np.isnan(out["holdout"].iloc[1])
++
++
++def test_card_has_the_model_card_sections_and_the_holdout():
++    famous = landslide.famous_events(
++        {pd.Timestamp("2021-07-18").date(): ("Chembur and Vikhroli", ["M-W"])},
++        pd.DataFrame({"ward_id": ["M-W"], "top_percentile": [0.97]}),
++        pd.DataFrame({"ward_id": ["M-W"], "top_percentile": [0.40]}),
++        high=0.90,
++    )
++    text = run_card(synthetic_regions(), famous)
++    assert _headings(text) == landslide.CARD_HEADINGS
++    assert "Version: landslide_xgb v3" in text
++    assert "Trained on the south, tested on the north" in text
++    assert "Trained on the north, tested on the south" in text
++    assert "18.8 N" in text and "Khandala-Lonavala" in text
++    assert "| 18 Jul 2021 | Chembur and Vikhroli | M-W | 0.97 (high) | 0.40 |" in text
++    assert "nan" not in text
++    assert "too few to tell much" not in text  # ten landslide cells per region
++
++
++def test_card_warns_on_a_thin_region():
++    table = synthetic_regions()
++    south = table.index[table["block"] >= 5]
++    table.loc[south, "landslide"] = 0
++    table.loc[south[:3], "landslide"] = 1
++    assert "Only 3 landslide cells: too few to tell much." in run_card(table)
++
++
++def test_card_says_when_a_side_is_not_scored():
++    table = synthetic_regions()
++    table.loc[table["block"] >= 5, "landslide"] = 0
++    text = run_card(table)
++    assert text.count("not scored, a side with no landslide cell.") == 2
++    assert "nan" not in text
++
++
++def test_card_skeleton_matches_the_card_layout_and_the_committed_file():
++    skeleton = landslide.card_skeleton()
++    assert _headings(skeleton) == landslide.CARD_HEADINGS
++    assert "Pending" in skeleton and "18.8 N" in skeleton
++    committed = Path(__file__).resolve().parents[1] / landslide.CARD_PATH
++    assert _headings(committed.read_text(encoding="utf-8")) == landslide.CARD_HEADINGS

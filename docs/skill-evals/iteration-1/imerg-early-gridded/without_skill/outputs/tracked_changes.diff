@@ -1,0 +1,147 @@
+diff --git a/.env.example b/.env.example
+index 3499d55..c90ad86 100644
+--- a/.env.example
++++ b/.env.example
+@@ -11,6 +11,8 @@ REDIS_URL=redis://localhost:6379/0
+ # Pilot box (Mumbai): min_lon,min_lat,max_lon,max_lat
+ PILOT_BBOX=72.70,18.85,73.10,19.35
+ 
++# NASA Earthdata login (IMERG). Also authorise "NASA GESDISC DATA ARCHIVE" in the Earthdata profile.
++# EARTHDATA_TOKEN= can be used instead of the username and password.
+ EARTHDATA_USERNAME=
+ EARTHDATA_PASSWORD=
+ CDSAPI_KEY=
+diff --git a/README.md b/README.md
+index 518c446..c68953e 100644
+--- a/README.md
++++ b/README.md
+@@ -67,7 +67,13 @@ python -m pipelines.run --start 2025-07-20 --no-fetch         # rebuild clean da
+ | Open-Meteo marine | `tide` | Hourly sea level near Mumbai harbour | none |
+ | CHIRPS v3 | `chirps` | Daily rainfall, 0.05°, about a month behind | none |
+ | IMD gridded | `imd` | Daily rainfall, 0.25° | none |
+-| IMERG, GSMaP_NOW, ERA5, MOSDAC | not built yet | | needed |
++| NASA GPM IMERG Early Run, daily, V07 | `imerg_early` | Daily rainfall, 0.1°, satellite only, about a day behind | Earthdata login in `.env` |
++| GSMaP_NOW, ERA5, MOSDAC | not built yet | | needed |
++
++A source whose account is not set up in `.env` is reported as `skipped` (not as an error) when it
++has to download; files already in the raw zone are still harmonised. For `imerg_early`, set
++`EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD` (or `EARTHDATA_TOKEN`) and authorise the
++"NASA GESDISC DATA ARCHIVE" application in your Earthdata profile.
+ 
+ Schedule (Linux/WSL cron, hourly):
+ 
+diff --git a/docs/data_log.md b/docs/data_log.md
+index 1067070..86fd17c 100644
+--- a/docs/data_log.md
++++ b/docs/data_log.md
+@@ -7,7 +7,7 @@ access date, and the entries marked "confirm" have not been checked yet.
+ | Source | Used for | Access | First accessed | Licence / terms | Citation | Stored at |
+ |---|---|---|---|---|---|---|
+ | DataMeet BMC wards | 24 ward boundaries | Direct download (GitHub) | 2026-11-16 | CC BY-SA 2.5 IN | DataMeet Trust, Municipal Spatial Data, Mumbai | `data/raw/wards/` |
+-| NASA GPM IMERG | Rain training and verification | Earthdata account, `earthaccess` | not yet | confirm | confirm | `data/raw/imerg/` |
++| NASA GPM IMERG Early Run, daily, 0.1°, V07 (GPM_3IMERGDE) | Near-real-time rain; nowcast work | Earthdata account, `earthaccess` (CMR search, GES DISC download); only the pilot window plus 1° is kept | not yet | confirm | Huffman et al., GPM IMERG Early Precipitation L3 1 day 0.1 degree x 0.1 degree V07, GES DISC, doi:10.5067/GPM/IMERGDE/DAY/07 (confirm) | `data/raw/imerg_early/` |
+ | JAXA GSMaP_NOW | Real-time rainfall | JAXA registration | not yet | confirm | confirm | `data/raw/gsmap/` |
+ | CHIRPS v3 | Daily rain history | Direct download | 2026-11-16 | confirm | confirm | `data/raw/chirps/` |
+ | ERA5 | Temp, humidity, wind, soil moisture | Copernicus CDS, `cdsapi` | not yet | confirm | confirm | `data/raw/era5/` |
+diff --git a/pipelines/qc.py b/pipelines/qc.py
+index 3c491c3..87b2b18 100644
+--- a/pipelines/qc.py
++++ b/pipelines/qc.py
+@@ -73,6 +73,12 @@ SPECS: dict[str, SourceSpec] = {
+         on_grid=True,
+         variables={"precipitation": VarSpec("mm", 0, 1200)},
+     ),
++    "imerg_early": SourceSpec(
++        dims=("time", "lat", "lon"),
++        steps=1,
++        on_grid=True,
++        variables={"precipitation": VarSpec("mm", 0, 1200)},
++    ),
+ }
+ 
+ 
+diff --git a/pipelines/run.py b/pipelines/run.py
+index b906743..abbc8e3 100644
+--- a/pipelines/run.py
++++ b/pipelines/run.py
+@@ -21,7 +21,9 @@ def daterange(start: date, end: date):
+ 
+ 
+ def process(source: str, day: date, fetch: bool, force: bool) -> str:
+-    """Returns 'ok', 'no data' or 'error: ...' for one source and day.
++    """Returns 'ok', 'no data', 'skipped: ...' or 'error: ...' for one source and day.
++
++    'skipped' means the source needs an account that is not set up in .env yet.
+ 
+     Data is validated before it is written: a schema failure is an error and nothing is written;
+     out-of-range values are set to missing; range and gap findings go to the QC log.
+@@ -44,6 +46,8 @@ def process(source: str, day: date, fetch: bool, force: bool) -> str:
+         ds.to_netcdf(tmp, encoding={v: {"zlib": True} for v in ds.data_vars})
+         tmp.replace(out)
+         return "ok"
++    except store.MissingCredentials as exc:
++        return f"skipped: {exc}"
+     except Exception as exc:  # one bad source must not stop the others
+         return f"error: {type(exc).__name__}: {exc}"
+ 
+@@ -73,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
+     if unknown:
+         parser.error(f"unknown sources {unknown}; choose from {sorted(SOURCES)}")
+ 
+-    counts = {"ok": 0, "no data": 0, "error": 0}
++    counts = {"ok": 0, "no data": 0, "skipped": 0, "error": 0}
+     for day in daterange(start, end):
+         for source in sources:
+             if day > today and source not in FORECAST_SOURCES:
+@@ -81,7 +85,10 @@ def main(argv: list[str] | None = None) -> int:
+             result = process(source, day, fetch=not args.no_fetch, force=args.force)
+             counts[result.split(":")[0]] += 1
+             print(f"{day}  {source:<10} {result}", flush=True)
+-    print(f"ok={counts['ok']}  no data={counts['no data']}  errors={counts['error']}")
++    print(
++        f"ok={counts['ok']}  no data={counts['no data']}  skipped={counts['skipped']}  "
++        f"errors={counts['error']}"
++    )
+     return 1 if counts["error"] else 0
+ 
+ 
+diff --git a/pipelines/sources/__init__.py b/pipelines/sources/__init__.py
+index 7f15783..9a9f59b 100644
+--- a/pipelines/sources/__init__.py
++++ b/pipelines/sources/__init__.py
+@@ -3,15 +3,19 @@
+ fetch(day, force=False) -> list[Path]   download into the raw zone (never edits old files)
+ harmonize(day) -> xr.Dataset | None     read raw, return data on the pilot grid in UTC
+ 
++A source that needs an account raises store.MissingCredentials from fetch when it is not set up;
++the run reports it as skipped.
++
+ sachet.py (official CAP alerts, Stage 14) is not gridded and is polled on its own:
+ python -m pipelines.sources.sachet
+ """
+ 
+-from pipelines.sources import chirps, imd, openmeteo, tide
++from pipelines.sources import chirps, imd, imerg_early, openmeteo, tide
+ 
+ SOURCES = {
+     "openmeteo": openmeteo,
+     "tide": tide,
+     "chirps": chirps,
+     "imd": imd,
++    "imerg_early": imerg_early,
+ }
+diff --git a/pipelines/store.py b/pipelines/store.py
+index 6506384..f62e030 100644
+--- a/pipelines/store.py
++++ b/pipelines/store.py
+@@ -14,6 +14,10 @@ MANIFEST = "manifest.jsonl"
+ USER_AGENT = "hazardlens-student-project"
+ 
+ 
++class MissingCredentials(RuntimeError):
++    """A source needs an account that is not set up in .env. The run skips it, not fails."""
++
++
+ def raw_dir(source: str, day: date) -> Path:
+     """raw/{source}/YYYY/MM/DD"""
+     return settings.raw_dir / source / f"{day:%Y}" / f"{day:%m}" / f"{day:%d}"

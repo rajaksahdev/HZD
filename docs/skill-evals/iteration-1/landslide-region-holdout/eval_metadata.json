@@ -1,0 +1,12 @@
+{
+ "eval_name": "landslide-region-holdout",
+ "prompt": "My guide asked whether the landslide susceptibility model (stage 10) only works because it saw Raigad. Add a region holdout to the evaluation - train on one region, test on the other - and put the result in a model card next to the existing scores. No data/ folder in this copy, so write the code and tests and a card skeleton that the real run will fill in.",
+ "assertions": [
+  "The holdout groups whole regions or blocks (e.g. by latitude band or GroupKFold groups), not random cells",
+  "PR-AUC is reported together with the base rate (share of landslide cells) of each held-out region",
+  "The slope-only baseline is scored beside the model on the same held-out region",
+  "The card is at docs/model_cards/landslide.md and its numbers are filled by code, not typed by hand",
+  "Tests on small synthetic data for the holdout were written and run, as shown in the transcript",
+  "The card or summary warns that the number of landslide cells per region is small"
+ ]
+}

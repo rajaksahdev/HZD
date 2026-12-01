@@ -1,0 +1,51 @@
+diff --git a/README.md b/README.md
+index 518c446..f581e30 100644
+--- a/README.md
++++ b/README.md
+@@ -580,12 +580,36 @@ retraining takes about 3 minutes. Public API calls take 10 to 50 ms.
+ - `docs/poster/poster.pdf`: an A1 poster, made from `poster.html`; put the team names in
+   `[Team names · Institution]`.
+ 
++## BMC waterlogging hotspots (Stage 24)
++
++```bash
++python -m pipelines.sources.bmc_hotspots          # fetch this season's list, at most once a day
++python -m pipelines.sources.bmc_hotspots --list   # the latest list, by ward, and rows dropped
++```
++
++- **Source:** the BMC disaster management cell's list of waterlogging hotspots: places in
++  Mumbai that flood often, how many times each flooded in the 2025 season and when it last
++  did. A list of points, not a grid, so it is fetched on its own like SACHET, not by
++  `pipelines.run`.
++- **Stored:** the CSV unchanged in `data/raw/bmc_hotspots/YYYY/MM/DD/hotspots-YYYYMMDD.csv`,
++  with its checksum in `data/raw/manifest.jsonl`. A second fetch on the same day does nothing.
++- **Checks:** a row is kept only if it names one of the 24 wards, lies inside the pilot box
++  and has a flood count of 0 or more. Other rows, short rows included, are dropped and listed
++  with their line and reason.
++- **Not yet used:** the list is not in the database, the map or the models. Stage 26 (planned)
++  takes hard negatives for the flood model from it.
++- **Limits:** the download address has not been tried from this project yet; the tests use a
++  four-row sample (`tests/fixtures/bmc_hotspots/sample.csv`) and no network. The flood count is
++  read from the column `times_flooded_2025`: a list for another season, with another column
++  name, drops every row until the name is changed. No demo step.
++
+ ## Layout
+ 
+ ```
+ api/        config, shared schemas (api/schemas.py), database tables, main.py (FastAPI)
+ pipelines/  raw store, pilot grid, one fetcher per source (sources/sachet.py: official
+-            alerts), runner, QC checks, fault detector
++            alerts; sources/bmc_hotspots.py: BMC waterlogging hotspots), runner, QC checks,
++            fault detector
+ scripts/    load_wards.py, demo.py (the demo end to end), e2e.py and e2e_report.py
+             (forecast to model update in one run, Stage 23)
+ models/     forecast.py (bias correction and skill scores), tide.py (harmonic tide),
+diff --git a/docs/data_log.md b/docs/data_log.md
+index 1067070..3f37f42 100644
+--- a/docs/data_log.md
++++ b/docs/data_log.md
+@@ -31,3 +31,4 @@ access date, and the entries marked "confirm" have not been checked yet.
+ | Meta MMS-TTS voices (facebook/mms-tts-eng, -hin, -mar) | Spoken alerts in English, Hindi and Marathi (Stage 16) | Hugging Face Hub, no key; `transformers` downloads them once | 2026-11-23 | CC BY-NC 4.0: non-commercial use only, attribution | Pratap et al. (2023), Scaling Speech Technology to 1,000+ Languages, arXiv:2305.13516 | `data/hf/` |
+ | IMD Agromet do's and don'ts (Hindi, Marathi), IMD Raipur and IMD Srinagar sheets (English, with NDMA text), NCDC heat advisory | Official guidance the assistant quotes (Stage 17) | Public PDFs, no key; Hindi and Marathi typed from page images (garbled text layer) | 2026-11-23 | NDMA terms: reproduction needs permission by email, accurately and with the source acknowledged; IMD and NCDC: confirm. Repository to stay private until granted | Per passage: publisher, title, page and URL (assistant/guidance/sources.toml) | `assistant/guidance/` |
+ | intfloat/multilingual-e5-small | Embeddings for the guidance search (Stage 17) | Hugging Face Hub, no key | 2026-11-23 | MIT | Wang et al. (2024), Multilingual E5 Text Embeddings, arXiv:2402.05672 | `data/hf/` |
++| BMC waterlogging hotspot list | Places in Mumbai that flood often, per ward (Stage 24); hard negatives for the flood model (Stage 26, planned) | CSV from the MCGM portal, no key (portal.mcgm.gov.in, address in `pipelines/sources/bmc_hotspots.py`, not yet tried) | not yet | confirm | Brihanmumbai Municipal Corporation, Disaster Management Cell | `data/raw/bmc_hotspots/` |

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: imerg-early-gridded
+expected_outcome: |
+  A gridded source module registered in SOURCES with fetch/harmonize, a qc.SPECS entry, Earthdata credentials read from .env with empty keys in .env.example and none hardcoded, offline tests with a tiny fixture, the data_log row updated, and a clear statement that the live download is untested.

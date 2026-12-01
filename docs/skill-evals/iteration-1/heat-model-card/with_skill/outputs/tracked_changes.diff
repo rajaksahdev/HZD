@@ -1,0 +1,81 @@
+diff --git a/models/heat.py b/models/heat.py
+index d42b5d8..7b4034e 100644
+--- a/models/heat.py
++++ b/models/heat.py
+@@ -25,6 +25,9 @@ python -m models.heat --train 2024-02-01 2024-07-31 --validate 2024-08-01 2024-1
+     --test 2025-01-01 2025-12-31 --report docs/heat.md
+ python -m models.heat --date today                                 heat per ward -> PostGIS
+ python -m models.heat --date 2025-04-15 --source era5              a past day from ERA5 (TEST)
++python -m models.heat --card docs/model_cards/heat.md --test 2025-01-01 2025-12-31 \
++    --forward 2025 2026                                            backtest and model card
++python -m models.heat --card <scratch>/heat.md --synthetic         the same on made-up data
+ """
+ 
+ import argparse
+@@ -293,6 +296,16 @@ def combine(values: pd.DataFrame, maps: dict) -> pd.DataFrame:
+     )
+ 
+ 
++def predict(values: pd.DataFrame, model: dict) -> tuple[pd.Series, pd.Series]:
++    """What a run serves from raw per-model values (columns MODELS): the chosen corrected
++    index and the probability, the share of the three corrected models at orange or above.
++    The model card backtest scores exactly this."""
++    value = combine(values, model["maps"])[model["method"]]
++    each = np.column_stack([apply_map(model["maps"][m], values[m]) for m in MODELS])
++    probability = (each >= model["thresholds"]["orange"]).mean(axis=1)
++    return value, pd.Series(probability, index=values.index)
++
++
+ def correct(rows: pd.DataFrame, maps: dict) -> pd.DataFrame:
+     return pd.concat([rows, combine(rows, maps)], axis=1)
+ 
+@@ -403,9 +416,7 @@ def compute(day: date, source: str = "forecast", now: datetime | None = None, li
+                 f"forecast missing for {day}. Run first: python -m pipelines.run "
+                 f"--start {day - timedelta(days=1)} --end {day} --sources openmeteo"
+             )
+-        value = combine(fc, model["maps"])[model["method"]]
+-        each = np.column_stack([apply_map(model["maps"][m], fc[m]) for m in MODELS])
+-        probability = pd.Series((each >= limits["orange"]).mean(axis=1), index=fc.index)
++        value, probability = predict(fc, model)
+         issued = [t for d in (day - timedelta(days=1), day) if (t := risk.forecast_issued(d))]
+         if not issued:
+             raise RuntimeError(f"no download time recorded for the forecast of {day}")
+@@ -618,9 +629,13 @@ def main(argv: list[str] | None = None) -> int:
+     parser.add_argument("--date", help="IST date for a heat run, YYYY-MM-DD or 'today'")
+     parser.add_argument("--source", choices=SOURCES, default="forecast")
+     parser.add_argument("--live", action="store_true", help="do not mark a forecast run TEST")
++    parser.add_argument("--card", type=Path, help="backtest the saved model on --test, write card")
++    parser.add_argument("--forward", nargs="+", type=int, metavar="YEAR", help="with --card")
++    parser.add_argument("--synthetic", action="store_true", help="with --card: made-up data (demo)")
++    parser.add_argument("--register", action="store_true", help="with --card: re-index in MLflow")
+     args = parser.parse_args(argv)
+-    if not (args.fetch or args.train or args.date):
+-        parser.error("give --fetch, --train or --date")
++    if not (args.fetch or args.train or args.date or args.card):
++        parser.error("give --fetch, --train, --card or --date")
+ 
+     if args.fetch:
+         for year in range(args.fetch[0], args.fetch[1] + 1):
+@@ -687,6 +702,22 @@ def main(argv: list[str] | None = None) -> int:
+         )
+         print(f"Registered heat v{version}")
+ 
++    if args.card:
++        from models import heat_card
++
++        try:
++            heat_card.run(
++                args.card,
++                tuple(args.test) if args.test else None,
++                args.forward,
++                args.synthetic,
++                args.register,
++                "python -m models.heat " + " ".join(argv if argv is not None else sys.argv[1:]),
++            )
++        except (RuntimeError, FileNotFoundError, ValueError) as exc:
++            print(exc)
++            return 1
++
+     if args.date:
+         day = (
+             datetime.now(risk.IST).date() if args.date == "today" else date.fromisoformat(args.date)

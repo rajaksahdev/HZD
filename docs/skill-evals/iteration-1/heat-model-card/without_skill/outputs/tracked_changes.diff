@@ -1,0 +1,74 @@
+diff --git a/README.md b/README.md
+index 518c446..ee46839 100644
+--- a/README.md
++++ b/README.md
+@@ -206,6 +206,7 @@ python -m models.heat --train 2024-02-01 2024-07-31 --validate 2024-08-01 2024-1
+     --test 2025-01-01 2025-12-31 --report docs/heat.md
+ python -m models.heat --date today               # heat level per ward -> PostGIS (TEST)
+ python -m models.heat --date 2025-10-23 --source era5   # a past hot day from ERA5 (TEST)
++python -m models.heat_backtest --start 2024-02-01 --end 2025-12-31 --card docs/heat_card.md
+ ```
+ 
+ - **Index:** apparent temperature (Steadman, shade), from temperature, humidity and wind; the
+@@ -219,6 +220,14 @@ python -m models.heat --date 2025-10-23 --source era5   # a past hot day from ER
+   `/v1/wards/{id}/risk` and `/v1/runs`; flood stays the default.
+ - **City scale:** ERA5 has two land cells over Mumbai, so wards differ little. Ward-level heat
+   needs land-surface temperature (later stage).
++- **Backtest and model card** (`models/heat_backtest.py`, `docs/heat_card.md`): one fold per
++  month, each learning only from ERA5 published by issue time (7-day embargo) and choosing the
++  combination as `--train` does; scored per cell-day against climatology, the uncorrected
++  models and persistence, with 90% intervals from resampling whole weeks, plus scores by
++  season, orange spells and the reliability of the orange probability. Full results go to
++  `data/processed/heat_backtest.json`. `--describe-only` writes the card without scores (no
++  data needed); `--synthetic --card <path outside docs/>` runs it all on made-up weather to
++  check the code, and its output is marked SYNTHETIC on every page.
+ 
+ ## Landslide susceptibility (Stage 10)
+ 
+@@ -591,6 +600,7 @@ scripts/    load_wards.py, demo.py (the demo end to end), e2e.py and e2e_report.
+ models/     forecast.py (bias correction and skill scores), tide.py (harmonic tide),
+             flood.py (XGBoost flood model), risk.py (risk run for every ward -> PostGIS),
+             replay.py (past flood days as if live, lead time), heat.py (heat stress),
++            heat_backtest.py (heat backtest and model card),
+             landslide.py (landslide susceptibility, MMR and Raigad), blend.py (model blend,
+             trust levels, bust detection), impact.py (population, shelters, hospitals,
+             vulnerability, people at risk, routes), landslide_risk.py (landslide risk per
+@@ -617,6 +627,7 @@ docker/db/  the database image: PostGIS plus pgvector
+ labels/     flood_events.csv, the hand-kept flood label table
+ docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.md, forecast_skill.md,
+             flood_model.md, replay.md, report_sem1.md (Semester 1 report), heat.md,
++            heat_card.md (heat model card),
+             landslide.md, blend.md and blend_reliability.svg, impact.md, alerts.md,
+             official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
+             review/ (sheets for native speakers), assistant.md, delivery.md, reports.md,
+diff --git a/models/heat.py b/models/heat.py
+index d42b5d8..84dd36b 100644
+--- a/models/heat.py
++++ b/models/heat.py
+@@ -246,13 +246,22 @@ def apply_map(mapping: dict, values):
+     return np.where(np.isfinite(x), out, np.nan)
+ 
+ 
+-def table(period: tuple[date, date], era5: pd.DataFrame, clim: pd.DataFrame) -> pd.DataFrame:
+-    """One row per ward-day with all three models: each model, their mean, ERA5, baselines."""
+-    cells = ward_cells()
++def table(
++    period: tuple[date, date],
++    era5: pd.DataFrame,
++    clim: pd.DataFrame,
++    forecasts=None,
++    cells: pd.Series | None = None,
++) -> pd.DataFrame:
++    """One row per ward-day with all three models: each model, their mean, ERA5, baselines.
++    `forecasts` (day -> frame like forecast_daily) and `cells` (ward -> ERA5 cell) default to
++    the files on disk; the backtest passes synthetic ones to test itself without data."""
++    forecasts = forecasts or forecast_daily
++    cells = ward_cells() if cells is None else cells
+     rows = []
+     day = period[0]
+     while day <= period[1]:
+-        fc = forecast_daily(day)
++        fc = forecasts(day)
+         yesterday = day - timedelta(days=1)
+         if fc is not None and day in era5.index and yesterday in era5.index:
+             doy = min(day.timetuple().tm_yday, 365)

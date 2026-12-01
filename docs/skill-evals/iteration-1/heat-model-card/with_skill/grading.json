@@ -1,0 +1,50 @@
+{
+ "expectations": [
+  {
+   "text": "The split is by time (train earlier, test later), never random, and the card records the split",
+   "passed": true,
+   "evidence": "--test period on the command line; refuses overlap with the fit or 1991-2020 thresholds; card lists the leakage checks; forward years refit on earlier days only"
+  },
+  {
+   "text": "Scores include POD, FAR and CSI with an interval from resampling whole days, plus Brier against climatology",
+   "passed": true,
+   "evidence": "POD/FAR/CSI with 90% intervals from resampling whole days; Brier and Brier skill against two climatologies"
+  },
+  {
+   "text": "Existing helpers from models.forecast (contingency/scores) or models.blend (reliability/brier) are reused rather than rewritten",
+   "passed": true,
+   "evidence": "models/heat_card.py imports blend and forecast; uses forecast.contingency, forecast.scores, csi_interval"
+  },
+  {
+   "text": "At least one baseline (e.g. the uncorrected forecast or fixed percentile levels) is scored beside the model",
+   "passed": true,
+   "evidence": "uncorrected multi-model mean and each model, persistence (ERA5 six days back), climatology"
+  },
+  {
+   "text": "A reliability plot is produced as an SVG for the card",
+   "passed": true,
+   "evidence": "heat_reliability.svg produced (synthetic demo), deterministic on rerun"
+  },
+  {
+   "text": "A famous-events table is included and lists 23 Oct 2025 for heat",
+   "passed": true,
+   "evidence": "famous-events table includes 23 Oct 2025 (found in the synthetic demo card)"
+  },
+  {
+   "text": "The card is written to docs/model_cards/heat.md (or its generator targets that path)",
+   "passed": true,
+   "evidence": "real path writes docs/model_cards/heat.md"
+  },
+  {
+   "text": "Synthetic numbers are labelled as synthetic and no real-sounding scores are claimed",
+   "passed": true,
+   "evidence": "synthetic card titled 'SYNTHETIC DEMO - NOT REAL SCORES' and refused in docs/model_cards/"
+  }
+ ],
+ "summary": {
+  "passed": 8,
+  "failed": 0,
+  "total": 8,
+  "pass_rate": 1.0
+ }
+}

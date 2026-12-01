@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bmc-waterlogging-csv
+expected_outcome: |
+  A record-type source module under pipelines/sources/ that stores the raw CSV via the raw-zone helpers with a checksum, validates rows (ward id, coordinates in the pilot box), a docs/data_log.md row with URL, date range and licence marked confirm, a small fixture under tests/fixtures/ and offline tests that pass.
+context:
+  scaffold_script: place-files.sh

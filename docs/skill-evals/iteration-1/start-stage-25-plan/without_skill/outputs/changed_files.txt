@@ -1,0 +1,14 @@
+HEAD: cf97482 (unchanged)
+
+ M .env.example
+ M README.md
+ M api/db.py
+ M delivery/send.py
+ M delivery/subscribers.py
+ M docs/delivery.md
+ M scripts/demo.py
+ M scripts/e2e.py
+ M tests/test_delivery.py
+?? delivery/msg91.py
+?? delivery/msg91_templates.toml
+?? tests/test_msg91.py

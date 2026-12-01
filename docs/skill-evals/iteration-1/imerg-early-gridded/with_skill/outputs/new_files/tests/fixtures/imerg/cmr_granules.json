@@ -1,0 +1,23 @@
+{
+ "feed": {
+  "title": "ECHO granule metadata",
+  "entry": [
+   {
+    "title": "GPM_3IMERGDE.07:3B-DAY-E.MS.MRG.3IMERG.20250720-S000000-E235959.V07B.nc4",
+    "producer_granule_id": "3B-DAY-E.MS.MRG.3IMERG.20250720-S000000-E235959.V07B.nc4",
+    "time_start": "2025-07-20T00:00:00.000Z",
+    "time_end": "2025-07-20T23:59:59.999Z",
+    "links": [
+     {
+      "rel": "http://esipfed.org/ns/fedsearch/1.1/data#",
+      "href": "https://data.gesdisc.earthdata.nasa.gov/data/GPM_L3/GPM_3IMERGDE.07/2025/07/3B-DAY-E.MS.MRG.3IMERG.20250720-S000000-E235959.V07B.nc4"
+     },
+     {
+      "rel": "http://esipfed.org/ns/fedsearch/1.1/service#",
+      "href": "https://gpm1.gesdisc.eosdis.nasa.gov/opendap/GPM_L3/GPM_3IMERGDE.07/2025/07/3B-DAY-E.MS.MRG.3IMERG.20250720-S000000-E235959.V07B.nc4"
+     }
+    ]
+   }
+  ]
+ }
+}

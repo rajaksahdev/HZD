@@ -1,0 +1,57 @@
+diff --git a/README.md b/README.md
+index 518c446..24655d9 100644
+--- a/README.md
++++ b/README.md
+@@ -580,12 +580,32 @@ retraining takes about 3 minutes. Public API calls take 10 to 50 ms.
+ - `docs/poster/poster.pdf`: an A1 poster, made from `poster.html`; put the team names in
+   `[Team names · Institution]`.
+ 
++## BMC waterlogging hotspots (Stage 24)
++
++```bash
++python -m pipelines.sources.bmc_hotspots          # fetch today's list (once a day), then list it
++python -m pipelines.sources.bmc_hotspots --list   # the newest stored list, by ward
++```
++
++- **Source:** BMC Disaster Management Cell's list of spots that flood often. It is a CSV
++  with no account, kept unchanged in `data/raw/bmc_hotspots/` with its checksum in the
++  manifest.
++- **Checks:** each row must have one of the 24 ward codes, a point inside `PILOT_BBOX` and a
++  flood count of 0 or more. Bad rows are dropped and listed with a reason.
++- **Not yet:**
++  - The real list has not been downloaded, so the URL, the columns and the licence are
++    unchecked. The tests run on a hand-made 4-row fixture.
++  - The list is not used by the database, API, map or demo. Stage 26 will use it for hard
++    negatives in the flood model.
++- Details and known limits: `docs/stages/stage-24.md`.
++
+ ## Layout
+ 
+ ```
+ api/        config, shared schemas (api/schemas.py), database tables, main.py (FastAPI)
+ pipelines/  raw store, pilot grid, one fetcher per source (sources/sachet.py: official
+-            alerts), runner, QC checks, fault detector
++            alerts; sources/bmc_hotspots.py: BMC waterlogging hotspots), runner, QC checks,
++            fault detector
+ scripts/    load_wards.py, demo.py (the demo end to end), e2e.py and e2e_report.py
+             (forecast to model update in one run, Stage 23)
+ models/     forecast.py (bias correction and skill scores), tide.py (harmonic tide),
+@@ -621,7 +641,8 @@ docs/       data_log.md (source, date, licence, citation), qc_report.md, labels.
+             official.md, landslide_risk.md, report_sem2.md (Semester 2 report), templates.md,
+             review/ (sheets for native speakers), assistant.md, delivery.md, reports.md,
+             feedback.md and feedback/ (cycle reports), relay.md and relay/ (coverage graphs),
+-            console.md, e2e.md, report_final.md (final report), poster/ (A1 poster)
++            console.md, e2e.md, report_final.md (final report), poster/ (A1 poster),
++            ROADMAP.md (stages after 23), stages/ (one note per stage from Stage 24)
+ data/       raw and processed files, not committed
+ ```
+ 
+diff --git a/docs/data_log.md b/docs/data_log.md
+index 1067070..ff77fe4 100644
+--- a/docs/data_log.md
++++ b/docs/data_log.md
+@@ -31,3 +31,4 @@ access date, and the entries marked "confirm" have not been checked yet.
+ | Meta MMS-TTS voices (facebook/mms-tts-eng, -hin, -mar) | Spoken alerts in English, Hindi and Marathi (Stage 16) | Hugging Face Hub, no key; `transformers` downloads them once | 2026-11-23 | CC BY-NC 4.0: non-commercial use only, attribution | Pratap et al. (2023), Scaling Speech Technology to 1,000+ Languages, arXiv:2305.13516 | `data/hf/` |
+ | IMD Agromet do's and don'ts (Hindi, Marathi), IMD Raipur and IMD Srinagar sheets (English, with NDMA text), NCDC heat advisory | Official guidance the assistant quotes (Stage 17) | Public PDFs, no key; Hindi and Marathi typed from page images (garbled text layer) | 2026-11-23 | NDMA terms: reproduction needs permission by email, accurately and with the source acknowledged; IMD and NCDC: confirm. Repository to stay private until granted | Per passage: publisher, title, page and URL (assistant/guidance/sources.toml) | `assistant/guidance/` |
+ | intfloat/multilingual-e5-small | Embeddings for the guidance search (Stage 17) | Hugging Face Hub, no key | 2026-11-23 | MIT | Wang et al. (2024), Multilingual E5 Text Embeddings, arXiv:2402.05672 | `data/hf/` |
++| BMC waterlogging hotspot list | Known waterlogging spots per ward with 2025 monsoon counts (Stage 24); hard negatives for the flood model (Stage 26) | CSV, no key (portal.mcgm.gov.in/irj/go/km/docs/waterlogging_hotspots.csv); live download untested | not yet | confirm | Brihanmumbai Municipal Corporation, Disaster Management Cell | `data/raw/bmc_hotspots/` |

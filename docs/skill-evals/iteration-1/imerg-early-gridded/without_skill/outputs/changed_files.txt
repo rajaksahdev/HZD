@@ -1,0 +1,11 @@
+HEAD: cf97482 (unchanged)
+
+ M .env.example
+ M README.md
+ M docs/data_log.md
+ M pipelines/qc.py
+ M pipelines/run.py
+ M pipelines/sources/__init__.py
+ M pipelines/store.py
+?? pipelines/sources/imerg_early.py
+?? tests/test_imerg_early.py
