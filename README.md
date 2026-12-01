@@ -4,6 +4,9 @@ Multilingual early-warning and action platform for floods, heat and landslides. 
 24 administrative wards. Decision-support prototype: official warnings remain with IMD, NDMA and
 state authorities.
 
+New here? Read `CLAUDE.md` (a two-minute overview). The plan from Stage 24 on is in
+`docs/ROADMAP.md`; what it needs from you is in `docs/NEEDS_FROM_ME.md`.
+
 ## Setup on a new laptop
 
 Needs Git, Python (any 3.x; the script installs 3.11 itself) and Docker Desktop running.

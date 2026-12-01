@@ -1,0 +1,28 @@
+# What HazardLens needs from you
+
+Each item below is something only you can supply. A stage that reaches an item you haven't
+supplied yet puts it behind config, is marked **blocked** in `docs/ROADMAP.md`, and finishes
+everything else. The "how" steps are from what we knew on 2026-12-01; each is checked again when
+its stage starts. Nothing secret goes into git: keys go in `.env` or `secrets/`.
+
+| # | Item | Stage | What exactly | How to get it | Where it goes | Status |
+|---|---|---|---|---|---|---|
+| 1 | EWDS API key | 27 | A personal API key for the Copernicus Early Warning Data Store, for GloFAS river discharge | Register at ewds.climate.copernicus.eu, accept the GloFAS dataset licence on its page, copy the key from your profile | `.env` as `EWDS_API_KEY` (empty line already planned in `.env.example`) | open |
+| 2 | GSI landslide inventory | 28, 32 | The landslide inventory for Maharashtra (MMR, Raigad) and Uttarakhand (Chamoli, Rudraprayag), as shapefile, GeoPackage or GeoJSON | Log in at bhukosh.gsi.gov.in, open the landslide inventory layer, export the districts | `data/manual/gsi/` (gitignored) | open |
+| 3 | GSI susceptibility zonation | 32 | The landslide susceptibility zones for Chamoli and Rudraprayag | Same portal: the national landslide susceptibility map layer, exported for the two districts | `data/manual/gsi/` | open |
+| 4 | COOLR export link | 28 | NASA's Cooperative Open Online Landslide Repository export, if you can find a working link | NASA's old landslide data page returns 404; if you have a link, send it | a message to me | optional: the NASA Global Landslide Catalog export already in the repo is used otherwise |
+| 5 | OK to install the Android SDK | 36 | About 1–1.5 GB in `%LOCALAPPDATA%\Android\Sdk`, so the app can be built and tested on this machine | Say "OK" | — | optional: CI builds without it |
+| 6 | Firebase project | 37, 38, 40 | `google-services.json` for the Android app (package `org.hazardlens.app`) and a service-account key for the server | console.firebase.google.com → new project → add an Android app → download `google-services.json`; Project settings → Service accounts → Generate new private key | `google-services.json`: given to CI as a secret, not committed. Key: `secrets/`, path in `.env` | open |
+| 7 | Two Android phones | 37, 39, 43 | Your 2 phones (a 2 GB RAM one if you have it) with Developer options and USB debugging on | Settings → About phone → tap Build number 7 times; Developer options → USB debugging | connected by USB when the stage runs | open |
+| 8 | Inbound SMS number | 40 | A virtual number that can receive SMS and forward them to a webhook | From an SMS provider (MSG91 or another); the account is yours | provider key in `.env`, number in the region pack config | open |
+| 9 | Team names and institution | 43 | For the poster's `[Team names · Institution]` | — | a message to me | open |
+| 10 | Native-speaker review of Hindi and Marathi | before any live alert | A native speaker checks the alert templates and UI words | Sheets in `docs/review/hi.md` and `mr.md` | their changes, then `python -m alerts.render --sign-off LANG --reviewer NAME` | open since Stage 16 |
+| 11 | NDMA permission | before the repo is made public | NDMA's OK to reproduce its guidance text in the assistant | The draft email is in `docs/assistant.md` | — | open since Stage 17 (keep the repo private) |
+| 12 | Official shelter lists | 34 | BMC or Uttarakhand SDMA shelter lists (name, lat, lon) | Ask the disaster cells | `data/raw/shelters/` | optional: OSM candidates are used otherwise |
+
+## Not needed
+
+- **Earthdata (NASA):** only IMERG would need it, for hourly rain in Stages 31–32. Open-Meteo's
+  ERA5 hourly archive covers hourly rain without an account (about 25 km instead of IMERG's 10
+  km, weaker on short cloudbursts); the model cards say so. IMD is daily only and GloFAS is
+  river discharge, so neither replaces it. Skipped.

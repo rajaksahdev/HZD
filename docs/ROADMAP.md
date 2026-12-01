@@ -1,0 +1,46 @@
+# HazardLens roadmap
+
+Stages 0–23 (the three-semester plan) are done: see the table in `CLAUDE.md`, the sections of
+`README.md` and `docs/report_final.md`. This file tracks the second plan, Stages 24–43.
+
+One stage per session: plan → approval → build → tests → commit → short report → stop until
+"next". A stage note for each is in `docs/stages/stage-XX.md`. External inputs are explained in
+`docs/NEEDS_FROM_ME.md`; a stage whose input is missing puts it behind config, is marked
+**blocked** with exactly what's needed, and finishes everything else.
+
+Status: **done** (committed) · **next** · **blocked** · **planned**
+
+| Stage | Title | Status | Needs from me | Date done |
+|---|---|---|---|---|
+| 24 | Project memory and roadmap | done | — | 2026-12-01 (this commit) |
+| 25 | Project skills | done | — | 2026-12-01 (d6b93bb) |
+| 26 | India grid (H3) and region packs | next | — | |
+| 27 | Historical data adapters | planned | EWDS API key (GloFAS only; the rest runs without it) | |
+| 28 | Event labels database | planned | GSI landslide inventory shapefile; COOLR export link (optional) | |
+| 29 | Time machine replay and synthetic data | planned | — | |
+| 30 | Evaluation harness and model cards | planned | — | |
+| 31 | Flood model v2 (Mumbai) | planned | — | |
+| 32 | Hill model: landslides and upstream countdown | planned | GSI susceptibility zonation for Chamoli and Rudraprayag | |
+| 33 | Ensemble uncertainty | planned | — | |
+| 34 | Safe places | planned | Official shelter lists if you get them (optional) | |
+| 35 | Hazard-aware routing and signed evacuation packs | planned | — | |
+| 36 | Android app skeleton | planned | OK to install the Android SDK here (optional: CI builds without it) | |
+| 37 | Alarm pipeline | planned | Firebase project files; 2 Android phones for the manual checklist | |
+| 38 | Privacy-preserving cell targeting | planned | Firebase project files | |
+| 39 | Offline escape map | planned | 2 Android phones (a 2 GB one if available) | |
+| 40 | After-alert status, SMS fallback, drills | planned | Inbound SMS number and provider; Firebase project files | |
+| 41 | Advanced web UI and command center | planned | — | |
+| 42 | Read-only MCP server | planned | — | |
+| 43 | Final drill, demo and report | planned | 2 Android phones; team names and institution for the poster | |
+
+## Order and dependencies
+
+26 → 27 → 28 → 29 → 30 is the backbone: cells and region packs, then the data, the labels, the
+replay and the harness that every later model is judged with. 31–33 are models judged by 30.
+34–35 need HAND and roads from 27. 36–40 are the phone, in order. 41–42 sit on top of the API.
+43 needs all of them.
+
+## Not needed
+
+Earthdata (NASA): only IMERG would need it. Hourly rain comes from Open-Meteo's ERA5 archive
+instead (no account; coarser, about 25 km), so it is skipped. See `docs/NEEDS_FROM_ME.md`.
