@@ -52,6 +52,7 @@ python -m console --at 2025-08-19T07:00+05:30   # a drill, acting as at that tim
 cd web && API_URL=http://localhost:8010 npm run dev   # map dev server on 5173
 python -m scripts.demo --serve --port 8010            # build everything missing, then serve
 python -m regions.build --region mumbai              # region pack cells (Stage 26), --list to see them
+python -m pipelines.ingest --region mumbai --source all   # DEM, HAND, OSM, population (Stage 27b); --check
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -61,7 +62,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 321 tests at Stage 26
+pytest -q                                # 355 tests at Stage 27b
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -80,6 +81,7 @@ reports/      citizen reports: intake + score, photos (metadata removal), review
 feedback/     cycle.py: compare, drift, retrain, promotion rule
 relay/        offline phone-to-phone relay simulation and attack test
 regions/      region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells, admin shares, elevation
+              (pipelines/ingest.py + terrain.py add HAND, OSM and population per pack; catalog.yaml lists downloads)
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
 web/          map (React + MapLibre), words.js (en/hi/mr UI labels)

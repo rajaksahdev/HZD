@@ -14,8 +14,8 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 |---|---|---|---|---|
 | 24 | Project memory and roadmap | done | — | 2026-12-01 (7426cf3) |
 | 25 | Project skills | done | — | 2026-12-01 (d6b93bb) |
-| 26 | India grid (H3) and region packs | done | Verified LGD codes (optional; Census 2011 codes stored) | 2026-12-01 (this commit) |
-| 27 | Historical data adapters | next | EWDS API key (GloFAS only; the rest runs without it) | |
+| 26 | India grid (H3) and region packs | done | Verified LGD codes (optional; Census 2011 codes stored) | 2026-12-01 (4483c16) |
+| 27 | Historical data adapters | in progress: 27b done, 27a next | EWDS API key (GloFAS only; the rest runs without it) | 27b: 2026-12-05 (this commit) |
 | 28 | Event labels database | planned | GSI landslide inventory shapefile; COOLR export link (optional) | |
 | 29 | Time machine replay and synthetic data | planned | — | |
 | 30 | Evaluation harness and model cards | planned | — | |

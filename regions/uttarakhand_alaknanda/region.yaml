@@ -12,6 +12,10 @@ blocked_sources:
 h3:
   cells: [7, 8]
   query_res: 5
+osm:
+  geofabrik_zone: central-zone       # 353 MB on 2026-12-02; holds both districts entirely
+hand:
+  stream_km2: 1.0
 area_layer: district                 # cells are the res-8 cells touching either district
 admin_layers:
   - layer: district

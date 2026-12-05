@@ -32,3 +32,15 @@ access date, and the entries marked "confirm" have not been checked yet.
 | IMD Agromet do's and don'ts (Hindi, Marathi), IMD Raipur and IMD Srinagar sheets (English, with NDMA text), NCDC heat advisory | Official guidance the assistant quotes (Stage 17) | Public PDFs, no key; Hindi and Marathi typed from page images (garbled text layer) | 2026-11-23 | NDMA terms: reproduction needs permission by email, accurately and with the source acknowledged; IMD and NCDC: confirm. Repository to stay private until granted | Per passage: publisher, title, page and URL (assistant/guidance/sources.toml) | `assistant/guidance/` |
 | intfloat/multilingual-e5-small | Embeddings for the guidance search (Stage 17) | Hugging Face Hub, no key | 2026-11-23 | MIT | Wang et al. (2024), Multilingual E5 Text Embeddings, arXiv:2402.05672 | `data/hf/` |
 | DataMeet India district map (Census 2011) | District polygons and Census 2011 codes for the region packs (Stage 26): Mumbai, Mumbai Suburban, Chamoli, Rudraprayag | Direct download from GitHub (github.com/datameet/maps, Districts/Census_2011, shapefile) | 2026-12-01 | CC BY 2.5 IN (stated in the folder's README) | DataMeet community, India district map, based on the Census of India 2011 administrative atlas | `data/raw/datameet_districts/` |
+
+<!-- CATALOG START: generated from catalog.yaml by pipelines/catalog.py -->
+
+Sources from Stage 27 on, from `catalog.yaml` (URLs, hashes and dates there):
+
+| Source | What | Licence | Dates covered | Files | Size |
+|---|---|---|---|---|---|
+| `copdem`: Copernicus DEM GLO-30 (30 m surface heights) | elevation (m, surface model: buildings and trees included) | Copernicus DEM licence: free use with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA); confirm wording | TanDEM-X acquisitions 2011-2015 (one surface, no dates per pixel) | 2 | 86.6 MB |
+| `osm_geofabrik`: OpenStreetMap, Geofabrik India zone extracts | roads (highway type), hospitals, schools, community halls, shelters, assembly points, rivers, streams, canals, drains, coastline | ODbL 1.0, (c) OpenStreetMap contributors; extract by Geofabrik GmbH | snapshot of 2026-12-02 | 2 | 575.9 MB |
+| `worldpop`: WorldPop India population, 100 m, constrained | people per 100 m pixel | CC BY 4.0 (WorldPop, University of Southampton) | 2025 (modelled estimate, release R2025A) | 2 | 2.0 MB |
+
+<!-- CATALOG END -->

@@ -47,6 +47,18 @@ class H3Settings(_Strict):
     query_res: Literal[4, 5, 6] = 5  # weather queried once per cell of this resolution (27a)
 
 
+class OsmSettings(_Strict):
+    # the smallest Geofabrik India extract holding the pack (Stage 27b)
+    geofabrik_zone: Literal[
+        "western-zone", "central-zone", "northern-zone", "southern-zone", "eastern-zone",
+        "north-eastern-zone",
+    ]  # fmt: skip
+
+
+class HandSettings(_Strict):
+    stream_km2: float = Field(1.0, gt=0, le=100)  # drainage area where a stream starts (27b)
+
+
 class RegionPack(_Strict):
     name: str = Field(pattern=r"^[a-z][a-z0-9_]{1,31}$")
     title: str
@@ -57,6 +69,8 @@ class RegionPack(_Strict):
     sources: list[Source] = Field(min_length=1)
     blocked_sources: dict[Source, str] = {}  # source -> what is needed (docs/NEEDS_FROM_ME.md)
     h3: H3Settings = H3Settings()
+    osm: OsmSettings | None = None
+    hand: HandSettings = HandSettings()
     area_layer: Literal["ward", "district"]  # the layer whose polygons define the cells
     admin_layers: list[AdminLayer] = Field(min_length=1)
 

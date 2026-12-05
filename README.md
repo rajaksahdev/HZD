@@ -600,6 +600,23 @@ python -m regions.build --list
 - **Limits:** LGD codes are not verified (the LGD site needs a captcha); district polygons are
   Census 2011 shapes. Details: `docs/regions.md`.
 
+## Terrain, OpenStreetMap and population per cell (Stage 27b)
+
+```bash
+python -m pipelines.ingest --region mumbai --source all   # copdem, terrain, osm, worldpop
+python -m pipelines.ingest --check                        # cells, missing HAND, hospitals, schools, people
+```
+
+- **HAND** (height above nearest drainage) from Copernicus GLO-30 with pysheds, per cell
+  (mean, min, 10th percentile) plus slope; rasters in `data/processed/terrain/<pack>/`.
+- **OpenStreetMap** from Geofabrik zone extracts clipped with pyosmium: `osm_roads`,
+  `osm_pois` (hospitals, schools, community halls, shelters, assembly points), `osm_water`.
+- **Population** per cell from WorldPop 2025 constrained, 100 m.
+- **Catalogue:** every download is listed with its SHA-256 in the committed `catalog.yaml`;
+  `docs/data_log.md` gets a generated table from it.
+- **Limit:** WorldPop constrained counts 4.07 M people in Mumbai's wards (HRSL: 13.2 M). Details:
+  `docs/terrain.md`.
+
 ## Layout
 
 ```

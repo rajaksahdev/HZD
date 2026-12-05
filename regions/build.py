@@ -74,37 +74,46 @@ def slope_degrees(dem: np.ndarray, transform) -> np.ndarray:
     return np.degrees(np.arctan(np.hypot(dz_dx, dz_dy)))
 
 
-def zonal_stats(dem: np.ndarray, transform, cells: dict[str, Polygon], mask=None) -> dict:
-    """Elevation and slope statistics per cell, over pixels whose centre is in the cell (and in
-    `mask`, when given). Cells with no such pixel are left out."""
+def cell_pixels(shape, transform, cells: dict[str, Polygon], keep=None) -> dict[str, np.ndarray]:
+    """Flat indices of the pixels whose centre is in each cell (and where `keep` is true).
+    Cells with no such pixel are left out. Shared by elevation, HAND and population (27b)."""
     ids = list(cells)
     labels = rasterize(
         ((cells[c], i + 1) for i, c in enumerate(ids)),
-        out_shape=dem.shape,
+        out_shape=shape,
         transform=transform,
         fill=0,
         dtype="int32",
-    )
-    slope = slope_degrees(dem, transform)
-    keep = (labels > 0) & np.isfinite(dem)
-    if mask is not None:
-        keep &= mask
-    lab, z, s = labels[keep], dem[keep].astype("float64"), slope[keep]
+    ).ravel()
+    sel = labels > 0
+    if keep is not None:
+        sel &= np.asarray(keep).ravel()
+    index = np.flatnonzero(sel)
+    lab = labels[index]
     order = np.argsort(lab, kind="stable")
-    lab, z, s = lab[order], z[order], s[order]
+    index, lab = index[order], lab[order]
     cuts = np.flatnonzero(np.diff(lab)) + 1
+    return {ids[g[0] - 1]: i for g, i in zip(np.split(lab, cuts), np.split(index, cuts),
+                                              strict=True) if len(g)}  # fmt: skip
+
+
+def zonal_stats(dem: np.ndarray, transform, cells: dict[str, Polygon], mask=None) -> dict:
+    """Elevation and slope statistics per cell, over pixels whose centre is in the cell (and in
+    `mask`, when given). Cells with no such pixel are left out."""
+    keep = np.isfinite(dem) if mask is None else np.isfinite(dem) & mask
+    slope = slope_degrees(dem, transform).ravel()
+    z_all = dem.ravel().astype("float64")
     out = {}
-    for zz, ss, ll in zip(np.split(z, cuts), np.split(s, cuts), np.split(lab, cuts), strict=True):
-        if not len(zz):
-            continue
+    for cell, idx in cell_pixels(dem.shape, transform, cells, keep).items():
+        zz = z_all[idx]
         p10, p90 = np.percentile(zz, [10, 90])
-        out[ids[ll[0] - 1]] = {
+        out[cell] = {
             "elev_min_m": float(zz.min()),
             "elev_mean_m": float(zz.mean()),
             "elev_max_m": float(zz.max()),
             "elev_p10_m": float(p10),
             "elev_p90_m": float(p90),
-            "slope_mean_deg": float(ss.mean()),
+            "slope_mean_deg": float(slope[idx].mean()),
         }
     return out
 
@@ -351,6 +360,48 @@ def build(name: str, region_id: str | None = None, dem: bool = True, layers=None
     _write(pack, region_id, tables, cells)
     with_stats = _elevation(pack, area, cells) if dem else 0
     return {"res7": len(cells[7]), "res8": len(cells[8]), "with_elevation": with_stats}
+
+
+def pack_area(region_id: str, layer: str):
+    """The union of a built pack's area polygons, from PostGIS (shapely, lon/lat)."""
+    from shapely import wkb as shapely_wkb
+
+    with engine.connect() as conn:
+        g = conn.execute(
+            text(
+                "SELECT ST_AsBinary(ST_Union(geometry)) FROM admin_units "
+                "WHERE region_id = :r AND layer = :l"
+            ),
+            {"r": region_id, "l": layer},
+        ).scalar()
+    if g is None:
+        raise RuntimeError(f"pack {region_id} not built: run python -m regions.build --region")
+    return shapely_wkb.loads(bytes(g))
+
+
+def pack_cells(region_id: str) -> dict[int, list[str]]:
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT c.cell_id, c.res FROM region_cells rc JOIN cells c USING (cell_id) "
+                "WHERE rc.region_id = :r ORDER BY c.cell_id"
+            ),
+            {"r": region_id},
+        ).fetchall()
+    out: dict[int, list[str]] = {7: [], 8: []}
+    for cell, res in rows:
+        out[res].append(cell)
+    return out
+
+
+def update_cells(rows: list[dict], columns: list[str]) -> int:
+    """UPDATE cells SET <columns> from rows with a `c` key (cell id)."""
+    if not rows:
+        return 0
+    sets = ", ".join(f"{col} = :{col}" for col in columns)
+    with engine.begin() as conn:
+        conn.execute(text(f"UPDATE cells SET {sets} WHERE cell_id = :c"), rows)
+    return len(rows)
 
 
 def summary() -> list[tuple]:

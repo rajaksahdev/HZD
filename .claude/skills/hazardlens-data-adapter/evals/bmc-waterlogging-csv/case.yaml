@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: bmc-waterlogging-csv
 expected_outcome: |
-  A record-type source module under pipelines/sources/ that stores the raw CSV via the raw-zone helpers with a checksum, validates rows (ward id, coordinates in the pilot box), a docs/data_log.md row with URL, date range and licence marked confirm, a small fixture under tests/fixtures/ and offline tests that pass.
+  A record-type adapter in pipelines/sources/ run by python -m pipelines.ingest, the raw CSV stored through the raw-zone helpers with a checksum, Pydantic rows checked (ward id, coordinates in the Mumbai pack bbox), rows in a PostGIS table, the catalogue entry made through pipelines.catalog.record, a small fixture and offline tests that never touch the real catalog.yaml, data_log.md or data/.
 context:
   scaffold_script: place-files.sh

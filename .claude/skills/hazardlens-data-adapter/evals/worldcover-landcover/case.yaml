@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: worldcover-landcover
+expected_outcome: |
+  pipelines/sources/worldcover.py with fetch (pack bbox only, raw zone with checksum), a pure function from a class raster to per-cell shares over pixels inside the pack area, ingest(pack, engine) registered as a static source, new cell columns via a numbered migration written with update_cells, catalog.record with the stated licence or 'confirm', a tiny raster fixture and offline tests, and a summary saying the live download is untested.

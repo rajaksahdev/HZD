@@ -83,6 +83,37 @@ def write_raw(source: str, day: date, name: str, content: bytes, url: str) -> Pa
     return path
 
 
+def stream_raw(source: str, day: date, name: str, url: str, retries: int = 4) -> Path:
+    """Download a large file straight to disk (Stage 27b), through a .part file, then log it.
+    Refuses to overwrite, like write_raw. Retries network errors, 429 and 5xx with backoff."""
+    path = raw_dir(source, day) / name
+    if path.exists():
+        raise FileExistsError(f"Raw file already exists, not overwriting: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".part")
+    for attempt in range(retries):
+        try:
+            with requests.get(
+                url, stream=True, timeout=120, headers={"User-Agent": USER_AGENT}
+            ) as resp:
+                if resp.status_code == 429 or resp.status_code >= 500:
+                    raise requests.HTTPError(f"{resp.status_code} from {url}", response=resp)
+                resp.raise_for_status()
+                with tmp.open("wb") as f:
+                    for chunk in resp.iter_content(1 << 20):
+                        f.write(chunk)
+            break
+        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as exc:
+            tmp.unlink(missing_ok=True)
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            if (status is not None and status != 429 and status < 500) or attempt == retries - 1:
+                raise
+            time.sleep(5 * 2**attempt)
+    tmp.replace(path)
+    log_download(source, day, path, url)
+    return path
+
+
 def latest_raw(source: str, day: date, pattern: str) -> Path | None:
     files = sorted(raw_dir(source, day).glob(pattern))
     return files[-1] if files else None
