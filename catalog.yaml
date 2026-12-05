@@ -4,16 +4,31 @@ sources:
   copdem:
     date_range: TanDEM-X acquisitions 2011-2015 (one surface, no dates per pixel)
     files:
+    - bytes: 82775881
+      downloaded_at: '2026-12-05T06:42:04+00:00'
+      path: dem/copdem30_himachal_kullu_mandi_bbox.tif
+      region: himachal_kullu_mandi
+      sha256: d4b715aa951a6dc710a12c96daebca4b5237b172adbae9748f4cbf9e393e9512
     - bytes: 5742607
       downloaded_at: '2026-12-02T04:32:35+00:00'
       path: dem/copdem30_mumbai_bbox.tif
       region: mumbai
       sha256: 572ab3fad9b99869a1052e5010843a9be24446bb53dadaae687cfadf39c265e5
+    - bytes: 54879979
+      downloaded_at: '2026-12-05T06:36:04+00:00'
+      path: dem/copdem30_sikkim_bbox.tif
+      region: sikkim
+      sha256: c3a857872dea243dbbbe94e89f41e489be59995e0eda62a37387d62a649d4783
     - bytes: 80815143
       downloaded_at: '2026-12-02T09:57:25+00:00'
       path: dem/copdem30_uttarakhand_alaknanda_bbox.tif
       region: uttarakhand_alaknanda
       sha256: 1fd3f26033e7b3019a5346d3dc69073ed8e2f4685d01009e45a66ff822668068
+    - bytes: 23856587
+      downloaded_at: '2026-12-05T06:21:12+00:00'
+      path: dem/copdem30_wayanad_bbox.tif
+      region: wayanad
+      sha256: ce171dfdde6389c1c04f92dafb09207783c2d8df1fd697f0a2ca1b2e6a51fb35
     licence: 'Copernicus DEM licence: free use with attribution (© DLR e.V. 2010-2014 and © Airbus Defence
       and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA); confirm wording'
     title: Copernicus DEM GLO-30 (30 m surface heights)
@@ -820,6 +835,11 @@ sources:
       path: era5/2023/06/01/era5_uttarakhand_alaknanda_202306.json
       region: uttarakhand_alaknanda
       sha256: 9865963049d7d02d10173c4a74457d629f6fe34d8434702bfe41aed48427496f
+    - bytes: 1418342
+      downloaded_at: '2026-12-05T09:59:30+00:00'
+      path: era5/2023/07/01/era5_himachal_kullu_mandi_202307.json
+      region: himachal_kullu_mandi
+      sha256: 33b4bb87550007fdb6a1b757e04579e56bec776c3bcd072316295463d7dc453b
     - bytes: 167592
       downloaded_at: '2026-12-05T04:56:57+00:00'
       path: era5/2023/07/01/era5_mumbai_202307.json
@@ -845,6 +865,11 @@ sources:
       path: era5/2023/09/01/era5_mumbai_202309.json
       region: mumbai
       sha256: d0221d5b5a16603c608d895accd3007dd9b4b87ffade29a1c151220124b3e4b3
+    - bytes: 1152351
+      downloaded_at: '2026-12-05T09:59:15+00:00'
+      path: era5/2023/09/01/era5_sikkim_202309.json
+      region: sikkim
+      sha256: 2de25520cfeacd1ee15b88303989f26b89b239f024b5c4c0293d7f181cdf7337
     - bytes: 1529598
       downloaded_at: '2026-12-05T05:00:45+00:00'
       path: era5/2023/09/01/era5_uttarakhand_alaknanda_202309.json
@@ -855,6 +880,11 @@ sources:
       path: era5/2023/10/01/era5_mumbai_202310.json
       region: mumbai
       sha256: 9891b8dbe93faeaffda46563c397a73508e3fcd6d938675db2d07e5da6b231c8
+    - bytes: 1194546
+      downloaded_at: '2026-12-05T09:59:18+00:00'
+      path: era5/2023/10/01/era5_sikkim_202310.json
+      region: sikkim
+      sha256: 8c1f661a550c2eb99e330db57cd2030bda5c82d87c84f61cc0bed00a67d06636
     - bytes: 162266
       downloaded_at: '2026-12-05T05:03:05+00:00'
       path: era5/2023/11/01/era5_mumbai_202311.json
@@ -910,6 +940,11 @@ sources:
       path: era5/2024/07/01/era5_uttarakhand_alaknanda_202407.json
       region: uttarakhand_alaknanda
       sha256: 75b12bf3a9de1ead96b8aaae72937ef1fb950e9d754c8da4d02fd1e4c4d6b129
+    - bytes: 503036
+      downloaded_at: '2026-12-05T09:59:03+00:00'
+      path: era5/2024/07/01/era5_wayanad_202407.json
+      region: wayanad
+      sha256: 2cbd92a0a37e1544f9b662a90dccfb66beefb86c9a97cc8c4cc6e682e198b79e
     - bytes: 167600
       downloaded_at: '2026-12-05T04:57:10+00:00'
       path: era5/2024/08/01/era5_mumbai_202408.json
@@ -920,6 +955,11 @@ sources:
       path: era5/2024/08/01/era5_uttarakhand_alaknanda_202408.json
       region: uttarakhand_alaknanda
       sha256: f0f4fe65fe5c0e7ca9e10151700cec881fbb6ce5c8be85ad1df7eff249feace8
+    - bytes: 502948
+      downloaded_at: '2026-12-05T09:59:05+00:00'
+      path: era5/2024/08/01/era5_wayanad_202408.json
+      region: wayanad
+      sha256: 287978fa03a357f7877960b4eb6538ed7a21b745bbae90563c90eabba3cd14f7
     - bytes: 162272
       downloaded_at: '2026-12-05T04:57:11+00:00'
       path: era5/2024/09/01/era5_mumbai_202409.json
@@ -970,6 +1010,11 @@ sources:
       path: era5/2025/05/01/era5_mumbai_202505.json
       region: mumbai
       sha256: a4796eadcd21ff821d3e6adffda7b7dfbe2002d54a6317b24d21979523f712df
+    - bytes: 1373691
+      downloaded_at: '2026-12-05T09:59:43+00:00'
+      path: era5/2025/06/01/era5_himachal_kullu_mandi_202506.json
+      region: himachal_kullu_mandi
+      sha256: 533bd488a0bad8eec62ec397ea14b5ae47b565baef6a83e0b9e18774b1c16453
     - bytes: 162291
       downloaded_at: '2026-12-05T04:57:20+00:00'
       path: era5/2025/06/01/era5_mumbai_202506.json
@@ -980,6 +1025,11 @@ sources:
       path: era5/2025/06/01/era5_uttarakhand_alaknanda_202506.json
       region: uttarakhand_alaknanda
       sha256: a3f2622f42640a3c23a3410f392b11714382ddb7c5cc60361360fdabe4df46ea
+    - bytes: 1418241
+      downloaded_at: '2026-12-05T09:59:46+00:00'
+      path: era5/2025/07/01/era5_himachal_kullu_mandi_202507.json
+      region: himachal_kullu_mandi
+      sha256: 2dd237c861401d188acf682251dcf203aa88cff8e17bdd0f7e92aef3e9ad2bab
     - bytes: 167591
       downloaded_at: '2026-12-05T04:57:21+00:00'
       path: era5/2025/07/01/era5_mumbai_202507.json
@@ -1150,7 +1200,7 @@ sources:
     - rain (mm per day, ending 03:00 UTC)
   osm_geofabrik:
     citation: (c) OpenStreetMap contributors
-    date_range: snapshot of 2026-12-02
+    date_range: snapshot of 2026-12-05
     files:
     - bytes: 352755404
       downloaded_at: '2026-12-02T04:45:57+00:00'
@@ -1160,6 +1210,18 @@ sources:
       downloaded_at: '2026-12-02T04:35:45+00:00'
       path: geofabrik/2026/12/02/western-zone-latest.osm.pbf
       sha256: 166ceafe2ace8a60fe5c6e26375c1fbdb93707cd4e656cb566b3614d7e399cbc
+    - bytes: 110366338
+      downloaded_at: '2026-12-05T06:38:36+00:00'
+      path: geofabrik/2026/12/05/north-eastern-zone-latest.osm.pbf
+      sha256: 4c5467b8477e2069a9bf8f72d34ff6d53e8cecb745b541bf51f23f34224e8e30
+    - bytes: 225709359
+      downloaded_at: '2026-12-05T06:45:34+00:00'
+      path: geofabrik/2026/12/05/northern-zone-latest.osm.pbf
+      sha256: ddf705527f5a164eeb35b8da83d12de582a889c05e70c6356b3a29b64a56bda0
+    - bytes: 560846220
+      downloaded_at: '2026-12-05T06:30:09+00:00'
+      path: geofabrik/2026/12/05/southern-zone-latest.osm.pbf
+      sha256: 52698a73439aace2277c3293e53334f126aaf7bc9ed92d73d87e7a6542a615d6
     licence: ODbL 1.0, (c) OpenStreetMap contributors; extract by Geofabrik GmbH
     title: OpenStreetMap, Geofabrik India zone extracts
     url: https://download.geofabrik.de/asia/india/
@@ -1204,16 +1266,31 @@ sources:
       path: single_runs/2024/07/08/ecmwf_ifs_mumbai_00Z_5d.json
       region: mumbai
       sha256: 6b80ab5f1fc8b5566cf185a0c3c7d59406b764e3779bec3bdf9d0454c824a313
+    - bytes: 68443
+      downloaded_at: '2026-12-05T09:59:58+00:00'
+      path: single_runs/2024/07/26/ecmwf_ifs_wayanad_00Z_5d.json
+      region: wayanad
+      sha256: 48d2d663888c57f589a4bb580d292868df257462145a3ebd2959428398fc45e7
     - bytes: 214513
       downloaded_at: '2026-12-05T06:05:13+00:00'
       path: single_runs/2024/07/27/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
       region: uttarakhand_alaknanda
       sha256: 57ec0da6fc175192e5ab12ded137cec5fd03e441e92ed071833f68444da7a121
+    - bytes: 68445
+      downloaded_at: '2026-12-05T09:59:59+00:00'
+      path: single_runs/2024/07/27/ecmwf_ifs_wayanad_00Z_5d.json
+      region: wayanad
+      sha256: 8d8e28ea6078d0709c321ba3943fd7717c61f41e2cbbfdcea162fb39ba52642e
     - bytes: 214514
       downloaded_at: '2026-12-05T06:05:16+00:00'
       path: single_runs/2024/07/28/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
       region: uttarakhand_alaknanda
       sha256: 794c2ef225d0d23e58149ae6107e2aec9a665b4cc65c733d46216b85cfba7d6b
+    - bytes: 68449
+      downloaded_at: '2026-12-05T10:00:00+00:00'
+      path: single_runs/2024/07/28/ecmwf_ifs_wayanad_00Z_5d.json
+      region: wayanad
+      sha256: 83264b0886e0a0779fdb887a450e3c88488abda54aedb151755a1af0f00dcb0b
     - bytes: 14436
       downloaded_at: '2026-12-05T04:56:54+00:00'
       path: single_runs/2024/07/29/ecmwf_ifs_mumbai_00Z.json
@@ -1224,6 +1301,11 @@ sources:
       path: single_runs/2024/07/29/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
       region: uttarakhand_alaknanda
       sha256: 84ffd2759ede1c93b91dcb86fbdab280348fcbc29154893ea93e7f01777d8a56
+    - bytes: 68453
+      downloaded_at: '2026-12-05T10:00:01+00:00'
+      path: single_runs/2024/07/29/ecmwf_ifs_wayanad_00Z_5d.json
+      region: wayanad
+      sha256: ed38352953c995902df87f8253cd076b0910fd3ff13cdec3ae587e1e04691f1e
     - bytes: 14435
       downloaded_at: '2026-12-05T04:56:55+00:00'
       path: single_runs/2024/07/30/ecmwf_ifs_mumbai_00Z.json
@@ -1234,6 +1316,11 @@ sources:
       path: single_runs/2024/07/30/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
       region: uttarakhand_alaknanda
       sha256: e2b59674892dd23125865b5382395ef41640ec72f751a0f00ae9c98ab3dd82a6
+    - bytes: 68462
+      downloaded_at: '2026-12-05T10:00:02+00:00'
+      path: single_runs/2024/07/30/ecmwf_ifs_wayanad_00Z_5d.json
+      region: wayanad
+      sha256: b57c8e3455d81e843ef1e62bfe4e6a4d1f7cf3dd696de240a3e3a92f5c3bc194
     - bytes: 214369
       downloaded_at: '2026-12-05T06:05:23+00:00'
       path: single_runs/2024/07/31/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
@@ -1264,6 +1351,31 @@ sources:
       path: single_runs/2025/05/26/ecmwf_ifs_mumbai_00Z_5d.json
       region: mumbai
       sha256: 882c8f7e78bcd2bd26869d249c12c307ceea51ddb0154a35ce58cde563252411
+    - bytes: 192764
+      downloaded_at: '2026-12-05T10:00:12+00:00'
+      path: single_runs/2025/06/26/ecmwf_ifs_himachal_kullu_mandi_00Z_5d.json
+      region: himachal_kullu_mandi
+      sha256: 3ef6c6dae73ee25fd7fdfcbde9119463c5e7839ad61c5fe474f66a917a2e9a7b
+    - bytes: 192729
+      downloaded_at: '2026-12-05T10:00:15+00:00'
+      path: single_runs/2025/06/27/ecmwf_ifs_himachal_kullu_mandi_00Z_5d.json
+      region: himachal_kullu_mandi
+      sha256: b180038a6851ddf77bfda4386e71f4ca205589d0f0eeb82f3101be10d58f59fa
+    - bytes: 192782
+      downloaded_at: '2026-12-05T10:00:17+00:00'
+      path: single_runs/2025/06/28/ecmwf_ifs_himachal_kullu_mandi_00Z_5d.json
+      region: himachal_kullu_mandi
+      sha256: 82db78a2d0cc1d19cab110ee17a654911da2cc6b8f8860b8af596a825c38a330
+    - bytes: 192753
+      downloaded_at: '2026-12-05T10:00:18+00:00'
+      path: single_runs/2025/06/29/ecmwf_ifs_himachal_kullu_mandi_00Z_5d.json
+      region: himachal_kullu_mandi
+      sha256: 05a62c631ecc6818f21ea206cabce2380397ea2f5ca9ed11e0ed98985dc15db5
+    - bytes: 192784
+      downloaded_at: '2026-12-05T10:00:20+00:00'
+      path: single_runs/2025/06/30/ecmwf_ifs_himachal_kullu_mandi_00Z_5d.json
+      region: himachal_kullu_mandi
+      sha256: f1245246204352db5b9ca5747c08a9ad76f8c5f47843b35c404344d56f616425
     - bytes: 22788
       downloaded_at: '2026-12-05T06:04:58+00:00'
       path: single_runs/2025/08/15/ecmwf_ifs_mumbai_00Z_5d.json
@@ -1385,16 +1497,31 @@ sources:
     citation: WorldPop (www.worldpop.org), Global2 R2025A, University of Southampton
     date_range: 2025 (modelled estimate, release R2025A)
     files:
+    - bytes: 3225620
+      downloaded_at: '2026-12-05T06:48:26+00:00'
+      path: worldpop/ind_pop_2025_CN_100m_R2025A_v1_himachal_kullu_mandi.tif
+      region: himachal_kullu_mandi
+      sha256: d247a7c0a7baccb642f8255fe82904eee51b33b63d5b524efaf32f24a956725b
     - bytes: 450146
       downloaded_at: '2026-12-02T04:41:10+00:00'
       path: worldpop/ind_pop_2025_CN_100m_R2025A_v1_mumbai.tif
       region: mumbai
       sha256: 34c5ae7943211960164e8d5fec7b85478933db66a4947d51d3bbf864bcd61621
+    - bytes: 935821
+      downloaded_at: '2026-12-05T06:39:34+00:00'
+      path: worldpop/ind_pop_2025_CN_100m_R2025A_v1_sikkim.tif
+      region: sikkim
+      sha256: 9cd42aae6000e0460739330a31200ee9fd4317da620830c1a0d992139e3fa37d
     - bytes: 1503200
       downloaded_at: '2026-12-02T09:59:25+00:00'
       path: worldpop/ind_pop_2025_CN_100m_R2025A_v1_uttarakhand_alaknanda.tif
       region: uttarakhand_alaknanda
       sha256: 396def9823a8eccf7069e79def67d0a2fb9575970db15d9db060bad28db483e4
+    - bytes: 1338325
+      downloaded_at: '2026-12-05T06:34:46+00:00'
+      path: worldpop/ind_pop_2025_CN_100m_R2025A_v1_wayanad.tif
+      region: wayanad
+      sha256: 9092232118dee65a89f04b292de8a4b6c8715071af6de06ef379cd992af4cc2f
     licence: CC BY 4.0 (WorldPop, University of Southampton)
     title: WorldPop India population, 100 m, constrained
     url: https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/100m/constrained/ind_pop_2025_CN_100m_R2025A_v1.tif

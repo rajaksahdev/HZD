@@ -56,6 +56,7 @@ python -m pipelines.ingest --region mumbai --source all   # DEM, HAND, OSM, popu
 python -m pipelines.ingest --region mumbai --source era5 --start 2024-06-01 --end 2024-09-30   # dated (27a)
 python -m pipelines.events --region mumbai          # event labels database (Stage 28), --list
 python -m replay --region mumbai --at 2025-08-19T00:00+05:30   # time machine per cell (29a), TEST
+python -m replay --events --report docs/replay_cells.md       # replay every labelled event (29b)
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -65,7 +66,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 434 tests at Stage 29a
+pytest -q                                # 476 tests at Stage 29b
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -85,13 +86,14 @@ feedback/     cycle.py: compare, drift, retrain, promotion rule
 relay/        offline phone-to-phone relay simulation and attack test
 replay/       time machine per cell (Stage 29a): own database hazardlens_replay, as-of rain,
               baseline rule, synthetic scenarios; reads live tables only, everything TEST
-regions/      region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells, admin shares, elevation
+regions/      5 region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells, admin shares, elevation
+              mumbai, uttarakhand_alaknanda; event packs (29b) wayanad, sikkim, himachal_kullu_mandi
               (pipelines/ingest.py + terrain.py add HAND, OSM and population per pack; catalog.yaml lists downloads)
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
 web/          map (React + MapLibre), words.js (en/hi/mr UI labels)
 docker/db/    database image: PostGIS 16-3.4 + pgvector
-labels/       flood_events.csv (Mumbai wards), hill_events.csv (Uttarakhand); pipelines/events.py loads them
+labels/       flood_events.csv (Mumbai wards), hill_events.csv (16 hill events, every pack takes its own)
 tests/        pytest suite
 docs/         topic docs, reports, stages/ (one note per stage from 24), skill-evals/, poster/
 .claude/skills/  hazardlens-stage, hazardlens-data-adapter, hazardlens-eval

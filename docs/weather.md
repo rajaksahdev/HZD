@@ -52,6 +52,18 @@ in `catalog.yaml`; running a range again downloads nothing and rewrites the same
 | Single Runs | 29 and 30 Jul 2024 (3 days); 5 days before each of 3 events (Stage 29a) | 5 days before each of 4 events (Stage 29a; 12 runs for Aug 2025) |
 | GloFAS | not used (no large river) | blocked |
 
+Event packs (Stage 29b), event windows only:
+
+| Pack | ERA5 hourly | IMD daily | Single Runs |
+|---|---|---|---|
+| `wayanad` | July-August 2024 (2 months, 80 calls) | 2000-2025 (170,946 rows) | 26-30 Jul 2024 |
+| `sikkim` | September-October 2023 (2 months, 187 calls) | 2000-2025 (408,371 rows) | none (archive starts May 2024) |
+| `himachal_kullu_mandi` | July 2023, June-July 2025 (3 months, 335 calls) | 2000-2025 (484,347 rows) | 26-30 Jun 2025 |
+
+An event whose window has no ERA5 is skipped by the replay, not guessed at: the three packs
+hold rain for their own events only, so their older catalogue rows are listed as skipped in
+`docs/replay_cells.md`.
+
 IMD years 2000-2004, 2006 and 2018 were downloaded in this stage; IMD is now complete from 2000.
 
 ## Known limits

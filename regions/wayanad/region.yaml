@@ -1,0 +1,25 @@
+# Region pack: Wayanad district, Kerala (event pack, Stage 29b: the 30 July 2024 Mundakkai-
+# Chooralmala debris flows). See docs/regions.md.
+name: wayanad
+title: "Kerala: Wayanad"
+timezone: Asia/Kolkata
+bbox: [75.71, 11.38, 76.51, 12.05]   # the district (75.78-76.44 E, 11.45-11.98 N) + margin
+hazards: [landslide, flood]
+languages: [en]                      # Malayalam has no templates yet (Stage 16 has en/hi/mr)
+sources: [imd, copdem, era5, single_runs]
+population: worldpop
+h3:
+  cells: [7, 8]
+  query_res: 5
+osm:
+  geofabrik_zone: southern-zone      # 561 MB on 2026-12-05
+hand:
+  stream_km2: 1.0
+area_layer: district
+admin_layers:
+  - layer: district
+    source: datameet_districts
+    units:
+      - census: 590
+        name: Wayanad
+        lgd_note: LGD code not available without the LGD site's captcha (docs/NEEDS_FROM_ME.md)

@@ -17,9 +17,11 @@ rebuild replaces the pack's rows, so running it twice gives the same table. Code
 | Source | What | Pack | Rows (2026-12-05) |
 |---|---|---|---|
 | `flood_csv` | `labels/flood_events.csv`, hand-kept, per ward (Stages 3-5) | Mumbai | 45 floods, 22 ruled out |
-| `hill_csv` | `labels/hill_events.csv`, hand-kept major events (this stage) | Uttarakhand | 8 |
-| `glc` | NASA Global Landslide Catalog export (Stage 10 download, 2007-2017) | both | Mumbai 29, Uttarakhand 76 |
+| `hill_csv` | `labels/hill_events.csv`, hand-kept major events (Stage 28, more in 29b) | Uttarakhand, and the three event packs | 16: Uttarakhand 8, Wayanad 2, Sikkim 2, Kullu + Mandi 4 |
+| `glc` | NASA Global Landslide Catalog export (Stage 10 download, 2007-2017) | every pack | Mumbai 29, Uttarakhand 76, Wayanad 6, Sikkim 77, Kullu + Mandi 73 |
 | `reports` | citizen reports a person validated (Stage 19); **TEST reports never count** | Mumbai | 0 (all 7 so far are TEST) |
+
+A pack takes the rows of `hill_csv` and `glc` that fall inside it, so one file serves every pack.
 | `gsi` | GSI landslide inventory, exported by hand into `data/manual/gsi/` | both | **blocked** (NEEDS_FROM_ME item 2) |
 
 Every event (label 1) has a link a person can open; the database refuses one without. Bad rows
@@ -37,6 +39,17 @@ against the page on 2026-12-05; the notes quote it. All are `reviewed: no` until
 team checks them. The points are approximate places, not from the sources: rough ones carry a
 10 or 25 km accuracy and are therefore coarse. Left out because no source page could be opened:
 the Ukhimath cloudburst (13-14 Sep 2012) and the Tarsali landslide (10 Aug 2023).
+
+Stage 29b added 8 rows in the three event packs, each checked against its source page on
+2026-12-05 the same way: the Mundakkai landslide and the Chooralmala slide four hours later
+(30 Jul 2024, Wayanad); the landslide into South Lhonak Lake at 22:13 IST on 3 Oct 2023 and the
+flood reaching the Teesta-III dam at Chungthang about 00:30 on 4 Oct (Sikkim); the Beas flood
+at Mandi town and on NH 3 in Kullu (9 Jul 2023) and the Thunag and Gohar cloudbursts (night of
+30 Jun 2025, Mandi). Wikipedia's coordinates for the Wayanad landslide (11.78 N, 76.23 E) are
+about 30 km north of the villages, so the points come from OSM instead; Thunag has no point in
+either source, so the nearest hospital stands in at 15 km accuracy (coarse). The two 2025
+cloudburst rows are dated 30 June with no clock time: the reports say "the intervening night
+of June 30 and July 1", so the rain may have fallen after midnight.
 
 ## Linking to cells
 

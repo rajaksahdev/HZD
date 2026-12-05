@@ -333,7 +333,7 @@ def test_ingest_needs_a_region_and_source_or_check():
         ingest.main(["--region", "mumbai"])
 
 
-@pytest.mark.parametrize("name", ["mumbai", "uttarakhand_alaknanda"])
+@pytest.mark.parametrize("name", regions.names())
 def test_packs_name_their_osm_zone(name):
     pack = regions.load(name)
     assert pack.osm is not None
@@ -368,7 +368,7 @@ def _ingested(db, pack: str) -> bool:
         )
 
 
-@pytest.mark.parametrize("name", ["mumbai", "uttarakhand_alaknanda"])
+@pytest.mark.parametrize("name", regions.names())
 def test_pack_data_checks(db, name):
     if not _ingested(db, name):
         pytest.skip(f"run python -m pipelines.ingest --region {name} --source all")

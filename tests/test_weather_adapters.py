@@ -359,7 +359,7 @@ def test_migration_003_recorded_once(db):
 # --- Data checks on what the backfill loaded --------------------------------------------------
 
 
-@pytest.mark.parametrize("name", ["mumbai", "uttarakhand_alaknanda"])
+@pytest.mark.parametrize("name", regions.names())
 def test_era5_months_loaded_have_no_gaps(db, name):
     cells = list(build.query_cells(name))
     with db.connect() as c:
@@ -380,7 +380,7 @@ def test_era5_months_loaded_have_no_gaps(db, name):
         assert n == hours and with_rain == hours, f"{cell} {m:%Y-%m}: {n} of {hours} hours"
 
 
-@pytest.mark.parametrize("name", ["mumbai", "uttarakhand_alaknanda"])
+@pytest.mark.parametrize("name", regions.names())
 def test_imd_years_loaded_have_every_day(db, name):
     cells = list(build.query_cells(name))
     with db.connect() as c:

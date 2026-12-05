@@ -661,8 +661,13 @@ python -m replay --events --report docs/replay_cells.md             # every labe
 - **Baseline rule:** IMD rain classes with HAND for floods, three-day rain with slope for
   landslides: the yardstick for Stage 30.
 - **Synthetic scenarios:** a real event's rain scaled or shifted, always marked.
-- **First result:** no event since May 2024 reached orange on its own cells on the day; ERA5
-  under-counts Mumbai's extremes. Details: `docs/replay_cells.md`.
+- **Five regions (Stage 29b):** Mumbai and Uttarakhand, plus event packs for Wayanad, Sikkim
+  and Kullu + Mandi. Events older than the forecast archive replay with observed rain, on the
+  day only, and only where the rain record is complete; the rest are listed as skipped.
+- **First result:** of 30 event days replayed, 2 reached orange on their own cells (Mumbai 2017
+  and 2020, both city-wide). For Wayanad 2024 the rain inputs were far under the gauges
+  (ERA5 57 mm a day against IMD's 222 mm); Sikkim 2023 was a lake burst, not rain, so a rain
+  rule cannot see it. Details: `docs/replay_cells.md`.
 
 ## Layout
 

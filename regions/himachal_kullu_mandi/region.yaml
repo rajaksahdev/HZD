@@ -1,0 +1,30 @@
+# Region pack: Kullu and Mandi districts, Himachal Pradesh (event pack, Stage 29b: the Beas
+# floods of July 2023 and the Mandi cloudbursts of 30 June - 1 July 2025). See docs/regions.md.
+name: himachal_kullu_mandi
+title: "Himachal Pradesh: Kullu and Mandi"
+timezone: Asia/Kolkata
+bbox: [76.55, 31.16, 77.94, 32.49]   # the two districts (76.62-77.87 E, 31.23-32.42 N) + margin
+hazards: [flood, landslide]
+languages: [hi, en]
+sources: [imd, copdem, glofas, era5, single_runs]
+population: worldpop
+blocked_sources:
+  glofas: EWDS_API_KEY in .env (docs/NEEDS_FROM_ME.md, item 1)
+h3:
+  cells: [7, 8]
+  query_res: 5
+osm:
+  geofabrik_zone: northern-zone      # 226 MB on 2026-12-05
+hand:
+  stream_km2: 1.0
+area_layer: district
+admin_layers:
+  - layer: district
+    source: datameet_districts
+    units:
+      - census: 26
+        name: Kullu
+        lgd_note: LGD code not available without the LGD site's captcha (docs/NEEDS_FROM_ME.md)
+      - census: 27
+        name: Mandi
+        lgd_note: LGD code not available without the LGD site's captcha (docs/NEEDS_FROM_ME.md)

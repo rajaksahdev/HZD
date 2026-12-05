@@ -303,12 +303,13 @@ def test_the_replay_database_refuses_a_live_run(dbs):
 # --- Data checks on the event replays ---------------------------------------------------------
 
 
-def test_every_event_since_may_2024_replayed_at_every_lead(dbs):
+def test_every_event_replayed_at_the_leads_of_its_mode(dbs):
     _, rep = dbs
     with rep.connect() as c:
         rows = c.execute(
-            text("SELECT region_id, event_day, hazard, count(DISTINCT lead_days) "
-                 "FROM event_replays GROUP BY 1, 2, 3")
+            text("SELECT e.region_id, e.event_day, e.hazard, min(r.mode), max(r.mode), "
+                 "count(DISTINCT e.lead_days) FROM event_replays e JOIN replay_runs r "
+                 "USING (run_id) GROUP BY 1, 2, 3")
         ).fetchall()  # fmt: skip
         missing = c.execute(
             text("SELECT coalesce(sum(q.missing_hours), 0) FROM query_rain q JOIN event_replays "
@@ -316,5 +317,10 @@ def test_every_event_since_may_2024_replayed_at_every_lead(dbs):
         ).scalar()  # fmt: skip
     if not rows:
         pytest.skip("run python -m replay --events")
-    assert len(rows) >= 7 and all(n == len(run.LEADS) for *_, n in rows)
+    forecast = [r for r in rows if r[3] == "forecast"]
+    assert len(forecast) >= 7
+    for region, day, hazard, low, high, n in rows:
+        assert low == high, f"{region} {day}: one mode per event"
+        assert n == (len(run.LEADS) if low == "forecast" else 1), f"{region} {day} {hazard}"
+        assert (low == "forecast") == (day - timedelta(days=max(run.LEADS)) >= run.FORECAST_FROM)
     assert missing == 0

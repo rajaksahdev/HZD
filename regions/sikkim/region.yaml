@@ -1,0 +1,37 @@
+# Region pack: Sikkim, all four Census 2011 districts (event pack, Stage 29b: the South Lhonak
+# glacial lake outburst flood down the Teesta, 3-4 October 2023). See docs/regions.md.
+# The flood went on into West Bengal (Kalimpong, Jalpaiguri), which is not in this pack.
+name: sikkim
+title: "Sikkim"
+timezone: Asia/Kolkata
+bbox: [87.95, 27.01, 89.0, 28.2]     # the state (88.02-88.93 E, 27.08-28.13 N) + margin
+hazards: [glof, flood, landslide]
+languages: [en, hi]                  # Nepali has no templates yet (Stage 16 has en/hi/mr)
+sources: [imd, copdem, glofas, era5, single_runs]
+population: worldpop
+blocked_sources:
+  glofas: EWDS_API_KEY in .env (docs/NEEDS_FROM_ME.md, item 1)
+h3:
+  cells: [7, 8]
+  query_res: 5
+osm:
+  geofabrik_zone: north-eastern-zone # 110 MB on 2026-12-05; Sikkim is in it (checked on its .poly)
+hand:
+  stream_km2: 1.0
+area_layer: district
+admin_layers:
+  - layer: district
+    source: datameet_districts
+    units:
+      - census: 241
+        name: North District
+        lgd_note: LGD code not available without the LGD site's captcha (docs/NEEDS_FROM_ME.md)
+      - census: 242
+        name: West District
+        lgd_note: LGD code not available without the LGD site's captcha (docs/NEEDS_FROM_ME.md)
+      - census: 243
+        name: South District
+        lgd_note: LGD code not available without the LGD site's captcha (docs/NEEDS_FROM_ME.md)
+      - census: 244
+        name: East District
+        lgd_note: LGD code not available without the LGD site's captcha (docs/NEEDS_FROM_ME.md)

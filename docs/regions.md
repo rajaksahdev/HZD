@@ -21,6 +21,21 @@ python -m regions.build --list                         # cells per pack and reso
 | `mumbai` | the 24 BMC wards | 789 | 137 | 459 km² | 2 s (DEM already on disk) |
 | `uttarakhand_alaknanda` | Chamoli + Rudraprayag | 12,751 | 1,910 | 9,685 km² (districts: 9,672) | 60 s, 68 MB DEM download |
 
+Event packs (Stage 29b, built 2026-12-05): places of past disasters, for replays.
+
+| Pack | Area polygons | Res-8 cells | Res-7 cells | Land | Query cells | Events kept by hand |
+|---|---|---|---|---|---|---|
+| `wayanad` | Wayanad district | 3,063 | 479 | 2,138 km² (district 2,143) | 18 | 30 Jul 2024 Mundakkai, Chooralmala |
+| `sikkim` | all four 2011 districts | 9,803 | 1,469 | 7,146 km² (districts 7,225) | 43 | 3-4 Oct 2023 South Lhonak lake, Chungthang |
+| `himachal_kullu_mandi` | Kullu + Mandi | 12,122 | 1,802 | 9,474 km² (districts 9,489) | 51 | 9 Jul 2023 Beas (Mandi, Kullu); 30 Jun 2025 Seraj, Gohar |
+
+Their HAND, OSM and population came with `python -m pipelines.ingest --source all` (DEM 24, 55
+and 83 MB; OSM zones southern 561 MB, north-eastern 110 MB, northern 226 MB). People
+(WorldPop 2025): 797,847, 715,020 and 1,510,458. Sikkim is thin in OSM: 20 hospitals and 29
+schools. Languages: Malayalam and Nepali have no templates yet, so Wayanad lists `en` and
+Sikkim `en, hi`. Geofabrik moved its zone files into folders (`india/<zone>/`); the adapter
+already used that path.
+
 Uttarakhand cells: 10,301 res-8 in Chamoli, 2,450 in Rudraprayag; elevation 594–7,804 m (Nanda
 Devi is 7,816 m), mean slope 31°. Mumbai: elevation 0–488 m, mean slope 5° (a surface model:
 buildings count as terrain).
@@ -64,4 +79,4 @@ buildings count as terrain).
   centre) or no district (Mumbai 11 cells on the shore outside DataMeet's district outline).
 - Not in this stage: risk outputs and alerts keyed by cell (`cell_risk`, cell lists in signed
   alerts) come with the stages that first need them (29, 31, 38); Himachal, Sikkim and Wayanad
-  packs come with Stage 29.
+  packs came with Stage 29b.

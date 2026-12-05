@@ -31,8 +31,8 @@ def no_network(monkeypatch):
     monkeypatch.setattr(requests.Session, "request", refuse)
 
 
-@pytest.mark.parametrize("name", ["mumbai", "uttarakhand_alaknanda"])
-def test_both_packs_load(name):
+@pytest.mark.parametrize("name", regions.names())
+def test_every_pack_loads(name):
     pack = regions.load(name)
     assert pack.name == name
     assert pack.h3.cells == [7, 8]

@@ -17,6 +17,10 @@ def _ahead(n) -> str:
     return "on the day" if n == 0 else f"{n} day{'s' if n > 1 else ''} ahead"
 
 
+def _n(count: int, word: str) -> str:
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
 def report(tables: dict[str, pd.DataFrame], command: str) -> str:
     lines = [
         "# Time machine: event replays per cell (Stage 29a)",
@@ -24,9 +28,11 @@ def report(tables: dict[str, pd.DataFrame], command: str) -> str:
         f"Generated {datetime.now(UTC):%Y-%m-%d} by `{command}`. Every replay is TEST and lives "
         "in the replay database.",
         "",
-        "Each labelled event day since May 2024 (`events`, Stage 28) was replayed as issued at "
-        f"00:00 IST on the day and 1 and 2 days before, with the {run.MODEL} run issued at least "
-        "6 h earlier and ERA5 as the rain observed so far. The rule is the baseline "
+        "Each labelled event day (`events`, Stage 28) is replayed as issued at 00:00 IST. Events "
+        f"from May 2024 (**forecast**): on the day and 1 and 2 days before, with the {run.MODEL} "
+        "run issued at least 6 h earlier and ERA5 as the rain observed so far. Older events "
+        "(**observed**): ERA5 as a perfect forecast, on the day only, and only where ERA5 holds "
+        "every hour; this measures no lead time. The rule is the baseline "
         f"(`replay/baseline.py`): IMD daily classes {baseline.FLOOD_MM} mm for floods, adjusted by "
         f"HAND; three-day rain {baseline.SLIDE_MM} mm for landslides, adjusted by slope.",
         "",
@@ -39,17 +45,30 @@ def report(tables: dict[str, pd.DataFrame], command: str) -> str:
         if table.empty:
             lines += ["No labelled events since May 2024.", ""]
             continue
+        done = table.dropna(subset=["run_id"])
+        day0 = done[done["lead_days"] == 0]
+        skipped = table[table["mode"].isna()]
         lines += [
-            "| Event day | Hazard | Event cells | On the day | 1 day ahead | 2 days ahead "
+            f"{_n(day0[['event_day', 'hazard']].drop_duplicates().shape[0], 'event day')} replayed "
+            f"({(day0['mode'] == 'forecast').sum()} forecast, "
+            f"{(day0['mode'] == 'observed_as_forecast').sum()} observed); "
+            f"{len(skipped)} skipped (no ERA5 for the window). Orange+ on the event's cells on "
+            f"the day: {(day0['max_level'] >= 2).sum()} of {len(day0)}; yellow+: "
+            f"{(day0['max_level'] >= 1).sum()}.",
+            "",
+            "| Event day | Hazard | Mode | Event cells | On the day | 1 day ahead | 2 days ahead "
             "| Lead time | Pack cells orange+ on the day |",
-            "|---|---|---|---|---|---|---|---|",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
-        for (day, hazard), g in table.groupby(["event_day", "hazard"]):
+        for (day, hazard), g in done.groupby(["event_day", "hazard"]):
+            mode = "forecast" if g["mode"].iloc[0] == "forecast" else "observed"
             by_lead = {int(r.lead_days): r for r in g.itertuples()}
             cells = []
             for lead in run.LEADS:
                 r = by_lead.get(lead)
-                if r is None or pd.isna(r.run_id):
+                if r is None and mode == "observed":
+                    cells.append("-")
+                elif r is None or pd.isna(r.run_id):
                     cells.append("no run")
                 else:
                     cells.append(f"{LEVEL[int(r.max_level)]} ({int(r.cells_orange)} orange+)")
@@ -57,11 +76,14 @@ def report(tables: dict[str, pd.DataFrame], command: str) -> str:
                       for lead, r in ((k, by_lead.get(k)) for k in run.LEADS)}  # fmt: skip
             lead = run.lead_time(orange)
             lead_text = "not warned" if lead is None else _ahead(lead)
+            if mode == "observed":
+                lead_text = "orange+ (no lead measured)" if lead is not None else "not warned"
             day0 = by_lead.get(0)
             pack = int(day0.pack_orange) if day0 is not None and not pd.isna(day0.run_id) else "-"
             n_cells = int(g["event_cells"].dropna().max()) if g["event_cells"].notna().any() else 0
             lines.append(
-                f"| {day} | {hazard} | {n_cells} | {' | '.join(cells)} | {lead_text} | {pack} |"
+                f"| {day} | {hazard} | {mode} | {n_cells} | {' | '.join(cells)} | {lead_text} "
+                f"| {pack} |"
             )
         lines.append("")
     lines += [
@@ -74,6 +96,15 @@ def report(tables: dict[str, pd.DataFrame], command: str) -> str:
         "- ERA5 smooths Mumbai's extremes over 25 km: about 38 mm on 2 July 2019, when gauges "
         "had about 375 mm. Observed rain therefore rarely reaches the very heavy class there; "
         "the forecast often had more (102 mm for 19 Aug 2025, two days ahead).",
+        "- Wayanad, 30 Jul 2024: IMD's gridded gauges had 222 mm for the day ending 08:30 IST "
+        "on the 30th; ERA5 had at most 57 mm a day and the ECMWF runs 21-49 mm. The three-day "
+        "rain the rule saw (about 88 mm) is under even the yellow level; IMD's (about 289 mm) "
+        "would have been orange before the slope step. The rain inputs missed it, not the rule.",
+        "- Sikkim, 3-4 Oct 2023: a lake outburst after a landslide into the lake, not a rain "
+        "event; a rain rule cannot see it (Stage 32 adds upstream lakes).",
+        "- Skipped events are older catalogue rows whose window has no ERA5 (ERA5 is held for "
+        "June-September 2015-2025 in Mumbai and Uttarakhand and for event windows only in the "
+        "Stage 29b packs).",
         "- Days are IST calendar days. An evening event (Kedarnath route, 31 Jul 2024, 19:30 "
         "IST) has much of its rain counted on the next day.",
         "",

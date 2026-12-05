@@ -8,6 +8,9 @@ per res-8 cell and hazard. Only yellow and above are stored (green = no row).
 Event replays: each labelled event day (Stage 28 `events`, label 1) is replayed as issued at
 00:00 IST on that day and 1 and 2 days before. Lead time = the largest lead at which the
 event's cells were orange or red, with every shorter lead also orange or red (Stage 7 rule).
+Events whose earliest replay is before FORECAST_FROM have no archived run: they are replayed
+in 'observed_as_forecast' mode (Stage 29b), at lead 0 only (every lead would read the same
+observed rain), and only when ERA5 holds every hour of the window; the others are skipped.
 """
 
 import hashlib
@@ -210,6 +213,35 @@ def event_days(conn, region: str, since: date) -> pd.DataFrame:
     return table.dropna(subset=["hazard"]).drop_duplicates()
 
 
+def era5_complete(conn, query_cells, start: datetime, end: datetime) -> bool:
+    """True when ERA5 has rain for every query cell and hour in (start, end]."""
+    hours = int((end - start).total_seconds() // 3600)
+    n = conn.execute(
+        text(
+            "SELECT count(precip_mm) FROM weather_hourly WHERE source = 'era5' "
+            "AND query_cell = ANY(:q) AND time > :s AND time <= :e"
+        ),
+        {"q": list(query_cells), "s": start, "e": end},
+    ).scalar()
+    return n == hours * len(query_cells)
+
+
+def event_mode(day: date) -> str:
+    """Forecast mode when the earliest issue day is in the Single Runs archive."""
+    return (
+        "forecast" if day - timedelta(days=max(LEADS)) >= FORECAST_FROM else "observed_as_forecast"
+    )
+
+
+def window(day: date) -> tuple[datetime, datetime]:
+    """The hours every lead of an event day reads: two days before the earliest issue day to
+    the end of the latest forecast day."""
+    first = day - timedelta(days=max(LEADS))
+    return rain.ist_day_start(first - timedelta(days=2)), rain.ist_day_start(
+        day + timedelta(days=DAYS_AHEAD)
+    )
+
+
 def lead_time(orange_by_lead: dict[int, bool]) -> int | None:
     """The largest lead with orange or red at it and at every shorter lead; None if not even
     on the day itself."""
@@ -221,19 +253,32 @@ def lead_time(orange_by_lead: dict[int, bool]) -> int | None:
     return best
 
 
-def replay_events(pack, since: date = FORECAST_FROM, mode: str = "forecast") -> pd.DataFrame:
+def replay_events(pack, since: date = date(2000, 1, 1)) -> pd.DataFrame:
     with db.read_live() as conn:
         found = event_days(conn, pack.name, since)
+        queries = sorted(pack_cells(conn, pack.name)["query_cell"].dropna().unique())
+        modes = {}
+        for day in sorted(found["day"].unique()):
+            mode = event_mode(day)
+            if mode == "observed_as_forecast" and not era5_complete(conn, queries, *window(day)):
+                mode = None  # no archived run and no complete ERA5 window
+            modes[day] = mode
     rows = []
     for (day, hazard), group in found.groupby(["day", "hazard"]):
         cells = set(group["cell_id"])
-        for lead in LEADS:
+        mode = modes[day]
+        if mode is None:
+            note = "skipped: ERA5 not loaded for the window"
+            rows.append({"event_day": day, "hazard": hazard, "lead_days": None, "run_id": None,
+                         "mode": None, "note": note})  # fmt: skip
+            continue
+        for lead in LEADS if mode == "forecast" else (0,):
             issued = rain.ist_day_start(day - timedelta(days=lead))
             try:
                 info = replay(pack, issued, mode=mode)
             except NoForecast as exc:
                 rows.append({"event_day": day, "hazard": hazard, "lead_days": lead,
-                             "run_id": None, "note": str(exc)})  # fmt: skip
+                             "run_id": None, "mode": mode, "note": str(exc)})  # fmt: skip
                 continue
             with db.engine().connect() as conn:
                 risk = pd.DataFrame(
@@ -247,7 +292,7 @@ def replay_events(pack, since: date = FORECAST_FROM, mode: str = "forecast") -> 
             on_event = risk[risk["cell_id"].isin(cells)]
             rows.append({
                 "event_day": day, "hazard": hazard, "lead_days": lead, "run_id": info["run_id"],
-                "event_cells": len(cells),
+                "mode": mode, "event_cells": len(cells),
                 "max_level": int(on_event["level"].max()) if len(on_event) else 0,
                 "cells_orange": int((on_event["level"] >= 2).sum()),
                 "pack_orange": int((risk["level"] >= 2).sum()),
