@@ -1179,23 +1179,208 @@ sources:
     citation: Open-Meteo.com; ECMWF IFS (CC BY 4.0)
     date_range: '00 UTC runs held: see files; ecmwf_ifs available from 2024-05'
     files:
+    - bytes: 22788
+      downloaded_at: '2026-12-05T06:04:32+00:00'
+      path: single_runs/2024/07/04/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 2c2e2c5aa9874c2c962551c063faac9cc0275ff83a6ad35d240a42b28c5dbe51
+    - bytes: 22788
+      downloaded_at: '2026-12-05T06:04:33+00:00'
+      path: single_runs/2024/07/05/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 46c249fd9860c710e44665224507c20c62ed3cf141e412600bad70bdd6c6c4eb
+    - bytes: 22801
+      downloaded_at: '2026-12-05T06:04:34+00:00'
+      path: single_runs/2024/07/06/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 34e657996114e73d0c9add74a667e175d55ef866ac1a08dc11ede0139117d342
+    - bytes: 22796
+      downloaded_at: '2026-12-05T06:04:35+00:00'
+      path: single_runs/2024/07/07/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 3fd0e1445afae40360f518af18b75e438aae06f7edd69a6a0215c739e52a627e
+    - bytes: 22786
+      downloaded_at: '2026-12-05T06:04:35+00:00'
+      path: single_runs/2024/07/08/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 6b80ab5f1fc8b5566cf185a0c3c7d59406b764e3779bec3bdf9d0454c824a313
+    - bytes: 214513
+      downloaded_at: '2026-12-05T06:05:13+00:00'
+      path: single_runs/2024/07/27/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 57ec0da6fc175192e5ab12ded137cec5fd03e441e92ed071833f68444da7a121
+    - bytes: 214514
+      downloaded_at: '2026-12-05T06:05:16+00:00'
+      path: single_runs/2024/07/28/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 794c2ef225d0d23e58149ae6107e2aec9a665b4cc65c733d46216b85cfba7d6b
     - bytes: 14436
       downloaded_at: '2026-12-05T04:56:54+00:00'
       path: single_runs/2024/07/29/ecmwf_ifs_mumbai_00Z.json
       region: mumbai
       sha256: 78a2b3f92ae4d78b95de36a8ec8294195be5aa9826a3e62e91769850ed18bf06
+    - bytes: 214460
+      downloaded_at: '2026-12-05T06:05:18+00:00'
+      path: single_runs/2024/07/29/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 84ffd2759ede1c93b91dcb86fbdab280348fcbc29154893ea93e7f01777d8a56
     - bytes: 14435
       downloaded_at: '2026-12-05T04:56:55+00:00'
       path: single_runs/2024/07/30/ecmwf_ifs_mumbai_00Z.json
       region: mumbai
       sha256: 37602c2434822f29af61a79179f4b55393921161456f5341986edb005c7300d4
+    - bytes: 214296
+      downloaded_at: '2026-12-05T06:05:20+00:00'
+      path: single_runs/2024/07/30/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: e2b59674892dd23125865b5382395ef41640ec72f751a0f00ae9c98ab3dd82a6
+    - bytes: 214369
+      downloaded_at: '2026-12-05T06:05:23+00:00'
+      path: single_runs/2024/07/31/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 87f0048ce0981a7c131c9368d11da487c2276b69549462481500d01f9a754872
+    - bytes: 22827
+      downloaded_at: '2026-12-05T06:04:46+00:00'
+      path: single_runs/2025/05/22/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: a0841676506e849723e5d618b97bf03f6af1a348e00960539cd62c68838a454f
+    - bytes: 22828
+      downloaded_at: '2026-12-05T06:04:46+00:00'
+      path: single_runs/2025/05/23/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 12305d7b65ef7af5eb6867643dfd88471de4c2790a3243fa2add17ffa6cacdc6
+    - bytes: 22879
+      downloaded_at: '2026-12-05T06:04:47+00:00'
+      path: single_runs/2025/05/24/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 408a2ad2b3e35a2310e2e841e0e51f5bc0b0d5e6ab2b2e6ca0ede0231a85a9c7
+    - bytes: 22794
+      downloaded_at: '2026-12-05T06:04:48+00:00'
+      path: single_runs/2025/05/25/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: c80172a834c16577d126239b185c0b09d4c8a1d21dee2478b43ffc298c0dd7f5
+    - bytes: 22790
+      downloaded_at: '2026-12-05T06:04:49+00:00'
+      path: single_runs/2025/05/26/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 882c8f7e78bcd2bd26869d249c12c307ceea51ddb0154a35ce58cde563252411
+    - bytes: 22788
+      downloaded_at: '2026-12-05T06:04:58+00:00'
+      path: single_runs/2025/08/15/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 91b0651f48084099100c65b1dcf529b012af73fb9f438b4c88e4745897b1b000
+    - bytes: 22802
+      downloaded_at: '2026-12-05T06:04:59+00:00'
+      path: single_runs/2025/08/16/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 12d94c51ca03a30c26e5a0c94f4b1df1759010fe798b35460efb6b14273db057
+    - bytes: 22791
+      downloaded_at: '2026-12-05T06:05:00+00:00'
+      path: single_runs/2025/08/17/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: f40a5132e5cdea196d98e57206e4f1675e7f808122df77bd8cbd740efd7b6956
+    - bytes: 22814
+      downloaded_at: '2026-12-05T06:05:01+00:00'
+      path: single_runs/2025/08/18/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: b38e933c538f8ea434f6e17596b84160b573470bd9ffe6889135b4f7c5594e03
+    - bytes: 214282
+      downloaded_at: '2026-12-05T06:05:35+00:00'
+      path: single_runs/2025/08/18/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 5616f8743a141e65ddaf4acfb2cb63314c36b08ad70cbffdf0d103abef72d812
+    - bytes: 22813
+      downloaded_at: '2026-12-05T06:05:02+00:00'
+      path: single_runs/2025/08/19/ecmwf_ifs_mumbai_00Z_5d.json
+      region: mumbai
+      sha256: 52ecbf1e2f96db4b8696b36844ee9316eb4342765f3e97a0ee3ab5ecc7e4b7d6
+    - bytes: 214338
+      downloaded_at: '2026-12-05T06:05:36+00:00'
+      path: single_runs/2025/08/19/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 73594226f0c1aae3b2010f274f5e851a944d3feac5c38dda0f06df70472ecab8
+    - bytes: 214362
+      downloaded_at: '2026-12-05T06:05:38+00:00'
+      path: single_runs/2025/08/20/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 81ad09d8057ed109a526df03fae6acf0c2d7b0a50774ec76187d84ba8719dc40
+    - bytes: 214369
+      downloaded_at: '2026-12-05T06:05:39+00:00'
+      path: single_runs/2025/08/21/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 00e1fc7e97caecf01703046fbd4ae4f1b127ef86b7d2a09af2f8df6683e8f3a5
+    - bytes: 214393
+      downloaded_at: '2026-12-05T06:05:41+00:00'
+      path: single_runs/2025/08/22/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 85dd3e479d700601ea2a874b6a338707ba27643b7887e9b18407a81978e78abc
+    - bytes: 214366
+      downloaded_at: '2026-12-05T06:05:43+00:00'
+      path: single_runs/2025/08/23/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 5bfad5ff43b2f2611d487447d127ffccfe5ccdd764e9f1fb3c11c44e60135230
+    - bytes: 214464
+      downloaded_at: '2026-12-05T06:05:45+00:00'
+      path: single_runs/2025/08/24/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 01e414e99a53a069a041c8e0754f6adf5f857ee0ea266987598309b0cd98d310
+    - bytes: 214349
+      downloaded_at: '2026-12-05T06:05:46+00:00'
+      path: single_runs/2025/08/25/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 281c144319c00ce79c718ecbe17d99fbe3d38b3e25940415fa2720d60a2271c2
+    - bytes: 214381
+      downloaded_at: '2026-12-05T06:05:48+00:00'
+      path: single_runs/2025/08/26/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 6be5e5bb9ea9d5040f2421fe714fd352f5b2ae49ac07dde521e824ff7f41b69f
+    - bytes: 214336
+      downloaded_at: '2026-12-05T06:05:50+00:00'
+      path: single_runs/2025/08/27/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 56365c17292cff9c1cd52cdad5f796eba3ff89120c997540d31f49c557c77a39
+    - bytes: 214356
+      downloaded_at: '2026-12-05T06:05:52+00:00'
+      path: single_runs/2025/08/28/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 411c6a562110a8b22126f948e2ea8b61725714c5c9fa4242fa4f0f1037176905
+    - bytes: 214348
+      downloaded_at: '2026-12-05T06:06:30+00:00'
+      path: single_runs/2025/08/29/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: dc77e8e7d5dc8fe1c50b9306031a0b04e15c07add6dac3546cdb3085d71bda70
+    - bytes: 214535
+      downloaded_at: '2026-12-05T06:06:45+00:00'
+      path: single_runs/2025/09/14/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 8436113f4cacced203a6372bb68cc6c42deb29d89b9b6d9df1bc2741cb6da88d
+    - bytes: 214552
+      downloaded_at: '2026-12-05T06:06:46+00:00'
+      path: single_runs/2025/09/15/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 464a7f32115d9c1b9af6508fdc9fb9dc44b33c4278cd661ec4b01e586781482f
+    - bytes: 214637
+      downloaded_at: '2026-12-05T06:06:48+00:00'
+      path: single_runs/2025/09/16/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: a4b4161bbdd306ee407b9b9c5ec13d9bff3019388239ac086744022591da814e
+    - bytes: 214817
+      downloaded_at: '2026-12-05T06:06:50+00:00'
+      path: single_runs/2025/09/17/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 64b8173725c2b3bd008b992081ef48d5004227651d21244dfc62a3c6bb9d57c5
+    - bytes: 214760
+      downloaded_at: '2026-12-05T06:06:51+00:00'
+      path: single_runs/2025/09/18/ecmwf_ifs_uttarakhand_alaknanda_00Z_5d.json
+      region: uttarakhand_alaknanda
+      sha256: 5c9668be7a4473e74e47ae929b5e7ff45491c2cf53f35cb0daae3a16ce64c094
     licence: CC BY 4.0 (Open-Meteo); free tier for non-commercial use; model data per provider
     title: Open-Meteo Single Runs API (archived model runs)
     url: https://single-runs-api.open-meteo.com/v1/forecast
     variables:
     - rain (mm per hour)
     - temperature at 2 m (degC)
-    - 3 days ahead
+    - 5 days ahead
   worldpop:
     citation: WorldPop (www.worldpop.org), Global2 R2025A, University of Southampton
     date_range: 2025 (modelled estimate, release R2025A)

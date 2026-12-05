@@ -55,6 +55,7 @@ python -m regions.build --region mumbai              # region pack cells (Stage 
 python -m pipelines.ingest --region mumbai --source all   # DEM, HAND, OSM, population (Stage 27b); --check
 python -m pipelines.ingest --region mumbai --source era5 --start 2024-06-01 --end 2024-09-30   # dated (27a)
 python -m pipelines.events --region mumbai          # event labels database (Stage 28), --list
+python -m replay --region mumbai --at 2025-08-19T00:00+05:30   # time machine per cell (29a), TEST
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -64,7 +65,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 411 tests at Stage 28
+pytest -q                                # 434 tests at Stage 29a
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -82,6 +83,8 @@ delivery/     keys, seal (sealed contacts), subscribers, channels (CAP feed, web
 reports/      citizen reports: intake + score, photos (metadata removal), review (operator validation)
 feedback/     cycle.py: compare, drift, retrain, promotion rule
 relay/        offline phone-to-phone relay simulation and attack test
+replay/       time machine per cell (Stage 29a): own database hazardlens_replay, as-of rain,
+              baseline rule, synthetic scenarios; reads live tables only, everything TEST
 regions/      region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells, admin shares, elevation
               (pipelines/ingest.py + terrain.py add HAND, OSM and population per pack; catalog.yaml lists downloads)
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/

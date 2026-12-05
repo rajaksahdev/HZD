@@ -44,7 +44,7 @@ Sources from Stage 27 on, from `catalog.yaml` (URLs, hashes and dates there):
 | `hrsl`: High Resolution Settlement Layer (HRSL), general population, about 30 m | people per 1 arc-second pixel (about 30 m) | CC BY 4.0 (Meta and CIESIN, Columbia University) | about 2015 (census counts spread over 2015-2018 imagery) | 1 | 0.3 MB |
 | `imd`: IMD gridded daily rainfall, 0.25 degree | rain (mm per day, ending 03:00 UTC) | IMD data supply policy; free for research and education, attribution required (confirm) | 2000-2025 daily | 26 | 661.6 MB |
 | `osm_geofabrik`: OpenStreetMap, Geofabrik India zone extracts | roads (highway type), hospitals, schools, community halls, shelters, assembly points, rivers, streams, canals, drains, coastline | ODbL 1.0, (c) OpenStreetMap contributors; extract by Geofabrik GmbH | snapshot of 2026-12-02 | 2 | 575.9 MB |
-| `single_runs`: Open-Meteo Single Runs API (archived model runs) | rain (mm per hour), temperature at 2 m (degC), 3 days ahead | CC BY 4.0 (Open-Meteo); free tier for non-commercial use; model data per provider | 00 UTC runs held: see files; ecmwf_ifs available from 2024-05 | 2 | 0.0 MB |
+| `single_runs`: Open-Meteo Single Runs API (archived model runs) | rain (mm per hour), temperature at 2 m (degC), 5 days ahead | CC BY 4.0 (Open-Meteo); free tier for non-commercial use; model data per provider | 00 UTC runs held: see files; ecmwf_ifs available from 2024-05 | 39 | 5.1 MB |
 | `worldpop`: WorldPop India population, 100 m, constrained | people per 100 m pixel | CC BY 4.0 (WorldPop, University of Southampton) | 2025 (modelled estimate, release R2025A) | 2 | 2.0 MB |
 
 <!-- CATALOG END -->

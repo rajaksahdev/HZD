@@ -2,7 +2,7 @@
 
 python -m pipelines.ingest --region mumbai --source single_runs --start 2024-07-29 --end 2024-07-30
 
-For each day in --start..--end, the 00 UTC run of each model in MODELS, 3 days ahead, hourly
+For each day in --start..--end, the 00 UTC run of each model in MODELS, 5 days ahead, hourly
 rain and 2 m temperature at the pack's query cells (H3 res 5). This is what a forecaster had on
 that morning, the input of the replays (Stage 29); Sikkim 2023 and Wayanad 2024 are fetched when
 their packs exist. No account needed.
@@ -11,7 +11,8 @@ How far back runs go (checked 2026-12-05, first of each month from 2024-01): `ec
 (9 km) from 2024-05; `ecmwf_ifs025`, `gfs_global` and `icon_global` only from 2026-05. So
 Wayanad (30 Jul 2024) has ECMWF runs, Sikkim (4 Oct 2023) has none.
 
-Raw: raw/single_runs/YYYY/MM/DD/<model>_<pack>_00Z.json, once per run. A run the API does not
+Raw: raw/single_runs/YYYY/MM/DD/<model>_<pack>_00Z_5d.json, once per run (two 3-day files from
+Stage 27a keep their older name). A run the API does not
 have (HTTP 400 "not available") is "no data". Times are UTC; the run hour itself has no rain
 value (rain is the sum over the hour before). Rain 0-300 mm/h and temperature -60 to 55 degC.
 """
@@ -33,12 +34,12 @@ CITATION = "Open-Meteo.com; ECMWF IFS (CC BY 4.0)"
 MODELS = ("ecmwf_ifs",)
 FIRST_RUN = {"ecmwf_ifs": date(2024, 5, 1), "ecmwf_ifs025": date(2026, 5, 1),
              "gfs_global": date(2026, 5, 1), "icon_global": date(2026, 5, 1)}  # fmt: skip
-DAYS_AHEAD = 3
+DAYS_AHEAD = 5  # 3 until Stage 29a; a 2-day lead needs more than 3 days of run
 LIMITS = {"precipitation": ("precip_mm", 0.0, 300.0), "temperature_2m": ("temp_c", -60.0, 55.0)}
 
 
 def raw_name(model: str, pack_name: str) -> str:
-    return f"{model}_{pack_name}_00Z.json"
+    return f"{model}_{pack_name}_00Z_{DAYS_AHEAD}d.json"
 
 
 def fetch(model: str, pack_name: str, cells: dict, run: date):
@@ -108,7 +109,7 @@ def ingest(pack, engine, start: date, end: date, models=MODELS) -> dict:
         catalog.record(
             NAME, title=TITLE, url=URL, licence=LICENCE, citation=CITATION,
             date_range="00 UTC runs held: see files; ecmwf_ifs available from 2024-05",
-            variables=["rain (mm per hour)", "temperature at 2 m (degC)", "3 days ahead"],
+            variables=["rain (mm per hour)", "temperature at 2 m (degC)", "5 days ahead"],
             files=files, region=pack.name,
         )  # fmt: skip
     out = {"query_cells": len(ids), "runs": len(files), "rows": rows_n, "dropped_values": dropped}

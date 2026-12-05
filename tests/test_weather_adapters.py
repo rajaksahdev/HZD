@@ -176,7 +176,7 @@ def test_single_runs_fetch_asks_for_the_00z_run(tmp_data, monkeypatch):
     monkeypatch.setattr(store, "http_get", lambda url, **k: seen.append(k["params"]) or _Resp(body))
     path = single_runs.fetch("ecmwf_ifs", "demo", CELLS, date(2024, 7, 29))
     assert seen[0]["run"] == "2024-07-29T00:00" and seen[0]["models"] == "ecmwf_ifs"
-    assert path.name == "ecmwf_ifs_demo_00Z.json" and path.read_bytes() == body
+    assert path.name == "ecmwf_ifs_demo_00Z_5d.json" and path.read_bytes() == body
 
 
 def test_single_runs_first_dates_recorded():

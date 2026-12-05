@@ -34,8 +34,8 @@ in `catalog.yaml`; running a range again downloads nothing and rewrites the same
 - **IMD daily rain** (`pipelines/sources/imd_cells.py`): the 0.25° yearly files through
   `imd.py`; each query cell takes the nearest grid point with data (Mumbai's sea-side cells snap
   to land). Finished years only.
-- **Single Runs** (`pipelines/sources/single_runs.py`): the 00 UTC run of `ecmwf_ifs`, 3 days
-  ahead, as forecasters had it that morning. Checked on 2026-12-05 (first of each month from
+- **Single Runs** (`pipelines/sources/single_runs.py`): the 00 UTC run of `ecmwf_ifs`, 5 days
+  ahead (3 until Stage 29a), as forecasters had it that morning. Checked on 2026-12-05 (first of each month from
   2024-01): `ecmwf_ifs` from **2024-05**; `ecmwf_ifs025`, `gfs_global`, `icon_global` only
   from **2026-05**. Wayanad (30 Jul 2024) is covered; Sikkim (4 Oct 2023) is not. Event packs
   come with Stage 29.
@@ -49,7 +49,7 @@ in `catalog.yaml`; running a range again downloads nothing and rewrites the same
 |---|---|---|
 | ERA5 hourly | every month, June 2015 to September 2025 (124 months) | June-September 2015-2025, plus October 2015 to February 2019 (73 months) |
 | IMD daily | 2000-2025, every day | 2000-2025, every day (541,329 rows) |
-| Single Runs | 29 and 30 Jul 2024 (live check) | none yet |
+| Single Runs | 29 and 30 Jul 2024 (3 days); 5 days before each of 3 events (Stage 29a) | 5 days before each of 4 events (Stage 29a; 12 runs for Aug 2025) |
 | GloFAS | not used (no large river) | blocked |
 
 IMD years 2000-2004, 2006 and 2018 were downloaded in this stage; IMD is now complete from 2000.

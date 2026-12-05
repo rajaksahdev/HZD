@@ -647,6 +647,23 @@ python -m pipelines.events --list                           # counts per pack, s
 - **Labels:** `cell_day_labels` gives 1 or 0 per cell, day and hazard; no row means unknown.
 - **Blocked:** GSI's landslide inventory needs a manual export. Details: `docs/events.md`.
 
+## Time machine per cell (Stage 29a)
+
+```bash
+python -m replay --region mumbai --at 2025-08-19T00:00+05:30        # one replay (TEST)
+python -m replay --events --report docs/replay_cells.md             # every labelled event
+```
+
+- **As of a past moment:** rain observed up to that time, then the latest forecast run issued
+  at least 6 hours before it. Older years run with observed rain as a perfect forecast.
+- **Separate database** `hazardlens_replay`: risk per res-8 cell (`cell_risk`); live tables are
+  only read. Every replay is TEST and none creates or sends an alert.
+- **Baseline rule:** IMD rain classes with HAND for floods, three-day rain with slope for
+  landslides: the yardstick for Stage 30.
+- **Synthetic scenarios:** a real event's rain scaled or shifted, always marked.
+- **First result:** no event since May 2024 reached orange on its own cells on the day; ERA5
+  under-counts Mumbai's extremes. Details: `docs/replay_cells.md`.
+
 ## Layout
 
 ```

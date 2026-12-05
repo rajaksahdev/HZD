@@ -16,8 +16,8 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 25 | Project skills | done | — | 2026-12-01 (d6b93bb) |
 | 26 | India grid (H3) and region packs | done | Verified LGD codes (optional; Census 2011 codes stored) | 2026-12-01 (4483c16) |
 | 27 | Historical data adapters | done (GloFAS **blocked**) | EWDS API key (GloFAS only; the rest runs without it) | 27b: 2026-12-05 (d428f2c); 27a: 2026-12-05 (0c95146) |
-| 28 | Event labels database | done (GSI **blocked**) | GSI landslide inventory shapefile; COOLR export link (optional) | 2026-12-05 (this commit) |
-| 29 | Time machine replay and synthetic data | planned | — | |
+| 28 | Event labels database | done (GSI **blocked**) | GSI landslide inventory shapefile; COOLR export link (optional) | 2026-12-05 (42afa18) |
+| 29 | Time machine replay and synthetic data | 29a done; 29b planned | — | 29a: 2026-12-05 (this commit) |
 | 30 | Evaluation harness and model cards | planned | — | |
 | 31 | Flood model v2 (Mumbai) | planned | — | |
 | 32 | Hill model: landslides and upstream countdown | planned | GSI susceptibility zonation for Chamoli and Rudraprayag | |
@@ -57,6 +57,11 @@ population now comes from HRSL (13.2 M) instead of WorldPop constrained (4.07 M)
 Keying risk outputs and alerts by cell (`cell_risk`, cell lists in signed alerts) comes with the
 stages that first need it: 29 (replay), 31 (flood v2) and 38 (cell targeting). Himachal,
 Sikkim and Wayanad packs come with Stage 29.
+
+Split of Stage 29 (accepted 2026-12-05): **29a** is the time machine on the two existing packs
+(`replay/`, separate `hazardlens_replay` database, `cell_risk`, baseline rule, scale and shift
+scenarios; `docs/stages/stage-29a.md`). **29b** adds the Wayanad, Sikkim and Himachal packs and
+replays their events. Replays produce risk levels only; drills with alerts are Stage 40.
 
 ## Order and dependencies
 

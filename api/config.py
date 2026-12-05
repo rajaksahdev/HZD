@@ -16,6 +16,7 @@ class Settings:
     redis_url: str
     pilot_bbox: tuple[float, float, float, float]  # min_lon, min_lat, max_lon, max_lat
     data_dir: Path
+    replay_database_url: str = ""  # Stage 29: replays write here, never to the live database
 
     @property
     def raw_dir(self) -> Path:
@@ -30,10 +31,13 @@ def _load() -> Settings:
     bbox = tuple(float(v) for v in os.getenv("PILOT_BBOX", "72.70,18.85,73.10,19.35").split(","))
     if len(bbox) != 4:
         raise ValueError("PILOT_BBOX must be min_lon,min_lat,max_lon,max_lat")
+    database_url = os.getenv(
+        "DATABASE_URL", "postgresql+psycopg://hazard:change_me@localhost:5433/hazardlens"
+    )
     return Settings(
-        database_url=os.getenv(
-            "DATABASE_URL", "postgresql+psycopg://hazard:change_me@localhost:5433/hazardlens"
-        ),
+        database_url=database_url,
+        replay_database_url=os.getenv("REPLAY_DATABASE_URL")
+        or database_url.rsplit("/", 1)[0] + "/hazardlens_replay",
         redis_url=os.getenv("REDIS_URL", "redis://localhost:6379/0"),
         pilot_bbox=bbox,
         data_dir=ROOT / "data",
