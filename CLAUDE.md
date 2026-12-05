@@ -53,6 +53,7 @@ cd web && API_URL=http://localhost:8010 npm run dev   # map dev server on 5173
 python -m scripts.demo --serve --port 8010            # build everything missing, then serve
 python -m regions.build --region mumbai              # region pack cells (Stage 26), --list to see them
 python -m pipelines.ingest --region mumbai --source all   # DEM, HAND, OSM, population (Stage 27b); --check
+python -m pipelines.ingest --region mumbai --source era5 --start 2024-06-01 --end 2024-09-30   # dated (27a)
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -62,7 +63,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 355 tests at Stage 27b
+pytest -q                                # 386 tests at Stage 27a
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 

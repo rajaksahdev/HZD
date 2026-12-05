@@ -20,6 +20,1134 @@ sources:
     url: https://copernicus-dem-30m.s3.amazonaws.com/
     variables:
     - 'elevation (m, surface model: buildings and trees included)'
+  era5:
+    citation: Hersbach et al. (2023), ERA5 hourly data on single levels, Copernicus Climate Change Service
+      (C3S) Climate Data Store; via Open-Meteo.com (Zippenfeld, 2023)
+    date_range: 2015-06 to 2025-09 (124 months, hourly)
+    files:
+    - bytes: 162335
+      downloaded_at: '2026-12-05T04:55:15+00:00'
+      path: era5/2015/06/01/era5_mumbai_201506.json
+      region: mumbai
+      sha256: fa50f50e3e997abb038f52aa675923ec00a92ffa34ddabe08c67e4b2c08c7e1c
+    - bytes: 1534672
+      downloaded_at: '2026-12-05T04:57:34+00:00'
+      path: era5/2015/06/01/era5_uttarakhand_alaknanda_201506.json
+      region: uttarakhand_alaknanda
+      sha256: 20b52c7a49308afd18403d0a18ad6a452add4fec69c7e7f3e0e0635cf761e4dd
+    - bytes: 167590
+      downloaded_at: '2026-12-05T04:55:16+00:00'
+      path: era5/2015/07/01/era5_mumbai_201507.json
+      region: mumbai
+      sha256: cb0fe37287f836da2dfd5935d7b84915c43b2a6c2e106f5ad8c62645aa6d6d97
+    - bytes: 1577914
+      downloaded_at: '2026-12-05T04:57:37+00:00'
+      path: era5/2015/07/01/era5_uttarakhand_alaknanda_201507.json
+      region: uttarakhand_alaknanda
+      sha256: 354ba36ca235387231c3e7197d1e8b8897a1df32ba90fab781b7f5d635dc7ef4
+    - bytes: 167592
+      downloaded_at: '2026-12-05T04:55:17+00:00'
+      path: era5/2015/08/01/era5_mumbai_201508.json
+      region: mumbai
+      sha256: a0f358d1734e12c60ab242a28c956013c18d47eb688d5f14be6c61122d63c151
+    - bytes: 1577515
+      downloaded_at: '2026-12-05T04:57:41+00:00'
+      path: era5/2015/08/01/era5_uttarakhand_alaknanda_201508.json
+      region: uttarakhand_alaknanda
+      sha256: 0a3330d157825e4293bd1c9e436d72c907432b06af1851b65b2bfc3ed29a4578
+    - bytes: 162262
+      downloaded_at: '2026-12-05T04:55:18+00:00'
+      path: era5/2015/09/01/era5_mumbai_201509.json
+      region: mumbai
+      sha256: 8e321e76a60ce30c954727cdcc99aa1cab0d7282d04db5f2b03aadc145aae5ff
+    - bytes: 1530334
+      downloaded_at: '2026-12-05T04:57:44+00:00'
+      path: era5/2015/09/01/era5_uttarakhand_alaknanda_201509.json
+      region: uttarakhand_alaknanda
+      sha256: 39126b9a9ba756fcf844065708297be2928ff17dd72e8ddf7bf0b222411b34b2
+    - bytes: 167599
+      downloaded_at: '2026-12-05T05:01:52+00:00'
+      path: era5/2015/10/01/era5_mumbai_201510.json
+      region: mumbai
+      sha256: 62f3e0eb13c04ba9163805065801d1a6dc6802e03d9b8257de64efb152c3558f
+    - bytes: 1587208
+      downloaded_at: '2026-12-05T05:04:00+00:00'
+      path: era5/2015/10/01/era5_uttarakhand_alaknanda_201510.json
+      region: uttarakhand_alaknanda
+      sha256: 1491c48b5bc6adbcfcab263ba05c7f2f36abf8e8b6c7970a1ef425b543afee9b
+    - bytes: 162263
+      downloaded_at: '2026-12-05T05:01:53+00:00'
+      path: era5/2015/11/01/era5_mumbai_201511.json
+      region: mumbai
+      sha256: 38b19614ea51df870f2e746e23dd4fb81947867fab28994968eaf5fa087ddb6b
+    - bytes: 1542647
+      downloaded_at: '2026-12-05T05:04:04+00:00'
+      path: era5/2015/11/01/era5_uttarakhand_alaknanda_201511.json
+      region: uttarakhand_alaknanda
+      sha256: f5293a6b45090a3b01c18c8186c49e33a44330bd08c15ff80283ed0598555a0a
+    - bytes: 167591
+      downloaded_at: '2026-12-05T05:01:54+00:00'
+      path: era5/2015/12/01/era5_mumbai_201512.json
+      region: mumbai
+      sha256: 40557bd57b4f5eb76190b644aa3ea42350ea6532ab63402afe8fd4dd43827f9e
+    - bytes: 1598721
+      downloaded_at: '2026-12-05T05:04:07+00:00'
+      path: era5/2015/12/01/era5_uttarakhand_alaknanda_201512.json
+      region: uttarakhand_alaknanda
+      sha256: 659b6370cc0c18a553eac86549c21d596d0ef6d2fc3516013942358bb554ac12
+    - bytes: 167589
+      downloaded_at: '2026-12-05T05:01:55+00:00'
+      path: era5/2016/01/01/era5_mumbai_201601.json
+      region: mumbai
+      sha256: cad7e7ed6857d2cf2fcdf7920e0e3381149e9d6043cc737dd2d3be2bab94aaae
+    - bytes: 1599794
+      downloaded_at: '2026-12-05T05:04:11+00:00'
+      path: era5/2016/01/01/era5_uttarakhand_alaknanda_201601.json
+      region: uttarakhand_alaknanda
+      sha256: 0257d6278acce756ae4466ce59aaab580ad263c8cbc7d05553970bf2b3e66755
+    - bytes: 156950
+      downloaded_at: '2026-12-05T05:01:56+00:00'
+      path: era5/2016/02/01/era5_mumbai_201602.json
+      region: mumbai
+      sha256: 5d6e9be680a54e2672c84781d64d7ec8f6dd8730920386e55e3ea00079b8e31d
+    - bytes: 1498500
+      downloaded_at: '2026-12-05T05:04:14+00:00'
+      path: era5/2016/02/01/era5_uttarakhand_alaknanda_201602.json
+      region: uttarakhand_alaknanda
+      sha256: 415eb4b777b14933253746a95def2ac6e5c5afbdb33b5f76520f41e2a73c8458
+    - bytes: 167589
+      downloaded_at: '2026-12-05T05:01:57+00:00'
+      path: era5/2016/03/01/era5_mumbai_201603.json
+      region: mumbai
+      sha256: 38fb00b4ca78cbee84a14e61a4438d2d6d0d95557861044083d2d53841fcbd7f
+    - bytes: 1599220
+      downloaded_at: '2026-12-05T05:04:18+00:00'
+      path: era5/2016/03/01/era5_uttarakhand_alaknanda_201603.json
+      region: uttarakhand_alaknanda
+      sha256: 750c6455e1cd25dfb696526e5e327f079229599e8023da50bbc2570a051e0116
+    - bytes: 162264
+      downloaded_at: '2026-12-05T05:01:58+00:00'
+      path: era5/2016/04/01/era5_mumbai_201604.json
+      region: mumbai
+      sha256: 9ce0c897b0e39b50bdfcf64c14edaa42ca039def50852565e717eb71e3f60795
+    - bytes: 1544988
+      downloaded_at: '2026-12-05T05:04:21+00:00'
+      path: era5/2016/04/01/era5_uttarakhand_alaknanda_201604.json
+      region: uttarakhand_alaknanda
+      sha256: e50d46b05c413c155f9cfdaea001be648e0354c93598e062afe8a145c230d61b
+    - bytes: 167589
+      downloaded_at: '2026-12-05T05:01:59+00:00'
+      path: era5/2016/05/01/era5_mumbai_201605.json
+      region: mumbai
+      sha256: 065a68968acb626bd11bded1b0a1ae8326de7434788e09ea266861458dd51c0b
+    - bytes: 1586642
+      downloaded_at: '2026-12-05T05:04:24+00:00'
+      path: era5/2016/05/01/era5_uttarakhand_alaknanda_201605.json
+      region: uttarakhand_alaknanda
+      sha256: dad64227a4e93073f696a093c39f92f61c1bd75de94c505c75c38175e12714ad
+    - bytes: 162275
+      downloaded_at: '2026-12-05T04:55:27+00:00'
+      path: era5/2016/06/01/era5_mumbai_201606.json
+      region: mumbai
+      sha256: f564c9a6ec4b41298f2f321f015c1778953cd3bbb030d404f25939dfacdfb16e
+    - bytes: 1529680
+      downloaded_at: '2026-12-05T04:57:57+00:00'
+      path: era5/2016/06/01/era5_uttarakhand_alaknanda_201606.json
+      region: uttarakhand_alaknanda
+      sha256: 206af902bb04032b81afcb05f0abe6cff62ec6d95b16ce7f3bb9823fc819aadb
+    - bytes: 167590
+      downloaded_at: '2026-12-05T04:55:28+00:00'
+      path: era5/2016/07/01/era5_mumbai_201607.json
+      region: mumbai
+      sha256: b28d50f9be8d119584f4d6ec27c96529ca9fbd4d33cf2da2b70777f204ae896c
+    - bytes: 1576912
+      downloaded_at: '2026-12-05T04:58:01+00:00'
+      path: era5/2016/07/01/era5_uttarakhand_alaknanda_201607.json
+      region: uttarakhand_alaknanda
+      sha256: fbb6086e47d0d116b31b283b6b3abc0c1c29fdd29f2a2027424939e4d52eec42
+    - bytes: 167587
+      downloaded_at: '2026-12-05T04:55:29+00:00'
+      path: era5/2016/08/01/era5_mumbai_201608.json
+      region: mumbai
+      sha256: 3c155fa459603e6c3a5bbe938ff7d95e6af631941b12d618ffc43ad27263e939
+    - bytes: 1576696
+      downloaded_at: '2026-12-05T04:58:04+00:00'
+      path: era5/2016/08/01/era5_uttarakhand_alaknanda_201608.json
+      region: uttarakhand_alaknanda
+      sha256: a0c48ee04f211490c20594e18d569b231fd1ab3bb244b94faae5cd995dc24273
+    - bytes: 162332
+      downloaded_at: '2026-12-05T04:55:30+00:00'
+      path: era5/2016/09/01/era5_mumbai_201609.json
+      region: mumbai
+      sha256: cd06709cc9b2e58250bcb977d551867110eea74e78fafb4823c11cc08ea73cc8
+    - bytes: 1529158
+      downloaded_at: '2026-12-05T04:58:07+00:00'
+      path: era5/2016/09/01/era5_uttarakhand_alaknanda_201609.json
+      region: uttarakhand_alaknanda
+      sha256: 7ad4778642fb2c9a2d6f5f3462e636cfe0ea924cb2cc246328f83f5f7a2299fb
+    - bytes: 167590
+      downloaded_at: '2026-12-05T05:02:01+00:00'
+      path: era5/2016/10/01/era5_mumbai_201610.json
+      region: mumbai
+      sha256: e09a3c32ffcb878f13275d6b1ef633b783e50471d1846bd7bee880494b34e32b
+    - bytes: 1585916
+      downloaded_at: '2026-12-05T05:04:38+00:00'
+      path: era5/2016/10/01/era5_uttarakhand_alaknanda_201610.json
+      region: uttarakhand_alaknanda
+      sha256: 9251f064df1cd444dadeb0462b939afa270290cf8a6452d5eda294fe26d270e9
+    - bytes: 162264
+      downloaded_at: '2026-12-05T05:02:02+00:00'
+      path: era5/2016/11/01/era5_mumbai_201611.json
+      region: mumbai
+      sha256: bb5674842e08a570e5ffafed723519d6f205291c9c522fcb35238582576d3791
+    - bytes: 1540077
+      downloaded_at: '2026-12-05T05:04:42+00:00'
+      path: era5/2016/11/01/era5_uttarakhand_alaknanda_201611.json
+      region: uttarakhand_alaknanda
+      sha256: 05460351c2f8c0b34fc3a511136b36a1af778876a38c4b1fb6f2305ba78ae665
+    - bytes: 167585
+      downloaded_at: '2026-12-05T05:02:03+00:00'
+      path: era5/2016/12/01/era5_mumbai_201612.json
+      region: mumbai
+      sha256: 081e078f515650a1734c04b184529752a74d4806699ec034a6f127901d798a8e
+    - bytes: 1590061
+      downloaded_at: '2026-12-05T05:04:46+00:00'
+      path: era5/2016/12/01/era5_uttarakhand_alaknanda_201612.json
+      region: uttarakhand_alaknanda
+      sha256: 6ee63d04babc179bd6e88c5e4ee2539c207b2edbe520a58b54a4f877a8e017bd
+    - bytes: 167590
+      downloaded_at: '2026-12-05T05:02:04+00:00'
+      path: era5/2017/01/01/era5_mumbai_201701.json
+      region: mumbai
+      sha256: b3499bb4f4337ffbebc42f07500f235a098d86c62b1537629b15b2d72cb1ff39
+    - bytes: 1602383
+      downloaded_at: '2026-12-05T05:04:50+00:00'
+      path: era5/2017/01/01/era5_uttarakhand_alaknanda_201701.json
+      region: uttarakhand_alaknanda
+      sha256: 5accfe4b041d72bde764f5a9ddf391b7d66b1c18f37ac220a70a890bce5f5322
+    - bytes: 151608
+      downloaded_at: '2026-12-05T05:02:05+00:00'
+      path: era5/2017/02/01/era5_mumbai_201702.json
+      region: mumbai
+      sha256: 1f514b63fd9a9f11bd48efa4b80482a0d2f799236dc1d7648996a82aaf4beb58
+    - bytes: 1446776
+      downloaded_at: '2026-12-05T05:04:53+00:00'
+      path: era5/2017/02/01/era5_uttarakhand_alaknanda_201702.json
+      region: uttarakhand_alaknanda
+      sha256: 74265c3492bf63bf803ad7b408037e1ee27cec58056c85828fccbb71ece7b210
+    - bytes: 167597
+      downloaded_at: '2026-12-05T05:02:07+00:00'
+      path: era5/2017/03/01/era5_mumbai_201703.json
+      region: mumbai
+      sha256: b53a675e06eecbca5083a40a838c154a7ff2f1b064ccd830752728252d34920e
+    - bytes: 1598492
+      downloaded_at: '2026-12-05T05:04:56+00:00'
+      path: era5/2017/03/01/era5_uttarakhand_alaknanda_201703.json
+      region: uttarakhand_alaknanda
+      sha256: 3a10a2fff6f72fc6a05e5b8623cebbbf5cc3dd2be0d9845576c8911bf471cf47
+    - bytes: 162284
+      downloaded_at: '2026-12-05T05:02:08+00:00'
+      path: era5/2017/04/01/era5_mumbai_201704.json
+      region: mumbai
+      sha256: f2b56ce6ae9983dd6e5f1ed76f8b777b3db2c78f97a2b234e9d70338d3ead491
+    - bytes: 1543701
+      downloaded_at: '2026-12-05T05:05:00+00:00'
+      path: era5/2017/04/01/era5_uttarakhand_alaknanda_201704.json
+      region: uttarakhand_alaknanda
+      sha256: 3c95fb5993f7b8f74c1c941ec3267ea62cfa284796e6362cf573cc0a76108d5e
+    - bytes: 167589
+      downloaded_at: '2026-12-05T05:02:09+00:00'
+      path: era5/2017/05/01/era5_mumbai_201705.json
+      region: mumbai
+      sha256: 31d64a2938edfb03983654ed45bf8d81a4507ac9122097fd8c4aa2eb5ff98012
+    - bytes: 1588359
+      downloaded_at: '2026-12-05T05:05:04+00:00'
+      path: era5/2017/05/01/era5_uttarakhand_alaknanda_201705.json
+      region: uttarakhand_alaknanda
+      sha256: 4eeaffd27262706ddfa08ec4ca4158ce7df8ef1ee4fb906e8034feb987af4be3
+    - bytes: 162263
+      downloaded_at: '2026-12-05T04:55:40+00:00'
+      path: era5/2017/06/01/era5_mumbai_201706.json
+      region: mumbai
+      sha256: 8d15617dd54ffd379f573c89e45e6676cf67bae2ffb9a9a95e3c26dafbf072e1
+    - bytes: 1531463
+      downloaded_at: '2026-12-05T04:58:20+00:00'
+      path: era5/2017/06/01/era5_uttarakhand_alaknanda_201706.json
+      region: uttarakhand_alaknanda
+      sha256: 5a998159c38eb147a07654063903460a02655555f57f86c8932bf8233f07ea3b
+    - bytes: 167608
+      downloaded_at: '2026-12-05T04:55:41+00:00'
+      path: era5/2017/07/01/era5_mumbai_201707.json
+      region: mumbai
+      sha256: 4c5c5a60fd262acfe1ea6188de2a23aec8887a4465af42560ffcf648cd995e7a
+    - bytes: 1576963
+      downloaded_at: '2026-12-05T04:58:23+00:00'
+      path: era5/2017/07/01/era5_uttarakhand_alaknanda_201707.json
+      region: uttarakhand_alaknanda
+      sha256: eaaab6656aeed8949960fe8c6220cb0d6c5613d47a20eef0a7e339e2df38adc3
+    - bytes: 167648
+      downloaded_at: '2026-12-05T04:55:42+00:00'
+      path: era5/2017/08/01/era5_mumbai_201708.json
+      region: mumbai
+      sha256: 96440012020d57a8a5c3d0ed730bef9232767b038a937a20e21d40d444570879
+    - bytes: 1576795
+      downloaded_at: '2026-12-05T04:58:27+00:00'
+      path: era5/2017/08/01/era5_uttarakhand_alaknanda_201708.json
+      region: uttarakhand_alaknanda
+      sha256: 60392fe44932cf4153e732dfec0be0b667278cd3783862288801dbbf4a946474
+    - bytes: 162335
+      downloaded_at: '2026-12-05T04:55:43+00:00'
+      path: era5/2017/09/01/era5_mumbai_201709.json
+      region: mumbai
+      sha256: 1ea86d6693e7117ab682d20e8ee8b673576acf3b5f7fdf37c58a1b53d44d71be
+    - bytes: 1529757
+      downloaded_at: '2026-12-05T04:58:30+00:00'
+      path: era5/2017/09/01/era5_uttarakhand_alaknanda_201709.json
+      region: uttarakhand_alaknanda
+      sha256: 21d3e74a5c74c7140e4a54173c24539dc057288e678b33e13f6f3e1bc8c7ddfa
+    - bytes: 167596
+      downloaded_at: '2026-12-05T05:02:11+00:00'
+      path: era5/2017/10/01/era5_mumbai_201710.json
+      region: mumbai
+      sha256: be74000da0d4fb1b3b9e19acf9c557e8238b84dc8ef51906a1ed76cc9994f6c5
+    - bytes: 1585786
+      downloaded_at: '2026-12-05T05:05:17+00:00'
+      path: era5/2017/10/01/era5_uttarakhand_alaknanda_201710.json
+      region: uttarakhand_alaknanda
+      sha256: 69746a97af14964dba7d6bff1f3fcf8937a2436f506c5af7ea26b9fe2c2b4991
+    - bytes: 162264
+      downloaded_at: '2026-12-05T05:02:12+00:00'
+      path: era5/2017/11/01/era5_mumbai_201711.json
+      region: mumbai
+      sha256: 23294b3042990cba7e22f1e34aa79f703440e9ff3e416a32f68810755fd2aeef
+    - bytes: 1544104
+      downloaded_at: '2026-12-05T05:05:21+00:00'
+      path: era5/2017/11/01/era5_uttarakhand_alaknanda_201711.json
+      region: uttarakhand_alaknanda
+      sha256: ccd95091a4a2be3ec219c67c01d6d68eaa3023f04b0890d940f433b2eaf35e9a
+    - bytes: 167590
+      downloaded_at: '2026-12-05T05:02:13+00:00'
+      path: era5/2017/12/01/era5_mumbai_201712.json
+      region: mumbai
+      sha256: bf5e1f8ccd4020bfbf207428ab25f128c740bcdd7b9b4d7fce53e913f50de86b
+    - bytes: 1600018
+      downloaded_at: '2026-12-05T05:05:24+00:00'
+      path: era5/2017/12/01/era5_uttarakhand_alaknanda_201712.json
+      region: uttarakhand_alaknanda
+      sha256: 171ce9c7637f63e017df5a1f7c76a313326d34217e25971f2ca1f34fcc7c2307
+    - bytes: 167588
+      downloaded_at: '2026-12-05T05:02:14+00:00'
+      path: era5/2018/01/01/era5_mumbai_201801.json
+      region: mumbai
+      sha256: 4db574cce50ac3bb9da660cb7308dc2085c9fa78559ac9f21ddcbef8b6185b2c
+    - bytes: 1598759
+      downloaded_at: '2026-12-05T05:05:33+00:00'
+      path: era5/2018/01/01/era5_uttarakhand_alaknanda_201801.json
+      region: uttarakhand_alaknanda
+      sha256: 322409dc43020e299d1f9feb4e2b8bccb58c34e948e1c938aa8cb32d860d8766
+    - bytes: 151619
+      downloaded_at: '2026-12-05T05:02:15+00:00'
+      path: era5/2018/02/01/era5_mumbai_201802.json
+      region: mumbai
+      sha256: 35026bca1d3fe0d0cf3d54c04d9799e5a46e5c009e6930466708d29fb2bbbbab
+    - bytes: 1448360
+      downloaded_at: '2026-12-05T05:05:36+00:00'
+      path: era5/2018/02/01/era5_uttarakhand_alaknanda_201802.json
+      region: uttarakhand_alaknanda
+      sha256: d93dfebdabf7394bc3aed52ceb832761b8fc06c78cc9426e88c6920ff2a8a854
+    - bytes: 167605
+      downloaded_at: '2026-12-05T05:02:16+00:00'
+      path: era5/2018/03/01/era5_mumbai_201803.json
+      region: mumbai
+      sha256: 024f98b6d3de810838563a980ab6a62e8d97a787f0789ee370286ac5cca0813c
+    - bytes: 1600384
+      downloaded_at: '2026-12-05T05:05:40+00:00'
+      path: era5/2018/03/01/era5_uttarakhand_alaknanda_201803.json
+      region: uttarakhand_alaknanda
+      sha256: 0c2155342ca98f4087448d2684148bb17277449779f858c09f70e431ac6e640d
+    - bytes: 162262
+      downloaded_at: '2026-12-05T05:02:17+00:00'
+      path: era5/2018/04/01/era5_mumbai_201804.json
+      region: mumbai
+      sha256: 16222735fd2e52d8db09f9edf771e06111a79a4c1f43a356c8315d32234c0e48
+    - bytes: 1543563
+      downloaded_at: '2026-12-05T05:05:43+00:00'
+      path: era5/2018/04/01/era5_uttarakhand_alaknanda_201804.json
+      region: uttarakhand_alaknanda
+      sha256: 426014851eb265a2c031cc183e1ee5927da8b472b7a60b58d3771f0fa90a9b45
+    - bytes: 167591
+      downloaded_at: '2026-12-05T05:02:18+00:00'
+      path: era5/2018/05/01/era5_mumbai_201805.json
+      region: mumbai
+      sha256: 1e31bed209adc3b7068fbaae9dd69444e15c22cfacddd5cdf6bd5f579761814c
+    - bytes: 1590496
+      downloaded_at: '2026-12-05T05:05:47+00:00'
+      path: era5/2018/05/01/era5_uttarakhand_alaknanda_201805.json
+      region: uttarakhand_alaknanda
+      sha256: 9d0d8d39a19a7e66520481f0c9c220937732ff4052b30d4750787acd816c62c4
+    - bytes: 162260
+      downloaded_at: '2026-12-05T04:55:52+00:00'
+      path: era5/2018/06/01/era5_mumbai_201806.json
+      region: mumbai
+      sha256: b818f94960df0e5df2ff321bc54ff4c4241ace580530f1456ab9a681339d944a
+    - bytes: 1531027
+      downloaded_at: '2026-12-05T04:58:43+00:00'
+      path: era5/2018/06/01/era5_uttarakhand_alaknanda_201806.json
+      region: uttarakhand_alaknanda
+      sha256: 02d882c64d62d92d6eb5035c8c90faaeade9ad76a29c90cd182fbaf60c7a5610
+    - bytes: 167589
+      downloaded_at: '2026-12-05T04:55:53+00:00'
+      path: era5/2018/07/01/era5_mumbai_201807.json
+      region: mumbai
+      sha256: a4bb31232c3daf851fca3beb1a3742d00414829d583a1ea1e6265d20ced0f1c6
+    - bytes: 1577519
+      downloaded_at: '2026-12-05T04:58:46+00:00'
+      path: era5/2018/07/01/era5_uttarakhand_alaknanda_201807.json
+      region: uttarakhand_alaknanda
+      sha256: 979d980394d731c21b71f80f573d098f6551e5b375f6487ac16e448d0e5d0528
+    - bytes: 167592
+      downloaded_at: '2026-12-05T04:55:54+00:00'
+      path: era5/2018/08/01/era5_mumbai_201808.json
+      region: mumbai
+      sha256: ba4c8b0b17184daac6e370f2b756416866be9c1d450f51dcf14bca0dad6197f0
+    - bytes: 1576485
+      downloaded_at: '2026-12-05T04:58:49+00:00'
+      path: era5/2018/08/01/era5_uttarakhand_alaknanda_201808.json
+      region: uttarakhand_alaknanda
+      sha256: 96a2add23121b99f52a44a5082ef3939b61b4b85d7f983da741f35f5dee14541
+    - bytes: 162263
+      downloaded_at: '2026-12-05T04:55:55+00:00'
+      path: era5/2018/09/01/era5_mumbai_201809.json
+      region: mumbai
+      sha256: 2ccdba677f3199b168ed7bb62122d4b3f2943ede7a420fef49e2aa861c4bba92
+    - bytes: 1530792
+      downloaded_at: '2026-12-05T04:58:52+00:00'
+      path: era5/2018/09/01/era5_uttarakhand_alaknanda_201809.json
+      region: uttarakhand_alaknanda
+      sha256: f55fcb2cb99855764050e44b58b3424b542f1d51d5fc8a6b45ada81ccb570f6f
+    - bytes: 167598
+      downloaded_at: '2026-12-05T05:02:21+00:00'
+      path: era5/2018/10/01/era5_mumbai_201810.json
+      region: mumbai
+      sha256: fe82261a8e5da1dc6f09d1e8f1b68d9c1b25567d575abdf98dc0a5fc290acdc5
+    - bytes: 1593096
+      downloaded_at: '2026-12-05T05:06:00+00:00'
+      path: era5/2018/10/01/era5_uttarakhand_alaknanda_201810.json
+      region: uttarakhand_alaknanda
+      sha256: da1f341c3778d7dca80d671069a93b89b0edf00bad40bcdd3e765ed0cbf719df
+    - bytes: 162270
+      downloaded_at: '2026-12-05T05:02:21+00:00'
+      path: era5/2018/11/01/era5_mumbai_201811.json
+      region: mumbai
+      sha256: 60c5f201e353a9b348f74d78785d1eb21b6648b860ce8a73f5005e3d4192a896
+    - bytes: 1546336
+      downloaded_at: '2026-12-05T05:06:03+00:00'
+      path: era5/2018/11/01/era5_uttarakhand_alaknanda_201811.json
+      region: uttarakhand_alaknanda
+      sha256: 4b9bc2366b7c31bb7737b83e85b7c461654c7721cfc6c6dc66d80a0f12d2f98d
+    - bytes: 167589
+      downloaded_at: '2026-12-05T05:02:22+00:00'
+      path: era5/2018/12/01/era5_mumbai_201812.json
+      region: mumbai
+      sha256: 586346ec9a6295e01075307029381e78c24bc19015fb902375c7d3925d100c71
+    - bytes: 1600065
+      downloaded_at: '2026-12-05T05:06:06+00:00'
+      path: era5/2018/12/01/era5_uttarakhand_alaknanda_201812.json
+      region: uttarakhand_alaknanda
+      sha256: 0c8fa6d1fffbe12676a06e391e6e35eefd729ffdb905bdee340f80d4ae34f5a8
+    - bytes: 167589
+      downloaded_at: '2026-12-05T05:02:23+00:00'
+      path: era5/2019/01/01/era5_mumbai_201901.json
+      region: mumbai
+      sha256: 03b678ea59911fc33a51d83d5f465234f13ef18788ebc474dfe6748ed41ac5d7
+    - bytes: 1602390
+      downloaded_at: '2026-12-05T05:06:10+00:00'
+      path: era5/2019/01/01/era5_uttarakhand_alaknanda_201901.json
+      region: uttarakhand_alaknanda
+      sha256: 302d26dd2ff9e8c1584111455d2652956c1e1c72bff0b47c07ab720d4c2a9f2d
+    - bytes: 151607
+      downloaded_at: '2026-12-05T05:02:24+00:00'
+      path: era5/2019/02/01/era5_mumbai_201902.json
+      region: mumbai
+      sha256: 936615df5e586e5895a296df395dfc75be1bd28e540616366a0bb76ea47ea1ae
+    - bytes: 1447681
+      downloaded_at: '2026-12-05T05:06:13+00:00'
+      path: era5/2019/02/01/era5_uttarakhand_alaknanda_201902.json
+      region: uttarakhand_alaknanda
+      sha256: 390727afc7724ed45037f1a72212e7ee04acfcda8f699dad5a3414c1e1fc0bb7
+    - bytes: 167586
+      downloaded_at: '2026-12-05T05:02:25+00:00'
+      path: era5/2019/03/01/era5_mumbai_201903.json
+      region: mumbai
+      sha256: 4e8465029582b510158977644dc5f102accba7c3985ae270fff7136a4b71a9c6
+    - bytes: 162262
+      downloaded_at: '2026-12-05T05:02:26+00:00'
+      path: era5/2019/04/01/era5_mumbai_201904.json
+      region: mumbai
+      sha256: e93eab2420a479d9363cd1d675f8b7559bcbc45a478ca62b3db907b35f924afb
+    - bytes: 167590
+      downloaded_at: '2026-12-05T05:02:27+00:00'
+      path: era5/2019/05/01/era5_mumbai_201905.json
+      region: mumbai
+      sha256: 697f38627fea973cf25ad06bc53b21065aa7fad88576e4ecf66b8bec3bfb408a
+    - bytes: 162261
+      downloaded_at: '2026-12-05T04:56:05+00:00'
+      path: era5/2019/06/01/era5_mumbai_201906.json
+      region: mumbai
+      sha256: b250a9652259d069458651992a7b901c31c642092f317d2a50abf366d56d1223
+    - bytes: 1535469
+      downloaded_at: '2026-12-05T04:59:05+00:00'
+      path: era5/2019/06/01/era5_uttarakhand_alaknanda_201906.json
+      region: uttarakhand_alaknanda
+      sha256: ec04de1cd29f200e035cb1c8967435dd59e779de12b1a4f699bddb0a02756fcb
+    - bytes: 167591
+      downloaded_at: '2026-12-05T04:56:06+00:00'
+      path: era5/2019/07/01/era5_mumbai_201907.json
+      region: mumbai
+      sha256: 3db369e45e174a63449daf71cae09e15a3e474dd90cf270111a6dec0f44ee63e
+    - bytes: 1578751
+      downloaded_at: '2026-12-05T04:59:08+00:00'
+      path: era5/2019/07/01/era5_uttarakhand_alaknanda_201907.json
+      region: uttarakhand_alaknanda
+      sha256: 6d216eaed7982f51f66dabb0029f7d168eb5b7a7642370799d9c84ac611bf03b
+    - bytes: 167616
+      downloaded_at: '2026-12-05T04:56:07+00:00'
+      path: era5/2019/08/01/era5_mumbai_201908.json
+      region: mumbai
+      sha256: 73e56cd66a8faec53824bfd6a1419a5fe05eb7365bd81b89d34b0f0915a3ee31
+    - bytes: 1577438
+      downloaded_at: '2026-12-05T04:59:11+00:00'
+      path: era5/2019/08/01/era5_uttarakhand_alaknanda_201908.json
+      region: uttarakhand_alaknanda
+      sha256: bf190593ff1df0004db8445360dfedb2803acb07ea59ce65f5ee2187a9bceea9
+    - bytes: 162262
+      downloaded_at: '2026-12-05T04:56:08+00:00'
+      path: era5/2019/09/01/era5_mumbai_201909.json
+      region: mumbai
+      sha256: 59bbd39acb2eaf6c8326a8b4b04aaa5c5f7838dcbc656de20f5a5983e0d04155
+    - bytes: 1528465
+      downloaded_at: '2026-12-05T04:59:15+00:00'
+      path: era5/2019/09/01/era5_uttarakhand_alaknanda_201909.json
+      region: uttarakhand_alaknanda
+      sha256: 33f09d1a99e561a06b5af04bcafde7a92360b6378d0d0a50b4aaecc1593b16b5
+    - bytes: 167588
+      downloaded_at: '2026-12-05T05:02:29+00:00'
+      path: era5/2019/10/01/era5_mumbai_201910.json
+      region: mumbai
+      sha256: af65706626238ee19628d8860d92d3c9220127bb135aeb1090a741a543c399d3
+    - bytes: 162264
+      downloaded_at: '2026-12-05T05:02:30+00:00'
+      path: era5/2019/11/01/era5_mumbai_201911.json
+      region: mumbai
+      sha256: 8d1123d8ef9a152c858e07ebcb66ca0fb86c9dbf0a29c9559f2d055536ebedbd
+    - bytes: 167592
+      downloaded_at: '2026-12-05T05:02:31+00:00'
+      path: era5/2019/12/01/era5_mumbai_201912.json
+      region: mumbai
+      sha256: 7eba77f2523e6d95cc7a6e3e0a9d8c7641175363c042ac24ba05642cfb446383
+    - bytes: 167592
+      downloaded_at: '2026-12-05T05:02:32+00:00'
+      path: era5/2020/01/01/era5_mumbai_202001.json
+      region: mumbai
+      sha256: e8be88c06c75008155f15f532d40faccc184d947da25d6c309ee0b307c5c0f30
+    - bytes: 156952
+      downloaded_at: '2026-12-05T05:02:33+00:00'
+      path: era5/2020/02/01/era5_mumbai_202002.json
+      region: mumbai
+      sha256: bc6ae7e3df969c337a7c9e5980ad81ebd4e5ec5213fda230e38b6918234b003b
+    - bytes: 167595
+      downloaded_at: '2026-12-05T05:02:34+00:00'
+      path: era5/2020/03/01/era5_mumbai_202003.json
+      region: mumbai
+      sha256: 73d7b6e25f0a80fd5ee84a029b4d430cbbaefa3dc6d44fbcdaafc464807e38dd
+    - bytes: 162262
+      downloaded_at: '2026-12-05T05:02:35+00:00'
+      path: era5/2020/04/01/era5_mumbai_202004.json
+      region: mumbai
+      sha256: 54388799dd1599e69bcf203054fd8eee831d111b216c3b3a1a329dc7b7e24a82
+    - bytes: 167590
+      downloaded_at: '2026-12-05T05:02:36+00:00'
+      path: era5/2020/05/01/era5_mumbai_202005.json
+      region: mumbai
+      sha256: d104b37e1876e77b472eaee2c71c657b9db7246b27e14f5d5a0718118ce5ce18
+    - bytes: 162315
+      downloaded_at: '2026-12-05T04:56:18+00:00'
+      path: era5/2020/06/01/era5_mumbai_202006.json
+      region: mumbai
+      sha256: 811a811fa19d02679e6178f2b29f3a774568e6917bd27b86dd8cba92de6bd355
+    - bytes: 1531084
+      downloaded_at: '2026-12-05T04:59:27+00:00'
+      path: era5/2020/06/01/era5_uttarakhand_alaknanda_202006.json
+      region: uttarakhand_alaknanda
+      sha256: 2b774763ebb6100e660ec35e35d2deb650bdd5d4690bd1c2b7af236ae867eb75
+    - bytes: 167639
+      downloaded_at: '2026-12-05T04:56:19+00:00'
+      path: era5/2020/07/01/era5_mumbai_202007.json
+      region: mumbai
+      sha256: 99abe03372ec0ce6d0d49458cdbc869d7373bfd1f9f6f4c820819c68defdcb45
+    - bytes: 1578043
+      downloaded_at: '2026-12-05T04:59:30+00:00'
+      path: era5/2020/07/01/era5_uttarakhand_alaknanda_202007.json
+      region: uttarakhand_alaknanda
+      sha256: 032bc1fbf0c25013c3dd1703b47ed24b9544adfa5b6d44464902b712b5867d0b
+    - bytes: 167715
+      downloaded_at: '2026-12-05T04:56:20+00:00'
+      path: era5/2020/08/01/era5_mumbai_202008.json
+      region: mumbai
+      sha256: 6293d2eeeea6a526f5e1b42992a0e13d0eaf0682c34b7f2c1857a841eccfbcef
+    - bytes: 1577389
+      downloaded_at: '2026-12-05T04:59:33+00:00'
+      path: era5/2020/08/01/era5_uttarakhand_alaknanda_202008.json
+      region: uttarakhand_alaknanda
+      sha256: 23c95f92c9e7d20690ce454ba145456c08aa9f0b5bddf2585635d2b2fd7a3d21
+    - bytes: 162314
+      downloaded_at: '2026-12-05T04:56:21+00:00'
+      path: era5/2020/09/01/era5_mumbai_202009.json
+      region: mumbai
+      sha256: 5e7dfe705cffdd69e3ee9c32717c54b14be8ab5d3e76fcacc61d27904cf0b30e
+    - bytes: 1528772
+      downloaded_at: '2026-12-05T04:59:37+00:00'
+      path: era5/2020/09/01/era5_uttarakhand_alaknanda_202009.json
+      region: uttarakhand_alaknanda
+      sha256: 57815efee1dfedd13a7b6b3d7583d038e03023cf2545b2c71d5be6ecd722b986
+    - bytes: 167604
+      downloaded_at: '2026-12-05T05:02:38+00:00'
+      path: era5/2020/10/01/era5_mumbai_202010.json
+      region: mumbai
+      sha256: 3d2aac49378c1545e4ea258c58ed2aa8e7b56dbd409188860e573cc48b9fcd67
+    - bytes: 162263
+      downloaded_at: '2026-12-05T05:02:39+00:00'
+      path: era5/2020/11/01/era5_mumbai_202011.json
+      region: mumbai
+      sha256: 4880843e2cd1e742bf685adbc28c20e21efadcf5025aa0f7ed951367ad3af0b8
+    - bytes: 167592
+      downloaded_at: '2026-12-05T05:02:40+00:00'
+      path: era5/2020/12/01/era5_mumbai_202012.json
+      region: mumbai
+      sha256: f248304f8e73a61931e46050794c507c05bc50d09825ab99fb4c77ba3419c43b
+    - bytes: 167591
+      downloaded_at: '2026-12-05T05:02:41+00:00'
+      path: era5/2021/01/01/era5_mumbai_202101.json
+      region: mumbai
+      sha256: d5af4bce1b4619f7473581d705d46f31e9afdf056b10aa146cb8ec472e429b21
+    - bytes: 151600
+      downloaded_at: '2026-12-05T05:02:42+00:00'
+      path: era5/2021/02/01/era5_mumbai_202102.json
+      region: mumbai
+      sha256: d85fb012ec7e65179eee2e56e4a9f36170a5e9fd9a742b1d58c558e3af50870d
+    - bytes: 167600
+      downloaded_at: '2026-12-05T05:02:43+00:00'
+      path: era5/2021/03/01/era5_mumbai_202103.json
+      region: mumbai
+      sha256: 2ddefffc6edca34fba5fcec1767347cf32e5f0512287315fb836d8024458b966
+    - bytes: 162264
+      downloaded_at: '2026-12-05T05:02:43+00:00'
+      path: era5/2021/04/01/era5_mumbai_202104.json
+      region: mumbai
+      sha256: 362f83806204d43b5ca5e22d6b28dca5ad1fa3f16d5520960002bd6b2d986037
+    - bytes: 167718
+      downloaded_at: '2026-12-05T05:02:44+00:00'
+      path: era5/2021/05/01/era5_mumbai_202105.json
+      region: mumbai
+      sha256: bc757e303e1696678178ccc031ed7bdb84374ba19fd82e579adec53d7122c9a9
+    - bytes: 162261
+      downloaded_at: '2026-12-05T04:56:31+00:00'
+      path: era5/2021/06/01/era5_mumbai_202106.json
+      region: mumbai
+      sha256: ecda27f3449d18b8d8e9da3ef7bd10e1c76e79ed0d50858c6264b85d14808e21
+    - bytes: 1533355
+      downloaded_at: '2026-12-05T04:59:49+00:00'
+      path: era5/2021/06/01/era5_uttarakhand_alaknanda_202106.json
+      region: uttarakhand_alaknanda
+      sha256: 1a25242babe5c95370fca11b9beb6929bb9ad8d3b71c2ad1c3a13bc45cc5a7f5
+    - bytes: 167591
+      downloaded_at: '2026-12-05T04:56:32+00:00'
+      path: era5/2021/07/01/era5_mumbai_202107.json
+      region: mumbai
+      sha256: 4288ae7cf1d4f6053f9f328dc1d78b02138eaa17a4a34b5b1fe65a19050f5029
+    - bytes: 1580112
+      downloaded_at: '2026-12-05T04:59:52+00:00'
+      path: era5/2021/07/01/era5_uttarakhand_alaknanda_202107.json
+      region: uttarakhand_alaknanda
+      sha256: 2273ea5768a75f1b6dba282e9207e2f8f246428c043f004f5d51a92b7d375990
+    - bytes: 167590
+      downloaded_at: '2026-12-05T04:56:32+00:00'
+      path: era5/2021/08/01/era5_mumbai_202108.json
+      region: mumbai
+      sha256: 6f214445bd73d36e98d4fe0f2388492875aa3620690ec479d0d8ac3841448248
+    - bytes: 1578230
+      downloaded_at: '2026-12-05T04:59:56+00:00'
+      path: era5/2021/08/01/era5_uttarakhand_alaknanda_202108.json
+      region: uttarakhand_alaknanda
+      sha256: b7c6259bd37879be8af4902d4b7071c69a8655571660fff23d4e1c3e4c5597bc
+    - bytes: 162263
+      downloaded_at: '2026-12-05T04:56:33+00:00'
+      path: era5/2021/09/01/era5_mumbai_202109.json
+      region: mumbai
+      sha256: 2d9d263612c6403488c902397998cb4d98422aa018319d9aa5eea156f4f5d064
+    - bytes: 1528342
+      downloaded_at: '2026-12-05T04:59:59+00:00'
+      path: era5/2021/09/01/era5_uttarakhand_alaknanda_202109.json
+      region: uttarakhand_alaknanda
+      sha256: 3831c945f9210565fb56cf0cd77dcd5b93dcc67696227ba5417d9f469fc7fea3
+    - bytes: 167590
+      downloaded_at: '2026-12-05T05:02:47+00:00'
+      path: era5/2021/10/01/era5_mumbai_202110.json
+      region: mumbai
+      sha256: 61adcc4c46411c520f173b019d5677da341b2ec594be19eb610b518d57406dbf
+    - bytes: 162264
+      downloaded_at: '2026-12-05T05:02:48+00:00'
+      path: era5/2021/11/01/era5_mumbai_202111.json
+      region: mumbai
+      sha256: 7ce1992ce6ef729f4d39aeafbf1543afda99e79be19b6ab07a78abc0ff3f679a
+    - bytes: 167591
+      downloaded_at: '2026-12-05T05:02:49+00:00'
+      path: era5/2021/12/01/era5_mumbai_202112.json
+      region: mumbai
+      sha256: 0e6b9f3aa16df990afebff5e504219cc1e2ed3e65030737c71f0a903980bdd04
+    - bytes: 167592
+      downloaded_at: '2026-12-05T05:02:49+00:00'
+      path: era5/2022/01/01/era5_mumbai_202201.json
+      region: mumbai
+      sha256: 56178e2be5363c0292f914dd8ce4a754c054d11ffce14f440d883ac8e954fc64
+    - bytes: 151614
+      downloaded_at: '2026-12-05T05:02:50+00:00'
+      path: era5/2022/02/01/era5_mumbai_202202.json
+      region: mumbai
+      sha256: ea4383ec72973ff289b55f7c132377728402af10f5163351026d22641c458dd5
+    - bytes: 167597
+      downloaded_at: '2026-12-05T05:02:51+00:00'
+      path: era5/2022/03/01/era5_mumbai_202203.json
+      region: mumbai
+      sha256: 62ad31b8c835666ba501d1ade421118882c1791f189b1af53379b8cab0af2e70
+    - bytes: 162263
+      downloaded_at: '2026-12-05T05:02:52+00:00'
+      path: era5/2022/04/01/era5_mumbai_202204.json
+      region: mumbai
+      sha256: cb5f159af0b1a9f7d98d9780f2856addbbf0b89cc4dbfd8172f6c339cfaccb7a
+    - bytes: 167591
+      downloaded_at: '2026-12-05T05:02:53+00:00'
+      path: era5/2022/05/01/era5_mumbai_202205.json
+      region: mumbai
+      sha256: e4d08b42d03414f4abfd08ca79d37292f9305b94e879d09401e5925c783cb3a0
+    - bytes: 162261
+      downloaded_at: '2026-12-05T04:56:44+00:00'
+      path: era5/2022/06/01/era5_mumbai_202206.json
+      region: mumbai
+      sha256: daec0c26f27543bab6e16291295f45df1e24215acd434b2f348a8c31cdf0ea26
+    - bytes: 1531974
+      downloaded_at: '2026-12-05T05:00:12+00:00'
+      path: era5/2022/06/01/era5_uttarakhand_alaknanda_202206.json
+      region: uttarakhand_alaknanda
+      sha256: 17ab3bea1a70dc51e12f3e7dc59ec9a51b4eaf3d63920109092edd4ce5d1765b
+    - bytes: 167590
+      downloaded_at: '2026-12-05T04:56:45+00:00'
+      path: era5/2022/07/01/era5_mumbai_202207.json
+      region: mumbai
+      sha256: 093cc128485571b1b0eb39690f7813024d2f3ab830f17bed85ed4cefeddcd1a4
+    - bytes: 1578609
+      downloaded_at: '2026-12-05T05:00:16+00:00'
+      path: era5/2022/07/01/era5_uttarakhand_alaknanda_202207.json
+      region: uttarakhand_alaknanda
+      sha256: b586c8fe633461e8f6a4ff82f064a9f173120c59fbd599f440ecf2c289489409
+    - bytes: 167676
+      downloaded_at: '2026-12-05T04:56:46+00:00'
+      path: era5/2022/08/01/era5_mumbai_202208.json
+      region: mumbai
+      sha256: baadf9a4043e5eaa07f6ae2cff28a21ac898a37d4b83dbbd9d84aafb86cecee7
+    - bytes: 1578153
+      downloaded_at: '2026-12-05T05:00:19+00:00'
+      path: era5/2022/08/01/era5_uttarakhand_alaknanda_202208.json
+      region: uttarakhand_alaknanda
+      sha256: 43ec9a284a519e4c4aae3f9ed0e54aafeac2fbd9831531c6176dcfa4c5189021
+    - bytes: 162263
+      downloaded_at: '2026-12-05T04:56:47+00:00'
+      path: era5/2022/09/01/era5_mumbai_202209.json
+      region: mumbai
+      sha256: 145a288acb89bb9c8c52411bda9fde8088c1196cba7849f198f295a569e6c19b
+    - bytes: 1529674
+      downloaded_at: '2026-12-05T05:00:22+00:00'
+      path: era5/2022/09/01/era5_uttarakhand_alaknanda_202209.json
+      region: uttarakhand_alaknanda
+      sha256: 5713564cdbb07021daae8fac7d5364ccc27a4326ad12e81e5efc7c08fe3df65c
+    - bytes: 167598
+      downloaded_at: '2026-12-05T05:02:55+00:00'
+      path: era5/2022/10/01/era5_mumbai_202210.json
+      region: mumbai
+      sha256: 00f90b0998f2773008f23ea6e2d688a93a77980d16f9af27186512d97646ee4c
+    - bytes: 162263
+      downloaded_at: '2026-12-05T05:02:56+00:00'
+      path: era5/2022/11/01/era5_mumbai_202211.json
+      region: mumbai
+      sha256: 518caa29f0811ad564ca5a27ecf3fd31cfcbe5706c1fb20183c90e452cfc7382
+    - bytes: 167590
+      downloaded_at: '2026-12-05T05:02:57+00:00'
+      path: era5/2022/12/01/era5_mumbai_202212.json
+      region: mumbai
+      sha256: 0f165e7442b68beab6926832f9d96447c196aa0f2afdd689ec71d0873fe783c2
+    - bytes: 167592
+      downloaded_at: '2026-12-05T05:02:58+00:00'
+      path: era5/2023/01/01/era5_mumbai_202301.json
+      region: mumbai
+      sha256: e26fc9cb9d5d5f1db037af6e828501a8ca9eaf3a40d42e29bb7fde41ddae5cda
+    - bytes: 151606
+      downloaded_at: '2026-12-05T05:02:59+00:00'
+      path: era5/2023/02/01/era5_mumbai_202302.json
+      region: mumbai
+      sha256: e87041560db70190584046f2058ffac393556b131539f42d82dbeb30778041aa
+    - bytes: 167591
+      downloaded_at: '2026-12-05T05:03:00+00:00'
+      path: era5/2023/03/01/era5_mumbai_202303.json
+      region: mumbai
+      sha256: 324feca3b6da3cc4c45e036a3f163a6834ca66bedbde6c1b16905075df4b6fd6
+    - bytes: 162263
+      downloaded_at: '2026-12-05T05:03:01+00:00'
+      path: era5/2023/04/01/era5_mumbai_202304.json
+      region: mumbai
+      sha256: f11ab21e724a2b70b70dd093a00112723e74975406f4018eb72e0787e1df66e2
+    - bytes: 167585
+      downloaded_at: '2026-12-05T05:03:02+00:00'
+      path: era5/2023/05/01/era5_mumbai_202305.json
+      region: mumbai
+      sha256: acef49e50ecb6e981e5714d644fe95b9f3e738f59530a41785ce5ce734a5f3b1
+    - bytes: 162271
+      downloaded_at: '2026-12-05T04:56:56+00:00'
+      path: era5/2023/06/01/era5_mumbai_202306.json
+      region: mumbai
+      sha256: 40eb91031b9e5b38ec2ef2cae725c6aa5ca5b546a9bcfc99993df845927e0419
+    - bytes: 1533448
+      downloaded_at: '2026-12-05T05:00:35+00:00'
+      path: era5/2023/06/01/era5_uttarakhand_alaknanda_202306.json
+      region: uttarakhand_alaknanda
+      sha256: 9865963049d7d02d10173c4a74457d629f6fe34d8434702bfe41aed48427496f
+    - bytes: 167592
+      downloaded_at: '2026-12-05T04:56:57+00:00'
+      path: era5/2023/07/01/era5_mumbai_202307.json
+      region: mumbai
+      sha256: e37425a18d5580769f1da0ddecb3d17413fc6dcdb9ed1f3b3ddd592a55240d27
+    - bytes: 1578302
+      downloaded_at: '2026-12-05T05:00:38+00:00'
+      path: era5/2023/07/01/era5_uttarakhand_alaknanda_202307.json
+      region: uttarakhand_alaknanda
+      sha256: 3c7c4864c4d343ae756b47f440b720cbb9d1dcae7b6da5a1543c1c05a4dadc37
+    - bytes: 167586
+      downloaded_at: '2026-12-05T04:56:58+00:00'
+      path: era5/2023/08/01/era5_mumbai_202308.json
+      region: mumbai
+      sha256: 0cb67d3dc4f903eaca3d93a9f423f3b42d091289bf2c58aee573162fe8aede19
+    - bytes: 1578462
+      downloaded_at: '2026-12-05T05:00:41+00:00'
+      path: era5/2023/08/01/era5_uttarakhand_alaknanda_202308.json
+      region: uttarakhand_alaknanda
+      sha256: 731633815da20753e303ccb8a3a12d3335ecb248b98006abb075c25740f7f0d6
+    - bytes: 162268
+      downloaded_at: '2026-12-05T04:56:59+00:00'
+      path: era5/2023/09/01/era5_mumbai_202309.json
+      region: mumbai
+      sha256: d0221d5b5a16603c608d895accd3007dd9b4b87ffade29a1c151220124b3e4b3
+    - bytes: 1529598
+      downloaded_at: '2026-12-05T05:00:45+00:00'
+      path: era5/2023/09/01/era5_uttarakhand_alaknanda_202309.json
+      region: uttarakhand_alaknanda
+      sha256: e016885b86e8c376c1020c19baf0071dbeb77679523b590c82b58fe80fdccada
+    - bytes: 167589
+      downloaded_at: '2026-12-05T05:03:04+00:00'
+      path: era5/2023/10/01/era5_mumbai_202310.json
+      region: mumbai
+      sha256: 9891b8dbe93faeaffda46563c397a73508e3fcd6d938675db2d07e5da6b231c8
+    - bytes: 162266
+      downloaded_at: '2026-12-05T05:03:05+00:00'
+      path: era5/2023/11/01/era5_mumbai_202311.json
+      region: mumbai
+      sha256: df629568433def7428cdcf29ef007822034bd443793d2c7c7e95426e019759fb
+    - bytes: 167592
+      downloaded_at: '2026-12-05T05:03:06+00:00'
+      path: era5/2023/12/01/era5_mumbai_202312.json
+      region: mumbai
+      sha256: ee9343794c13649d01a15f1b3aa8a09e56a987456f8ca192ccdcf011150c349f
+    - bytes: 167593
+      downloaded_at: '2026-12-05T05:03:07+00:00'
+      path: era5/2024/01/01/era5_mumbai_202401.json
+      region: mumbai
+      sha256: 8910fbbfcc05d74086afd1d05821b58c110651d68d337298aa80dd86a57e8bdf
+    - bytes: 156934
+      downloaded_at: '2026-12-05T05:03:08+00:00'
+      path: era5/2024/02/01/era5_mumbai_202402.json
+      region: mumbai
+      sha256: 5543042d25a1ea46402171f945be6b0ed5afc34aece93272895b2f1ff79a7c38
+    - bytes: 167593
+      downloaded_at: '2026-12-05T05:03:09+00:00'
+      path: era5/2024/03/01/era5_mumbai_202403.json
+      region: mumbai
+      sha256: dc78a948d327075be7eeecb20d7954617843923f276b2cbb127586f3c47b7a8d
+    - bytes: 162263
+      downloaded_at: '2026-12-05T05:03:10+00:00'
+      path: era5/2024/04/01/era5_mumbai_202404.json
+      region: mumbai
+      sha256: 2072d84aae0edc8d6430c6f599e86bb7529a9cf91ada692271f7bcb1b7fbea66
+    - bytes: 167594
+      downloaded_at: '2026-12-05T05:03:11+00:00'
+      path: era5/2024/05/01/era5_mumbai_202405.json
+      region: mumbai
+      sha256: cad5a8d224844b2a4393910f6029c1cb2c18535122bcd4521320b0c41b4a33fd
+    - bytes: 162264
+      downloaded_at: '2026-12-05T04:57:08+00:00'
+      path: era5/2024/06/01/era5_mumbai_202406.json
+      region: mumbai
+      sha256: 44729c427b15193f64c37e5f522769f902add2d9c9cdf82f809866cd05ba38fb
+    - bytes: 1531355
+      downloaded_at: '2026-12-05T05:00:58+00:00'
+      path: era5/2024/06/01/era5_uttarakhand_alaknanda_202406.json
+      region: uttarakhand_alaknanda
+      sha256: b317fa750412122513df0bb9472b7ee17dc189995f041ab704186251057091bc
+    - bytes: 167590
+      downloaded_at: '2026-12-05T04:57:09+00:00'
+      path: era5/2024/07/01/era5_mumbai_202407.json
+      region: mumbai
+      sha256: 1e8ee53ebbf76961d623a540d70168dc395f76472e885f1c976bc0cbbd4891ad
+    - bytes: 1579542
+      downloaded_at: '2026-12-05T04:54:45+00:00'
+      path: era5/2024/07/01/era5_uttarakhand_alaknanda_202407.json
+      region: uttarakhand_alaknanda
+      sha256: 75b12bf3a9de1ead96b8aaae72937ef1fb950e9d754c8da4d02fd1e4c4d6b129
+    - bytes: 167600
+      downloaded_at: '2026-12-05T04:57:10+00:00'
+      path: era5/2024/08/01/era5_mumbai_202408.json
+      region: mumbai
+      sha256: ff3d20f02ba42e1dd51fdcf9c58f5753476226c1b668e206771489528f6c219c
+    - bytes: 1578123
+      downloaded_at: '2026-12-05T05:01:03+00:00'
+      path: era5/2024/08/01/era5_uttarakhand_alaknanda_202408.json
+      region: uttarakhand_alaknanda
+      sha256: f0f4fe65fe5c0e7ca9e10151700cec881fbb6ce5c8be85ad1df7eff249feace8
+    - bytes: 162272
+      downloaded_at: '2026-12-05T04:57:11+00:00'
+      path: era5/2024/09/01/era5_mumbai_202409.json
+      region: mumbai
+      sha256: 33a3c213d11a3635dc03e17cf9203e03dabb0abd868086ddffc9c4ab7541156e
+    - bytes: 1531161
+      downloaded_at: '2026-12-05T05:01:07+00:00'
+      path: era5/2024/09/01/era5_uttarakhand_alaknanda_202409.json
+      region: uttarakhand_alaknanda
+      sha256: 11a760621ee8a09ccedd53f6b038870eb30943f14f6d899a7febb2bdd114c03b
+    - bytes: 167591
+      downloaded_at: '2026-12-05T05:03:13+00:00'
+      path: era5/2024/10/01/era5_mumbai_202410.json
+      region: mumbai
+      sha256: 24bee1c50f5158ca4a28033ce45c460a51103e6bc7f180406acd283c0c464c54
+    - bytes: 162268
+      downloaded_at: '2026-12-05T05:03:14+00:00'
+      path: era5/2024/11/01/era5_mumbai_202411.json
+      region: mumbai
+      sha256: 18208ecedbd4f6997a25aeeb998e88044ab72ef948a111af13fbb6f395a62d5d
+    - bytes: 167594
+      downloaded_at: '2026-12-05T05:03:15+00:00'
+      path: era5/2024/12/01/era5_mumbai_202412.json
+      region: mumbai
+      sha256: e38f60bdc41ce9bbf1f77f0952d8c3f01d914d0d7a92f475b2d0bc134e6a5203
+    - bytes: 167590
+      downloaded_at: '2026-12-05T05:03:16+00:00'
+      path: era5/2025/01/01/era5_mumbai_202501.json
+      region: mumbai
+      sha256: 73fbded45ce02a0666f66adb66749ecc1d0a53bff40af495fd60758bf6155a3d
+    - bytes: 151603
+      downloaded_at: '2026-12-05T05:03:17+00:00'
+      path: era5/2025/02/01/era5_mumbai_202502.json
+      region: mumbai
+      sha256: 033f03aaeb145ffa8dbed14b3f156d531b83aa50e780c27a81a9856f997cc5cd
+    - bytes: 167592
+      downloaded_at: '2026-12-05T05:03:18+00:00'
+      path: era5/2025/03/01/era5_mumbai_202503.json
+      region: mumbai
+      sha256: 82c60e56fcfc707592d168229730a3c6e5ebf4798c4f9c7a9a7a05963ae2e01a
+    - bytes: 162263
+      downloaded_at: '2026-12-05T05:03:18+00:00'
+      path: era5/2025/04/01/era5_mumbai_202504.json
+      region: mumbai
+      sha256: e542886282727bee4f6663024da31422f371aef323ea5a3761ce181f877b3180
+    - bytes: 167590
+      downloaded_at: '2026-12-05T05:03:19+00:00'
+      path: era5/2025/05/01/era5_mumbai_202505.json
+      region: mumbai
+      sha256: a4796eadcd21ff821d3e6adffda7b7dfbe2002d54a6317b24d21979523f712df
+    - bytes: 162291
+      downloaded_at: '2026-12-05T04:57:20+00:00'
+      path: era5/2025/06/01/era5_mumbai_202506.json
+      region: mumbai
+      sha256: 110ae82301d48609c5a6e9fe26275b48b1469cb4ddb084c8d4302b5edbf3273f
+    - bytes: 1530822
+      downloaded_at: '2026-12-05T05:01:19+00:00'
+      path: era5/2025/06/01/era5_uttarakhand_alaknanda_202506.json
+      region: uttarakhand_alaknanda
+      sha256: a3f2622f42640a3c23a3410f392b11714382ddb7c5cc60361360fdabe4df46ea
+    - bytes: 167591
+      downloaded_at: '2026-12-05T04:57:21+00:00'
+      path: era5/2025/07/01/era5_mumbai_202507.json
+      region: mumbai
+      sha256: 753c697d2298a744b550066c03de571665544f9aa44cbbf56d788f1050c91d5f
+    - bytes: 1577525
+      downloaded_at: '2026-12-05T05:01:23+00:00'
+      path: era5/2025/07/01/era5_uttarakhand_alaknanda_202507.json
+      region: uttarakhand_alaknanda
+      sha256: 40a66cf5750501536740df62e65a493c165f5eaa16f898d37d79b1c60e7e13fd
+    - bytes: 167590
+      downloaded_at: '2026-12-05T04:57:22+00:00'
+      path: era5/2025/08/01/era5_mumbai_202508.json
+      region: mumbai
+      sha256: 92c776c4ebb9cb231c4aa5761a4cc81f4580d826a8f1076f39076098e917158b
+    - bytes: 1577651
+      downloaded_at: '2026-12-05T05:01:26+00:00'
+      path: era5/2025/08/01/era5_uttarakhand_alaknanda_202508.json
+      region: uttarakhand_alaknanda
+      sha256: e5a4e4ed5e642cdd0de65d7ff94f8168487f7c998d981f1a63621d78e85b847e
+    - bytes: 162263
+      downloaded_at: '2026-12-05T04:57:23+00:00'
+      path: era5/2025/09/01/era5_mumbai_202509.json
+      region: mumbai
+      sha256: f5eb266a9f3bdd927b25b44fa7c1917cc6fdd3755c87771fc9a39d01b21d0a79
+    - bytes: 1529554
+      downloaded_at: '2026-12-05T05:01:30+00:00'
+      path: era5/2025/09/01/era5_uttarakhand_alaknanda_202509.json
+      region: uttarakhand_alaknanda
+      sha256: aebc24f4cee0d3bb12220251e933f8c683c469b5c4c3614ab3a3bc1c2f9d59c5
+    licence: 'CC BY 4.0 (Open-Meteo data); ERA5: Copernicus Climate Change Service licence, attribution
+      required. Open-Meteo free tier is for non-commercial use'
+    title: ERA5 hourly reanalysis via the Open-Meteo archive API
+    url: https://archive-api.open-meteo.com/v1/archive
+    variables:
+    - rain (mm per hour)
+    - temperature at 2 m (degC)
+    - relative humidity at 2 m (%)
+    - wind speed at 10 m (m/s)
+  hrsl:
+    citation: Facebook Connectivity Lab and CIESIN, Columbia University (2016), High Resolution Settlement
+      Layer; Data for Good at Meta
+    date_range: about 2015 (census counts spread over 2015-2018 imagery)
+    files:
+    - bytes: 336366
+      downloaded_at: '2026-12-05T04:54:34+00:00'
+      path: hrsl/hrsl_general_mumbai.tif
+      region: mumbai
+      sha256: e7403bf162dbf0138ceecee80caa18fc4edf947d8caadc7b6b8b7f0f7cb2ce08
+    licence: CC BY 4.0 (Meta and CIESIN, Columbia University)
+    title: High Resolution Settlement Layer (HRSL), general population, about 30 m
+    url: https://dataforgood-fb-data.s3.amazonaws.com/hrsl-cogs/hrsl_general/hrsl_general-latest.vrt
+    variables:
+    - people per 1 arc-second pixel (about 30 m)
+  imd:
+    citation: Pai et al. (2014), Development of a new high spatial resolution (0.25 x 0.25 degree) long
+      period (1901-2010) daily gridded rainfall data set over India, Mausam 65(1)
+    date_range: 2000-2025 daily
+    files:
+    - bytes: 25495560
+      downloaded_at: '2026-12-05T04:55:21+00:00'
+      path: imd/yearly/rain/2000.grd
+      sha256: 2f2b20a58c883e117467beb1767cd4bce4e517fef9d53f4b00318eea4ba2de25
+    - bytes: 25425900
+      downloaded_at: '2026-12-05T04:55:26+00:00'
+      path: imd/yearly/rain/2001.grd
+      sha256: 83185ebbab190a95c87bee058f36835de5758c24908805f85f2b3394a127fd37
+    - bytes: 25425900
+      downloaded_at: '2026-12-05T04:55:33+00:00'
+      path: imd/yearly/rain/2002.grd
+      sha256: b138efce173261e6ede0ba06cbb90c1a21462222c44fd3dc46f6a85c24a1ca8b
+    - bytes: 25425900
+      downloaded_at: '2026-12-05T04:55:41+00:00'
+      path: imd/yearly/rain/2003.grd
+      sha256: 5542e3441278325c038d7933fc294087afb1acc75cd8d37c51e76ce4d6462d08
+    - bytes: 25495560
+      downloaded_at: '2026-12-05T04:55:47+00:00'
+      path: imd/yearly/rain/2004.grd
+      sha256: 8d671a7b4eeeb21802599d8b48ce34576093a2df46030ab2fac32228e62d4bc7
+    - bytes: 25425900
+      downloaded_at: '2026-11-16T10:21:25+00:00'
+      path: imd/yearly/rain/2005.grd
+      sha256: 8e22a50a30c92d9cb948cbcce8faa678b49c00f881e2c0eca77a353fb6670bd2
+    - bytes: 25425900
+      downloaded_at: '2026-12-05T04:55:57+00:00'
+      path: imd/yearly/rain/2006.grd
+      sha256: 79d1d9acb4da5614dc00991c03c114fa9031fa4e3bca9e9e32150472043f4cba
+    - bytes: 25425900
+      downloaded_at: '2026-11-21T10:09:28+00:00'
+      path: imd/yearly/rain/2007.grd
+      sha256: 6056e795aaa11f261ad2c4c781f1c5fe303c9d05cfc8f0afabd47d2fc49c5da8
+    - bytes: 25495560
+      downloaded_at: '2026-11-21T10:09:33+00:00'
+      path: imd/yearly/rain/2008.grd
+      sha256: 8c22bbde0d4753cdb9c142536d9498b3b21b2cb3fdbe48da29a20951fb9d3799
+    - bytes: 25425900
+      downloaded_at: '2026-11-21T10:09:51+00:00'
+      path: imd/yearly/rain/2009.grd
+      sha256: 1023548bcc409d95541e4b52f86ac37e7648cf2cd9c34ed42bf8ce0a45eb108e
+    - bytes: 25425900
+      downloaded_at: '2026-11-21T10:09:54+00:00'
+      path: imd/yearly/rain/2010.grd
+      sha256: 1db12d8eb5a471d3623ff448bdd72a25a3afc577c0b979233083e0c183a143d0
+    - bytes: 25425900
+      downloaded_at: '2026-11-21T10:09:58+00:00'
+      path: imd/yearly/rain/2011.grd
+      sha256: 1f656dc6498b8bcb8423ed8713b4b8469c0d66771b67bd2e985a3071240ac67b
+    - bytes: 25495560
+      downloaded_at: '2026-11-21T10:10:03+00:00'
+      path: imd/yearly/rain/2012.grd
+      sha256: 3f007292029a212edde5ee1ee618242c8f2a64062d80e196d20f9576e8f77381
+    - bytes: 25425900
+      downloaded_at: '2026-11-21T10:10:17+00:00'
+      path: imd/yearly/rain/2013.grd
+      sha256: 81bbab9f686bcd0c487e52a4fb54e4623efea198e74a742df5159a0977a8a02b
+    - bytes: 25425900
+      downloaded_at: '2026-11-21T10:10:21+00:00'
+      path: imd/yearly/rain/2014.grd
+      sha256: 1e89531d9772acbdd2e83fa8bb8972ef09a52f0e4ec6adbeb408b1d98a167b22
+    - bytes: 25425900
+      downloaded_at: '2026-11-21T10:10:24+00:00'
+      path: imd/yearly/rain/2015.grd
+      sha256: 72a9c97f58fb12d82d06ecdd821a9724865e48683c15a34d72f8804d244b9202
+    - bytes: 25495560
+      downloaded_at: '2026-11-21T10:10:28+00:00'
+      path: imd/yearly/rain/2016.grd
+      sha256: 7d47dd937eb68d3e64e77f20d40597eeebb4d5329704857f604c4c4618dbf838
+    - bytes: 25425900
+      downloaded_at: '2026-11-16T10:21:37+00:00'
+      path: imd/yearly/rain/2017.grd
+      sha256: dc9109fc3c4c2dbcf8eea97114fa53a814ce677a8e64b567389f7d3da076c23a
+    - bytes: 25425900
+      downloaded_at: '2026-12-05T04:56:16+00:00'
+      path: imd/yearly/rain/2018.grd
+      sha256: 78ae74184b0ece2a9a03bb16cca6f7361abcae1e772ce3e6d685110b2af18c33
+    - bytes: 25425900
+      downloaded_at: '2026-11-16T10:21:45+00:00'
+      path: imd/yearly/rain/2019.grd
+      sha256: dfb714184e16624cd43af8e932e3245c0d6cf1bacd9556e2cf44d962c9733f3f
+    - bytes: 25495560
+      downloaded_at: '2026-11-16T10:21:55+00:00'
+      path: imd/yearly/rain/2020.grd
+      sha256: e19532760221e68711132c98f05cc3ceb7b399e55dbe9bd35b02589bbf2e46ff
+    - bytes: 25425900
+      downloaded_at: '2026-11-16T10:22:04+00:00'
+      path: imd/yearly/rain/2021.grd
+      sha256: 7f5128e82aa6d362b165898f7f5902d5edd12cb8265c71e2304f89053d5a2678
+    - bytes: 25425900
+      downloaded_at: '2026-11-20T04:51:05+00:00'
+      path: imd/yearly/rain/2022.grd
+      sha256: 9cd1654631ed918f55fbe12e08ef7c0593019c4a3399e695f0b0398283fcbb3e
+    - bytes: 25425900
+      downloaded_at: '2026-11-20T04:51:43+00:00'
+      path: imd/yearly/rain/2023.grd
+      sha256: f308b916a4a2a57a66ce9d4987c60bb7756041434baed31f4342122dc3800ced
+    - bytes: 25495560
+      downloaded_at: '2026-11-16T10:22:12+00:00'
+      path: imd/yearly/rain/2024.grd
+      sha256: 09d3c89a084f13f3ec534170ce9d98fafc6ff8c29b87d1c83cc2fcd82b495601
+    - bytes: 25425900
+      downloaded_at: '2026-11-16T07:34:20+00:00'
+      path: imd/yearly/rain/2025.grd
+      sha256: b4fa5ffb389496c0fa7d5a468d1cb47e4db0bcabcd11be4f273c0e6cfa7d611d
+    licence: IMD data supply policy; free for research and education, attribution required (confirm)
+    title: IMD gridded daily rainfall, 0.25 degree
+    url: https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_25_NetCDF.html
+    variables:
+    - rain (mm per day, ending 03:00 UTC)
   osm_geofabrik:
     citation: (c) OpenStreetMap contributors
     date_range: snapshot of 2026-12-02
@@ -47,6 +1175,27 @@ sources:
     - canals
     - drains
     - coastline
+  single_runs:
+    citation: Open-Meteo.com; ECMWF IFS (CC BY 4.0)
+    date_range: '00 UTC runs held: see files; ecmwf_ifs available from 2024-05'
+    files:
+    - bytes: 14436
+      downloaded_at: '2026-12-05T04:56:54+00:00'
+      path: single_runs/2024/07/29/ecmwf_ifs_mumbai_00Z.json
+      region: mumbai
+      sha256: 78a2b3f92ae4d78b95de36a8ec8294195be5aa9826a3e62e91769850ed18bf06
+    - bytes: 14435
+      downloaded_at: '2026-12-05T04:56:55+00:00'
+      path: single_runs/2024/07/30/ecmwf_ifs_mumbai_00Z.json
+      region: mumbai
+      sha256: 37602c2434822f29af61a79179f4b55393921161456f5341986edb005c7300d4
+    licence: CC BY 4.0 (Open-Meteo); free tier for non-commercial use; model data per provider
+    title: Open-Meteo Single Runs API (archived model runs)
+    url: https://single-runs-api.open-meteo.com/v1/forecast
+    variables:
+    - rain (mm per hour)
+    - temperature at 2 m (degC)
+    - 3 days ahead
   worldpop:
     citation: WorldPop (www.worldpop.org), Global2 R2025A, University of Southampton
     date_range: 2025 (modelled estimate, release R2025A)

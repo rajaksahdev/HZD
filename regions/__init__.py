@@ -15,7 +15,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 ROOT = Path(__file__).parent
 Hazard = Literal["flood", "heat", "landslide", "glof"]
 Language = Literal["en", "hi", "mr"]  # the languages with templates (Stage 16)
-Source = Literal["imd", "openmeteo", "tide", "chirps", "sachet", "copdem", "glofas"]
+Source = Literal[
+    "imd", "openmeteo", "tide", "chirps", "sachet", "copdem", "glofas", "era5", "single_runs"
+]  # fmt: skip
 
 
 class _Strict(BaseModel):
@@ -71,6 +73,7 @@ class RegionPack(_Strict):
     h3: H3Settings = H3Settings()
     osm: OsmSettings | None = None
     hand: HandSettings = HandSettings()
+    population: Literal["worldpop", "hrsl"] = "worldpop"  # people per cell (27b, 27a)
     area_layer: Literal["ward", "district"]  # the layer whose polygons define the cells
     admin_layers: list[AdminLayer] = Field(min_length=1)
 

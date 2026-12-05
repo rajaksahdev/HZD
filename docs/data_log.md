@@ -10,7 +10,7 @@ access date, and the entries marked "confirm" have not been checked yet.
 | NASA GPM IMERG | Rain training and verification | Earthdata account, `earthaccess` | not yet | confirm | confirm | `data/raw/imerg/` |
 | JAXA GSMaP_NOW | Real-time rainfall | JAXA registration | not yet | confirm | confirm | `data/raw/gsmap/` |
 | CHIRPS v3 | Daily rain history | Direct download | 2026-11-16 | confirm | confirm | `data/raw/chirps/` |
-| ERA5 | Temp, humidity, wind, soil moisture | Copernicus CDS, `cdsapi` | not yet | confirm | confirm | `data/raw/era5/` |
+| ERA5 | Temp, humidity, wind, soil moisture | Copernicus CDS, `cdsapi` | not used: hourly ERA5 comes through Open-Meteo (row below; per pack from Stage 27a, see `catalog.yaml`) | - | - | `data/raw/era5/` |
 | IMD gridded | India rain and temperature grids; yearly rain 2007-2017 for the landslide rain levels (Stage 15) | `imdlib` | 2026-11-16 | confirm | confirm | `data/raw/imd/` |
 | MOSDAC (INSAT) | Low-latency rainfall | Registration, needs approval | not yet | Research use only; must cite | confirm | `data/raw/mosdac/` |
 | Open-Meteo | Forecasts and tides | Open API, no key | 2026-11-16 | Free for non-commercial use | confirm | `data/raw/openmeteo/` |
@@ -40,7 +40,11 @@ Sources from Stage 27 on, from `catalog.yaml` (URLs, hashes and dates there):
 | Source | What | Licence | Dates covered | Files | Size |
 |---|---|---|---|---|---|
 | `copdem`: Copernicus DEM GLO-30 (30 m surface heights) | elevation (m, surface model: buildings and trees included) | Copernicus DEM licence: free use with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA); confirm wording | TanDEM-X acquisitions 2011-2015 (one surface, no dates per pixel) | 2 | 86.6 MB |
+| `era5`: ERA5 hourly reanalysis via the Open-Meteo archive API | rain (mm per hour), temperature at 2 m (degC), relative humidity at 2 m (%), wind speed at 10 m (m/s) | CC BY 4.0 (Open-Meteo data); ERA5: Copernicus Climate Change Service licence, attribution required. Open-Meteo free tier is for non-commercial use | 2015-06 to 2025-09 (124 months, hourly) | 197 | 134.2 MB |
+| `hrsl`: High Resolution Settlement Layer (HRSL), general population, about 30 m | people per 1 arc-second pixel (about 30 m) | CC BY 4.0 (Meta and CIESIN, Columbia University) | about 2015 (census counts spread over 2015-2018 imagery) | 1 | 0.3 MB |
+| `imd`: IMD gridded daily rainfall, 0.25 degree | rain (mm per day, ending 03:00 UTC) | IMD data supply policy; free for research and education, attribution required (confirm) | 2000-2025 daily | 26 | 661.6 MB |
 | `osm_geofabrik`: OpenStreetMap, Geofabrik India zone extracts | roads (highway type), hospitals, schools, community halls, shelters, assembly points, rivers, streams, canals, drains, coastline | ODbL 1.0, (c) OpenStreetMap contributors; extract by Geofabrik GmbH | snapshot of 2026-12-02 | 2 | 575.9 MB |
+| `single_runs`: Open-Meteo Single Runs API (archived model runs) | rain (mm per hour), temperature at 2 m (degC), 3 days ahead | CC BY 4.0 (Open-Meteo); free tier for non-commercial use; model data per provider | 00 UTC runs held: see files; ecmwf_ifs available from 2024-05 | 2 | 0.0 MB |
 | `worldpop`: WorldPop India population, 100 m, constrained | people per 100 m pixel | CC BY 4.0 (WorldPop, University of Southampton) | 2025 (modelled estimate, release R2025A) | 2 | 2.0 MB |
 
 <!-- CATALOG END -->

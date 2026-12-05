@@ -614,8 +614,24 @@ python -m pipelines.ingest --check                        # cells, missing HAND,
 - **Population** per cell from WorldPop 2025 constrained, 100 m.
 - **Catalogue:** every download is listed with its SHA-256 in the committed `catalog.yaml`;
   `docs/data_log.md` gets a generated table from it.
-- **Limit:** WorldPop constrained counts 4.07 M people in Mumbai's wards (HRSL: 13.2 M). Details:
-  `docs/terrain.md`.
+- **Population source per pack:** WorldPop constrained counted only 4.07 M people in Mumbai's
+  wards, so Mumbai uses HRSL (13.2 M) since Stage 27a. Details: `docs/terrain.md`.
+
+## Weather and river data per query cell (Stage 27a)
+
+```bash
+python -m pipelines.ingest --region mumbai --source era5 --start 2024-06-01 --end 2024-09-30
+python -m pipelines.ingest --region mumbai --source imd --start 2000-01-01 --end 2025-12-31
+python -m pipelines.ingest --region mumbai --source single_runs --start 2024-07-29 --end 2024-07-30
+```
+
+- **Query cells:** dated data is fetched once per H3 res-5 cell (6 in Mumbai, 57 in
+  Uttarakhand); res-7/8 cells read it through `cells.query_cell` and `cell_weather_hourly`.
+- **Held:** ERA5 hourly June-September 2015-2025 (more months for Mumbai and early
+  Uttarakhand years, see `docs/weather.md`), IMD daily 2000-2025, Single Runs for two
+  July 2024 runs (they reach back only to May 2024). No account needed for any of them.
+- **GloFAS:** blocked until `EWDS_API_KEY` is in `.env`; built and tested on a fixture.
+- Details and limits: `docs/weather.md`.
 
 ## Layout
 

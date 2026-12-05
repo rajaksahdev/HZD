@@ -404,6 +404,23 @@ def update_cells(rows: list[dict], columns: list[str]) -> int:
     return len(rows)
 
 
+def query_cells(region_id: str, res: int = 5) -> dict[str, tuple[float, float]]:
+    """The pack's query cells (res-5 parents of its res-8 cells) -> (lat, lon) of each centre.
+    Dated sources are fetched once per query cell (Stage 27a)."""
+    parents = {h3.cell_to_parent(c, res) for c in pack_cells(region_id)[8]}
+    return {q: h3.cell_to_latlng(q) for q in sorted(parents)}
+
+
+def set_query_cells(region_id: str, res: int = 5) -> int:
+    """Fill cells.query_cell (the res-5 parent) for the pack's res-7/8 cells."""
+    rows = [
+        {"c": c, "query_cell": h3.cell_to_parent(c, res)}
+        for cells in pack_cells(region_id).values()
+        for c in cells
+    ]
+    return update_cells(rows, ["query_cell"])
+
+
 def summary() -> list[tuple]:
     with engine.connect() as conn:
         return conn.execute(

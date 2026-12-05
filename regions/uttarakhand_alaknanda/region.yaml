@@ -6,7 +6,8 @@ timezone: Asia/Kolkata
 bbox: [78.75, 29.85, 80.15, 31.15]   # the two districts (78.82-80.11 E, 29.93-31.08 N) + margin
 hazards: [landslide, flood]
 languages: [hi, en]
-sources: [imd, openmeteo, copdem, glofas]
+sources: [imd, openmeteo, copdem, glofas, era5, single_runs]
+population: worldpop
 blocked_sources:
   glofas: EWDS_API_KEY in .env (docs/NEEDS_FROM_ME.md, item 1)
 h3:

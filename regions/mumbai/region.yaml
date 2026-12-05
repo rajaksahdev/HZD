@@ -5,7 +5,8 @@ timezone: Asia/Kolkata
 bbox: [72.70, 18.85, 73.10, 19.35]   # min_lon, min_lat, max_lon, max_lat (the PILOT_BBOX)
 hazards: [flood, heat, landslide]
 languages: [en, hi, mr]
-sources: [imd, openmeteo, tide, chirps, sachet, copdem]
+sources: [imd, openmeteo, tide, chirps, sachet, copdem, era5, single_runs]
+population: hrsl                     # WorldPop constrained counts 4.07 M here (docs/terrain.md)
 h3:
   cells: [7, 8]
   query_res: 5

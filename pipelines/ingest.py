@@ -2,10 +2,14 @@
 
 python -m pipelines.ingest --region mumbai --source all
 python -m pipelines.ingest --region uttarakhand_alaknanda --source terrain
+python -m pipelines.ingest --region mumbai --source era5 --start 2024-06-01 --end 2024-09-30
+python -m pipelines.ingest --region mumbai --source era5 --start 2024-07-01 --end 2024-07-31 --cost
 python -m pipelines.ingest --check                     cells, HAND, hospitals, schools, people
 
-Sources run in the order below; `all` runs every one. --start/--end are for the dated sources
-of Stage 27a; the static sources here (DEM, terrain, OSM, WorldPop) ignore them and say so.
+Static sources (27b: DEM, terrain, OSM, population) ignore --start/--end and say so; `all`
+runs them, with the pack's own population source (`population:` in region.yaml). Dated
+sources (27a: era5, imd, single_runs, glofas) need --start and --end and are run one by one.
+--cost fetches only the first month of an era5 range and prints its call count.
 Every download is cached in data/raw/ with its SHA-256 and listed in catalog.yaml.
 """
 
@@ -19,14 +23,30 @@ from sqlalchemy import text
 import regions
 from api.db import engine, init_db
 from pipelines import catalog, terrain
-from pipelines.sources import copdem, osm_geofabrik, worldpop
+from pipelines.sources import (
+    copdem,
+    era5,
+    glofas,
+    hrsl,
+    imd_cells,
+    osm_geofabrik,
+    single_runs,
+    worldpop,
+)
 
-SOURCES = {  # name -> (function(pack, engine), static: ignores --start/--end)
+# name -> (function, static). Static: f(pack, engine); dated: f(pack, engine, start, end)
+SOURCES = {
     "copdem": (copdem.ingest, True),
     "terrain": (terrain.ingest, True),
     "osm": (osm_geofabrik.ingest, True),
     "worldpop": (worldpop.ingest, True),
+    "hrsl": (hrsl.ingest, True),
+    "era5": (era5.ingest, False),
+    "imd": (imd_cells.ingest, False),
+    "single_runs": (single_runs.ingest, False),
+    "glofas": (glofas.ingest, False),
 }
+POPULATION = ("worldpop", "hrsl")
 
 CHECK = text(
     """
@@ -65,20 +85,36 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source", choices=[*SOURCES, "all"])
     parser.add_argument("--start", type=date.fromisoformat)
     parser.add_argument("--end", type=date.fromisoformat)
+    parser.add_argument("--cost", action="store_true", help="era5: first month only, show calls")
     parser.add_argument("--check", action="store_true", help="print the per-pack check")
     args = parser.parse_args(argv)
     if not args.check and not (args.region and args.source):
         parser.error("give --region and --source, or --check")
+    if args.source and args.source != "all" and not SOURCES[args.source][1]:
+        if not (args.start and args.end):
+            parser.error(f"{args.source} is dated: give --start and --end")
+        if args.end < args.start:
+            parser.error("--end is before --start")
+    if args.cost and args.source != "era5":
+        parser.error("--cost is for --source era5")
     init_db()
     if args.region:
         pack = regions.load(args.region)
-        names = list(SOURCES) if args.source == "all" else [args.source]
+        names = [args.source]
+        if args.source == "all":
+            names = [n for n, (_, static) in SOURCES.items()
+                     if static and (n not in POPULATION or n == pack.population)]  # fmt: skip
         for name in names:
             function, static = SOURCES[name]
             if static and (args.start or args.end):
                 print(f"{name}: static source, --start/--end ignored")
             started = time.monotonic()
-            result = function(pack, engine)
+            if static:
+                result = function(pack, engine)
+            elif name == "era5":
+                result = function(pack, engine, args.start, args.end, cost_only=args.cost)
+            else:
+                result = function(pack, engine, args.start, args.end)
             print(f"{args.region} {name}: {result} ({time.monotonic() - started:.0f} s)",
                   flush=True)  # fmt: skip
         catalog.render_data_log()

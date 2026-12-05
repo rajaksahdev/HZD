@@ -56,7 +56,7 @@ dataset.
 
 | Pack | Res-8 cells | No HAND | Median cell HAND | Roads | Hospitals | Schools | Shelters | People |
 |---|---|---|---|---|---|---|---|---|
-| mumbai | 789 | 6 | 5.7 m | 107,845 | 1,414 | 743 | 100 (+73 halls, 4 assembly points) | 4,067,807 |
+| mumbai | 789 | 6 | 5.7 m | 107,845 | 1,414 | 743 | 100 (+73 halls, 4 assembly points) | 13,216,501 (HRSL; WorldPop gave 4,067,807) |
 | uttarakhand_alaknanda | 12,751 | 9 | 310 m | 6,566 | 43 | 17 | 26 | 691,720 |
 
 Water lines: Mumbai 116 rivers, 381 streams, 66 canals, 957 drains, 101 coastline pieces;
@@ -64,10 +64,11 @@ Uttarakhand 134 rivers, 1,960 streams. 120 Mumbai cells have a mean HAND under 2
 
 ## Known limits
 
-- **Mumbai population is too low.** WorldPop constrained gives 4.07 M people in the 24 wards;
-  HRSL (Stage 12) gives 13.2 M over the same wards with the same code, and the 2011 Census
-  counted 12.4 M. Constrained WorldPop only puts people on mapped buildings and undercounts
-  dense, informal housing. Which dataset to use for Mumbai is an open question for the user.
+- **Mumbai uses HRSL, not WorldPop (Stage 27a).** WorldPop constrained gave 4.07 M people in
+  the 24 wards; HRSL gives 13.2 M with the same code, and the 2011 Census counted 12.4 M.
+  Constrained WorldPop only puts people on mapped buildings and undercounts dense, informal
+  housing. Each pack names its dataset (`population:` in region.yaml); Uttarakhand keeps
+  WorldPop. `pipelines/sources/hrsl.py`.
 - **Surface model, not ground.** GLO-30 includes buildings and trees, so city HAND is noisy
   and flyovers can dam a flow path. Fine for ranking cells, not for depths.
 - **Edges.** pysheds leaves the one-pixel border of the window without HAND; the window is the

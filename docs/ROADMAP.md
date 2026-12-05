@@ -15,7 +15,7 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 24 | Project memory and roadmap | done | — | 2026-12-01 (7426cf3) |
 | 25 | Project skills | done | — | 2026-12-01 (d6b93bb) |
 | 26 | India grid (H3) and region packs | done | Verified LGD codes (optional; Census 2011 codes stored) | 2026-12-01 (4483c16) |
-| 27 | Historical data adapters | in progress: 27b done, 27a next | EWDS API key (GloFAS only; the rest runs without it) | 27b: 2026-12-05 (this commit) |
+| 27 | Historical data adapters | done (GloFAS **blocked**) | EWDS API key (GloFAS only; the rest runs without it) | 27b: 2026-12-05 (d428f2c); 27a: 2026-12-05 (this commit) |
 | 28 | Event labels database | planned | GSI landslide inventory shapefile; COOLR export link (optional) | |
 | 29 | Time machine replay and synthetic data | planned | — | |
 | 30 | Evaluation harness and model cards | planned | — | |
@@ -46,6 +46,11 @@ Asked on 2026-12-01, before Stage 26 was built:
 - GloFAS: `EWDS_API_KEY` is not in `.env`, so the adapter is built and tested with a fixture
   and the source is marked **blocked**.
 - IMD years already on disk: 2005, 2007-2017, 2019-2025; still to fetch: 2000-2004, 2006, 2018.
+
+Done in 27a (2026-12-05): one month cost 126 calls for Uttarakhand's 57 query cells, so ERA5
+was backfilled for June-September 2015-2025 in both packs; IMD is complete 2000-2025; Single
+Runs reach back to 2024-05 (`ecmwf_ifs`) and 2026-05 (others); GloFAS is blocked. Mumbai's
+population now comes from HRSL (13.2 M) instead of WorldPop constrained (4.07 M).
 
 ## Moved out of Stage 26
 
