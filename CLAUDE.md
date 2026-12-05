@@ -54,6 +54,7 @@ python -m scripts.demo --serve --port 8010            # build everything missing
 python -m regions.build --region mumbai              # region pack cells (Stage 26), --list to see them
 python -m pipelines.ingest --region mumbai --source all   # DEM, HAND, OSM, population (Stage 27b); --check
 python -m pipelines.ingest --region mumbai --source era5 --start 2024-06-01 --end 2024-09-30   # dated (27a)
+python -m pipelines.events --region mumbai          # event labels database (Stage 28), --list
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -63,7 +64,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 386 tests at Stage 27a
+pytest -q                                # 411 tests at Stage 28
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -87,7 +88,7 @@ console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second fac
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
 web/          map (React + MapLibre), words.js (en/hi/mr UI labels)
 docker/db/    database image: PostGIS 16-3.4 + pgvector
-labels/       flood_events.csv, hand-kept flood labels
+labels/       flood_events.csv (Mumbai wards), hill_events.csv (Uttarakhand); pipelines/events.py loads them
 tests/        pytest suite
 docs/         topic docs, reports, stages/ (one note per stage from 24), skill-evals/, poster/
 .claude/skills/  hazardlens-stage, hazardlens-data-adapter, hazardlens-eval

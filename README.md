@@ -633,6 +633,20 @@ python -m pipelines.ingest --region mumbai --source single_runs --start 2024-07-
 - **GloFAS:** blocked until `EWDS_API_KEY` is in `.env`; built and tested on a fixture.
 - Details and limits: `docs/weather.md`.
 
+## Event labels database (Stage 28)
+
+```bash
+python -m pipelines.events --region uttarakhand_alaknanda   # rebuild a pack's events
+python -m pipelines.events --list                           # counts per pack, source, hazard
+```
+
+- **One table** `events` for both packs: Mumbai's ward flood table, NASA landslide catalog,
+  validated citizen reports (never TEST) and a hand-kept list of 8 major Chamoli and
+  Rudraprayag events (`labels/hill_events.csv`, each with a source page that was opened).
+- **Cells:** events within 5 km link to res-8 cells; coarser ones only to their res-5 query cell.
+- **Labels:** `cell_day_labels` gives 1 or 0 per cell, day and hazard; no row means unknown.
+- **Blocked:** GSI's landslide inventory needs a manual export. Details: `docs/events.md`.
+
 ## Layout
 
 ```
