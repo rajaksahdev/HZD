@@ -71,6 +71,11 @@ MODELS = {
         "Six-model forecast blend and trust levels (Stage 11)",
         "python -m models.blend --report docs/blend.md",
     ),
+    "baseline_rule": (
+        ("baseline_rule.json",),
+        "Stage 29 rain rule per res-8 cell, the yardstick on the frozen test set (Stage 30)",
+        "python -m evaluation --card all --register",
+    ),
 }
 
 
@@ -162,7 +167,7 @@ def log(
     params: dict | None = None,
     metrics: dict | None = None,
     command: str | None = None,
-    report: str | Path | None = None,
+    report: str | Path | list | None = None,
 ) -> int:
     """Register the model's files as a new version unless they match the current one. Sets the
     `current` alias and returns the version number."""
@@ -197,8 +202,9 @@ def log(
             mlflow.log_metrics(scores)
         for path in paths:
             mlflow.log_artifact(str(path), artifact_path="model")
-        if report and Path(report).exists():
-            mlflow.log_artifact(str(report), artifact_path="report")
+        for one in report if isinstance(report, list) else [report]:
+            if one and Path(one).exists():
+                mlflow.log_artifact(str(one), artifact_path="report")
     version = client.create_model_version(
         name, f"runs:/{run.info.run_id}/model", run_id=run.info.run_id, tags=tags
     )

@@ -669,6 +669,23 @@ python -m replay --events --report docs/replay_cells.md             # every labe
   (ERA5 57 mm a day against IMD's 222 mm); Sikkim 2023 was a lake burst, not rain, so a rain
   rule cannot see it. Details: `docs/replay_cells.md`.
 
+## Evaluation harness and model cards (Stage 30)
+
+```bash
+python -m evaluation --card all --register     # score every method, write docs/model_cards/
+```
+
+- **Frozen test set** (`evaluation/testset.yaml`): test 2015-2025, 79 labelled disaster days
+  (15 flood, 64 landslide), fingerprinted before any score was computed; scoring refuses to run
+  if the labels behind it change.
+- **One way to score** the Stage 29 rule (on IMD and on ERA5 rain), the heavy-rain rule, slope
+  only and Mumbai's ward models v1: hits on the disaster's own cells, how much of the pack was
+  warned to get them, how often each warns over a season, lead time from the forecast replays.
+- **Findings:** for Mumbai floods the rain input decides (IMD 6 of 7 days, ERA5 2 of 7, same
+  rule), but hits come with wide warnings; for hill landslides the Maharashtra rain levels do
+  not transfer (median three-day rain on landslide days 25-81 mm against a 124 mm yellow).
+- Cards: `docs/model_cards/` (scoreboard.json holds what Stages 31-32 must beat).
+
 ## Areas on the map (after Stage 29b)
 
 The map now has an area switch: Mumbai keeps its live ward page, and Uttarakhand, Himachal,

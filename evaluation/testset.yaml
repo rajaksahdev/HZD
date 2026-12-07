@@ -1,0 +1,35 @@
+# The frozen test set (Stage 30). Written before any score was looked at; later models
+# (Stage 31 flood v2, Stage 32 hill model) are scored on exactly this set.
+#
+# Change it only on purpose: `python -m evaluation --freeze --reason "..."` rewrites the
+# fingerprint and appends the reason to `changes`. tests/test_evaluation.py fails when the
+# labelled events in the database no longer match the fingerprint.
+version: 1
+frozen_on: 2026-12-07
+dev: [2000-01-01, 2014-12-31]     # tune here
+test: [2015-01-01, 2025-12-31]    # score here, once
+season_months: [6, 9]             # June-September: the season the warning rates count over
+hazards:                          # event kinds scored as each hazard (as replay.run.HAZARDS)
+  flood: [flood, flash_flood, glof]
+  landslide: [landslide]
+# Region holdout for trained models (Stages 31-32): train on four packs, score the fifth.
+holdout_folds: [mumbai, uttarakhand_alaknanda, himachal_kullu_mandi, sikkim, wayanad]
+# Filled in by --freeze: sha256 over the sorted lines "pack|day|hazard|event_id" of the labelled
+# (label 1) test-period events, and the event days per pack and hazard behind it.
+fingerprint: 1bcb548dc3cacf7256a3e780b5c4393356cd5b5177c35403a77a0b134cd796eb
+test_event_days:
+  himachal_kullu_mandi:
+    flood: 2
+    landslide: 19
+  mumbai:
+    flood: 7
+    landslide: 8
+  sikkim:
+    flood: 2
+    landslide: 16
+  uttarakhand_alaknanda:
+    flood: 4
+    landslide: 19
+  wayanad:
+    landslide: 2
+changes: []

@@ -57,6 +57,7 @@ python -m pipelines.ingest --region mumbai --source era5 --start 2024-06-01 --en
 python -m pipelines.events --region mumbai          # event labels database (Stage 28), --list
 python -m replay --region mumbai --at 2025-08-19T00:00+05:30   # time machine per cell (29a), TEST
 python -m replay --events --report docs/replay_cells.md       # replay every labelled event (29b)
+python -m evaluation --card all --register                    # frozen test set -> docs/model_cards/ (30)
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -66,7 +67,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 501 tests after the area pages (Stage 29b + areas)
+pytest -q                                # 521 tests at Stage 30
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -86,6 +87,8 @@ feedback/     cycle.py: compare, drift, retrain, promotion rule
 relay/        offline phone-to-phone relay simulation and attack test
 replay/       time machine per cell (Stage 29a): own database hazardlens_replay, as-of rain,
               baseline rule, synthetic scenarios; reads live tables only, everything TEST
+evaluation/   Stage 30 harness, read only: testset.yaml (frozen split + fingerprint), methods,
+              scores, cards -> docs/model_cards/ (scoreboard.json = what Stages 31-32 must beat)
 regions/      5 region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells, admin shares, elevation
               mumbai, uttarakhand_alaknanda; event packs (29b) wayanad, sikkim, himachal_kullu_mandi
               (pipelines/ingest.py + terrain.py add HAND, OSM and population per pack; catalog.yaml lists downloads)

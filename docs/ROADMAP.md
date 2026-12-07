@@ -18,9 +18,9 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 27 | Historical data adapters | done (GloFAS **blocked**) | EWDS API key (GloFAS only; the rest runs without it) | 27b: 2026-12-05 (d428f2c); 27a: 2026-12-05 (0c95146) |
 | 28 | Event labels database | done (GSI **blocked**) | GSI landslide inventory shapefile; COOLR export link (optional) | 2026-12-05 (42afa18) |
 | 29 | Time machine replay and synthetic data | done | — | 29a: 2026-12-05 (61426e7); 29b: 2026-12-05 (b685494) |
-| 30 | Evaluation harness and model cards | planned | — | |
+| 30 | Evaluation harness and model cards | done | — | 2026-12-07 (this commit) |
 | 31 | Flood model v2 (Mumbai) | planned | — | |
-| 32 | Hill model: landslides and upstream countdown | planned | GSI susceptibility zonation for Chamoli and Rudraprayag | |
+| 32 | Hill model: landslides and upstream countdown (Stage 30: Maharashtra rain levels do not transfer; learn per region) | planned | GSI susceptibility zonation for Chamoli and Rudraprayag | |
 | 33 | Ensemble uncertainty | planned | — | |
 | 34 | Safe places | planned | Official shelter lists if you get them (optional) | |
 | 35 | Hazard-aware routing and signed evacuation packs | planned | — | |

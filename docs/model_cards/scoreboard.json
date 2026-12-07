@@ -1,0 +1,1314 @@
+{
+ "generated": "2026-12-07",
+ "command": "python -m evaluation --card all --register",
+ "testset": {
+  "dev": [
+   "2000-01-01",
+   "2014-12-31"
+  ],
+  "test": [
+   "2015-01-01",
+   "2025-12-31"
+  ],
+  "fingerprint": "1bcb548dc3cacf7256a3e780b5c4393356cd5b5177c35403a77a0b134cd796eb"
+ },
+ "pooled": {
+  "flood": {
+   "rule_imd": {
+    "scored": 15,
+    "hits": 6,
+    "pod": 0.4,
+    "pod_90": [
+     0.2,
+     0.6
+    ]
+   },
+   "rule_era5": {
+    "scored": 14,
+    "hits": 3,
+    "pod": 0.2143,
+    "pod_90": [
+     0.0714,
+     0.4286
+    ]
+   },
+   "heavy_rain_imd": {
+    "scored": 15,
+    "hits": 10,
+    "pod": 0.6667,
+    "pod_90": [
+     0.4667,
+     0.8667
+    ]
+   },
+   "ward_flood_v1": {
+    "scored": 7,
+    "hits": 7,
+    "pod": 1.0,
+    "pod_90": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "landslide": {
+   "rule_imd": {
+    "scored": 48,
+    "hits": 1,
+    "pod": 0.0208,
+    "pod_90": [
+     0.0,
+     0.0625
+    ]
+   },
+   "rule_era5": {
+    "scored": 16,
+    "hits": 0,
+    "pod": 0.0,
+    "pod_90": [
+     0.0,
+     0.0
+    ]
+   },
+   "slope_only": {
+    "scored": 48,
+    "hits": 46,
+    "pod": 0.9583,
+    "pod_90": [
+     0.8958,
+     1.0
+    ]
+   },
+   "ward_landslide_v1": {
+    "scored": 1,
+    "hits": 0,
+    "pod": 0.0,
+    "pod_90": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "packs": {
+  "himachal_kullu_mandi": {
+   "cells": 12122,
+   "people": 1510458,
+   "result": {
+    "flood": {
+     "rule_imd": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 17,
+       "warn_rate": 0.0127,
+       "mean_warned_share": 0.0001,
+       "confirmed_days": 2,
+       "confirmed_share": 0.1176
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 2,
+       "base_rate": 0.0015,
+       "pr_auc": 0.5476
+      },
+      "notes": []
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 90,
+       "warned_days": 4,
+       "warn_rate": 0.0444,
+       "mean_warned_share": 0.0009,
+       "confirmed_days": 1,
+       "confirmed_share": 0.25
+      },
+      "pr_auc": {
+       "days": 90,
+       "event_days": 2,
+       "base_rate": 0.0222,
+       "pr_auc": 0.6111
+      },
+      "notes": []
+     },
+     "heavy_rain_imd": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 2,
+       "pod": 1.0,
+       "pod_90": [
+        1.0,
+        1.0
+       ],
+       "hit_median_warned_share": 0.5992
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 190,
+       "warn_rate": 0.1416,
+       "mean_warned_share": 0.0123,
+       "confirmed_days": 6,
+       "confirmed_share": 0.0316
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 2,
+       "base_rate": 0.0015,
+       "pr_auc": 0.3333
+      },
+      "notes": []
+     },
+     "_lead": [
+      {
+       "event_day": "2025-06-30",
+       "lead_days": 0,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-06-30",
+       "lead_days": 1,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-06-30",
+       "lead_days": 2,
+       "level": "green",
+       "pack_orange": 0
+      }
+     ]
+    },
+    "landslide": {
+     "rule_imd": {
+      "events": {
+       "event_days": 17,
+       "scored": 17,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 13,
+       "warn_rate": 0.0097,
+       "mean_warned_share": 0.0006,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 9,
+       "base_rate": 0.0067,
+       "pr_auc": 0.0191
+      },
+      "notes": []
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 17,
+       "scored": 0,
+       "no_data": 17,
+       "hits": 0,
+       "pod": null,
+       "pod_90": [
+        null,
+        null
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 86,
+       "warned_days": 5,
+       "warn_rate": 0.0581,
+       "mean_warned_share": 0.0034,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 86,
+       "event_days": 0,
+       "base_rate": 0.0,
+       "pr_auc": null
+      },
+      "notes": []
+     },
+     "slope_only": {
+      "events": {
+       "event_days": 17,
+       "scored": 17,
+       "no_data": 0,
+       "hits": 17,
+       "pod": 1.0,
+       "pod_90": [
+        1.0,
+        1.0
+       ],
+       "hit_median_warned_share": 0.7462
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 1342,
+       "warn_rate": 1.0,
+       "mean_warned_share": 0.7462,
+       "confirmed_days": 27,
+       "confirmed_share": 0.0201
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 9,
+       "base_rate": 0.0067,
+       "pr_auc": 0.0067
+      },
+      "notes": []
+     },
+     "_lead": []
+    }
+   }
+  },
+  "mumbai": {
+   "cells": 789,
+   "people": 13216501,
+   "result": {
+    "flood": {
+     "rule_imd": {
+      "events": {
+       "event_days": 7,
+       "scored": 7,
+       "no_data": 0,
+       "hits": 6,
+       "pod": 0.8571,
+       "pod_90": [
+        0.7143,
+        1.0
+       ],
+       "hit_median_warned_share": 0.6318
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 98,
+       "warn_rate": 0.073,
+       "mean_warned_share": 0.0337,
+       "confirmed_days": 12,
+       "confirmed_share": 0.1224
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 6,
+       "base_rate": 0.0045,
+       "pr_auc": 0.1952
+      },
+      "notes": [],
+      "cells": {
+       "hits": 696,
+       "misses": 360,
+       "false_alarms": 0,
+       "correct_no": 463,
+       "days": 11,
+       "pod": 0.6591,
+       "far": 0.0,
+       "csi": 0.6591,
+       "bias": 0.6591,
+       "csi_90": [
+        0.4111,
+        0.8457
+       ]
+      }
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 7,
+       "scored": 7,
+       "no_data": 0,
+       "hits": 2,
+       "pod": 0.2857,
+       "pod_90": [
+        0.0,
+        0.5714
+       ],
+       "hit_median_warned_share": 0.9157
+      },
+      "season": {
+       "season_days": 1341,
+       "warned_days": 11,
+       "warn_rate": 0.0082,
+       "mean_warned_share": 0.0057,
+       "confirmed_days": 3,
+       "confirmed_share": 0.2727
+      },
+      "pr_auc": {
+       "days": 1341,
+       "event_days": 6,
+       "base_rate": 0.0045,
+       "pr_auc": 0.2218
+      },
+      "notes": [],
+      "cells": {
+       "hits": 308,
+       "misses": 748,
+       "false_alarms": 0,
+       "correct_no": 463,
+       "days": 11,
+       "pod": 0.2917,
+       "far": 0.0,
+       "csi": 0.2917,
+       "bias": 0.2917,
+       "csi_90": [
+        0.0,
+        0.6072
+       ]
+      }
+     },
+     "heavy_rain_imd": {
+      "events": {
+       "event_days": 7,
+       "scored": 7,
+       "no_data": 0,
+       "hits": 7,
+       "pod": 1.0,
+       "pod_90": [
+        1.0,
+        1.0
+       ],
+       "hit_median_warned_share": 1.0
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 357,
+       "warn_rate": 0.266,
+       "mean_warned_share": 0.183,
+       "confirmed_days": 17,
+       "confirmed_share": 0.0476
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 6,
+       "base_rate": 0.0045,
+       "pr_auc": 0.1958
+      },
+      "notes": [],
+      "cells": {
+       "hits": 1056,
+       "misses": 0,
+       "false_alarms": 0,
+       "correct_no": 463,
+       "days": 11,
+       "pod": 1.0,
+       "far": 0.0,
+       "csi": 1.0,
+       "bias": 1.0,
+       "csi_90": [
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "ward_flood_v1": {
+      "events": {
+       "event_days": 7,
+       "scored": 7,
+       "no_data": 0,
+       "hits": 7,
+       "pod": 1.0,
+       "pod_90": [
+        1.0,
+        1.0
+       ],
+       "hit_median_warned_share": 1.0
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 837,
+       "warn_rate": 0.6237,
+       "mean_warned_share": 0.4995,
+       "confirmed_days": 18,
+       "confirmed_share": 0.0215
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 6,
+       "base_rate": 0.0045,
+       "pr_auc": 0.0072
+      },
+      "notes": [
+       "Trained on every labelled Mumbai flood day (2005-2025): in-sample here."
+      ],
+      "cells": {
+       "hits": 1056,
+       "misses": 0,
+       "false_alarms": 0,
+       "correct_no": 463,
+       "days": 11,
+       "pod": 1.0,
+       "far": 0.0,
+       "csi": 1.0,
+       "bias": 1.0,
+       "csi_90": [
+        1.0,
+        1.0
+       ]
+      }
+     },
+     "_lead": [
+      {
+       "event_day": "2024-07-08",
+       "lead_days": 0,
+       "level": "yellow",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2024-07-08",
+       "lead_days": 1,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2024-07-08",
+       "lead_days": 2,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-05-26",
+       "lead_days": 0,
+       "level": "yellow",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-05-26",
+       "lead_days": 1,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-05-26",
+       "lead_days": 2,
+       "level": "orange",
+       "pack_orange": 254
+      },
+      {
+       "event_day": "2025-08-19",
+       "lead_days": 0,
+       "level": "yellow",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-08-19",
+       "lead_days": 1,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-08-19",
+       "lead_days": 2,
+       "level": "orange",
+       "pack_orange": 466
+      }
+     ]
+    },
+    "landslide": {
+     "rule_imd": {
+      "events": {
+       "event_days": 1,
+       "scored": 1,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 72,
+       "warn_rate": 0.0537,
+       "mean_warned_share": 0.0016,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 1,
+       "base_rate": 0.0007,
+       "pr_auc": 0.0016
+      },
+      "notes": []
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 1,
+       "scored": 1,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1339,
+       "warned_days": 14,
+       "warn_rate": 0.0105,
+       "mean_warned_share": 0.0004,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1339,
+       "event_days": 1,
+       "base_rate": 0.0007,
+       "pr_auc": 0.0016
+      },
+      "notes": []
+     },
+     "slope_only": {
+      "events": {
+       "event_days": 1,
+       "scored": 1,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 0,
+       "warn_rate": 0.0,
+       "mean_warned_share": 0.0,
+       "confirmed_days": 0,
+       "confirmed_share": null
+      },
+      "pr_auc": {
+       "days": 0,
+       "event_days": 0,
+       "base_rate": null,
+       "pr_auc": null
+      },
+      "notes": []
+     },
+     "ward_landslide_v1": {
+      "events": {
+       "event_days": 1,
+       "scored": 1,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 156,
+       "warn_rate": 0.1162,
+       "mean_warned_share": 0.0765,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 1,
+       "base_rate": 0.0007,
+       "pr_auc": 0.0017
+      },
+      "notes": [
+       "Its rain levels were fitted on Maharashtra landslides of 2007-2017, Mumbai's among them: in-sample for Mumbai."
+      ]
+     },
+     "_lead": []
+    }
+   }
+  },
+  "sikkim": {
+   "cells": 9803,
+   "people": 715020,
+   "result": {
+    "flood": {
+     "rule_imd": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 60,
+       "warn_rate": 0.0447,
+       "mean_warned_share": 0.0002,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 0,
+       "base_rate": 0.0,
+       "pr_auc": null
+      },
+      "notes": []
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 29,
+       "warned_days": 0,
+       "warn_rate": 0.0,
+       "mean_warned_share": 0.0,
+       "confirmed_days": 0,
+       "confirmed_share": null
+      },
+      "pr_auc": {
+       "days": 29,
+       "event_days": 0,
+       "base_rate": 0.0,
+       "pr_auc": null
+      },
+      "notes": []
+     },
+     "heavy_rain_imd": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 483,
+       "warn_rate": 0.3599,
+       "mean_warned_share": 0.0438,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 0,
+       "base_rate": 0.0,
+       "pr_auc": null
+      },
+      "notes": []
+     },
+     "_lead": []
+    },
+    "landslide": {
+     "rule_imd": {
+      "events": {
+       "event_days": 11,
+       "scored": 11,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 101,
+       "warn_rate": 0.0753,
+       "mean_warned_share": 0.0039,
+       "confirmed_days": 5,
+       "confirmed_share": 0.0495
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 6,
+       "base_rate": 0.0045,
+       "pr_auc": 0.0136
+      },
+      "notes": []
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 11,
+       "scored": 0,
+       "no_data": 11,
+       "hits": 0,
+       "pod": null,
+       "pod_90": [
+        null,
+        null
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 27,
+       "warned_days": 0,
+       "warn_rate": 0.0,
+       "mean_warned_share": 0.0,
+       "confirmed_days": 0,
+       "confirmed_share": null
+      },
+      "pr_auc": {
+       "days": 27,
+       "event_days": 0,
+       "base_rate": 0.0,
+       "pr_auc": null
+      },
+      "notes": []
+     },
+     "slope_only": {
+      "events": {
+       "event_days": 11,
+       "scored": 11,
+       "no_data": 0,
+       "hits": 10,
+       "pod": 0.9091,
+       "pod_90": [
+        0.7273,
+        1.0
+       ],
+       "hit_median_warned_share": 0.7262
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 1342,
+       "warn_rate": 1.0,
+       "mean_warned_share": 0.7262,
+       "confirmed_days": 18,
+       "confirmed_share": 0.0134
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 6,
+       "base_rate": 0.0045,
+       "pr_auc": 0.0045
+      },
+      "notes": []
+     },
+     "_lead": []
+    }
+   }
+  },
+  "uttarakhand_alaknanda": {
+   "cells": 12751,
+   "people": 691720,
+   "result": {
+    "flood": {
+     "rule_imd": {
+      "events": {
+       "event_days": 4,
+       "scored": 4,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 25,
+       "warn_rate": 0.0186,
+       "mean_warned_share": 0.0001,
+       "confirmed_days": 2,
+       "confirmed_share": 0.08
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 3,
+       "base_rate": 0.0022,
+       "pr_auc": 0.0587
+      },
+      "notes": []
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 4,
+       "scored": 3,
+       "no_data": 1,
+       "hits": 1,
+       "pod": 0.3333,
+       "pod_90": [
+        0.0,
+        0.6833
+       ],
+       "hit_median_warned_share": 0.0039
+      },
+      "season": {
+       "season_days": 1334,
+       "warned_days": 18,
+       "warn_rate": 0.0135,
+       "mean_warned_share": 0.0001,
+       "confirmed_days": 1,
+       "confirmed_share": 0.0556
+      },
+      "pr_auc": {
+       "days": 1334,
+       "event_days": 3,
+       "base_rate": 0.0022,
+       "pr_auc": 0.0686
+      },
+      "notes": []
+     },
+     "heavy_rain_imd": {
+      "events": {
+       "event_days": 4,
+       "scored": 4,
+       "no_data": 0,
+       "hits": 1,
+       "pod": 0.25,
+       "pod_90": [
+        0.0,
+        0.75
+       ],
+       "hit_median_warned_share": 0.3411
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 257,
+       "warn_rate": 0.1915,
+       "mean_warned_share": 0.0217,
+       "confirmed_days": 4,
+       "confirmed_share": 0.0156
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 3,
+       "base_rate": 0.0022,
+       "pr_auc": 0.0507
+      },
+      "notes": []
+     },
+     "_lead": [
+      {
+       "event_day": "2025-08-22",
+       "lead_days": 0,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-08-22",
+       "lead_days": 1,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-08-22",
+       "lead_days": 2,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-08-29",
+       "lead_days": 0,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-08-29",
+       "lead_days": 1,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-08-29",
+       "lead_days": 2,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-09-18",
+       "lead_days": 0,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-09-18",
+       "lead_days": 1,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2025-09-18",
+       "lead_days": 2,
+       "level": "green",
+       "pack_orange": 0
+      }
+     ]
+    },
+    "landslide": {
+     "rule_imd": {
+      "events": {
+       "event_days": 17,
+       "scored": 17,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 37,
+       "warn_rate": 0.0276,
+       "mean_warned_share": 0.0012,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 12,
+       "base_rate": 0.0089,
+       "pr_auc": 0.0137
+      },
+      "notes": []
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 17,
+       "scored": 14,
+       "no_data": 3,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1318,
+       "warned_days": 20,
+       "warn_rate": 0.0152,
+       "mean_warned_share": 0.0018,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1318,
+       "event_days": 12,
+       "base_rate": 0.0091,
+       "pr_auc": 0.0131
+      },
+      "notes": []
+     },
+     "slope_only": {
+      "events": {
+       "event_days": 17,
+       "scored": 17,
+       "no_data": 0,
+       "hits": 17,
+       "pod": 1.0,
+       "pod_90": [
+        1.0,
+        1.0
+       ],
+       "hit_median_warned_share": 0.8003
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 1342,
+       "warn_rate": 1.0,
+       "mean_warned_share": 0.8003,
+       "confirmed_days": 35,
+       "confirmed_share": 0.0261
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 12,
+       "base_rate": 0.0089,
+       "pr_auc": 0.0089
+      },
+      "notes": []
+     },
+     "_lead": [
+      {
+       "event_day": "2024-07-31",
+       "lead_days": 0,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2024-07-31",
+       "lead_days": 1,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2024-07-31",
+       "lead_days": 2,
+       "level": "green",
+       "pack_orange": 0
+      }
+     ]
+    }
+   }
+  },
+  "wayanad": {
+   "cells": 3063,
+   "people": 797847,
+   "result": {
+    "flood": {
+     "rule_imd": {
+      "events": {
+       "event_days": 0,
+       "scored": 0,
+       "no_data": 0,
+       "hits": 0,
+       "pod": null,
+       "pod_90": [
+        null,
+        null
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 31,
+       "warn_rate": 0.0231,
+       "mean_warned_share": 0.0016,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 0,
+       "base_rate": 0.0,
+       "pr_auc": null
+      },
+      "notes": []
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 0,
+       "scored": 0,
+       "no_data": 0,
+       "hits": 0,
+       "pod": null,
+       "pod_90": [
+        null,
+        null
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 61,
+       "warned_days": 1,
+       "warn_rate": 0.0164,
+       "mean_warned_share": 0.0031,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 61,
+       "event_days": 0,
+       "base_rate": 0.0,
+       "pr_auc": null
+      },
+      "notes": []
+     },
+     "heavy_rain_imd": {
+      "events": {
+       "event_days": 0,
+       "scored": 0,
+       "no_data": 0,
+       "hits": 0,
+       "pod": null,
+       "pod_90": [
+        null,
+        null
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 236,
+       "warn_rate": 0.1759,
+       "mean_warned_share": 0.0352,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 0,
+       "base_rate": 0.0,
+       "pr_auc": null
+      },
+      "notes": []
+     },
+     "_lead": []
+    },
+    "landslide": {
+     "rule_imd": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 1,
+       "pod": 0.5,
+       "pod_90": [
+        0.0,
+        1.0
+       ],
+       "hit_median_warned_share": 0.034
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 74,
+       "warn_rate": 0.0551,
+       "mean_warned_share": 0.0023,
+       "confirmed_days": 3,
+       "confirmed_share": 0.0405
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 2,
+       "base_rate": 0.0015,
+       "pr_auc": 0.0219
+      },
+      "notes": []
+     },
+     "rule_era5": {
+      "events": {
+       "event_days": 2,
+       "scored": 1,
+       "no_data": 1,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 59,
+       "warned_days": 2,
+       "warn_rate": 0.0339,
+       "mean_warned_share": 0.0006,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 59,
+       "event_days": 1,
+       "base_rate": 0.0169,
+       "pr_auc": 0.125
+      },
+      "notes": []
+     },
+     "slope_only": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 2,
+       "pod": 1.0,
+       "pod_90": [
+        1.0,
+        1.0
+       ],
+       "hit_median_warned_share": 0.0548
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 1342,
+       "warn_rate": 1.0,
+       "mean_warned_share": 0.0548,
+       "confirmed_days": 6,
+       "confirmed_share": 0.0045
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 2,
+       "base_rate": 0.0015,
+       "pr_auc": 0.0015
+      },
+      "notes": []
+     },
+     "_lead": [
+      {
+       "event_day": "2024-07-30",
+       "lead_days": 0,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2024-07-30",
+       "lead_days": 1,
+       "level": "green",
+       "pack_orange": 0
+      },
+      {
+       "event_day": "2024-07-30",
+       "lead_days": 2,
+       "level": "green",
+       "pack_orange": 0
+      }
+     ]
+    }
+   }
+  }
+ }
+}
