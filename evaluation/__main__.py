@@ -60,6 +60,32 @@ def v2_card(out: dict, board: dict, registered: dict, register: bool):
     return card.write_v2_card(out, board, f"flood_v2 v{n}")
 
 
+def landslide_card(out: dict, board: dict, registered: dict, register: bool):
+    """Landslide model v2's card (Stage 32a), registered with its hill-pack test scores."""
+    from models import landslide_v2, registry
+
+    current = registered.get("landslide_v2", {}).get("version")
+    if not register:
+        v = f"landslide_v2 v{current}" if current else "landslide_v2 (not registered)"
+        return card.write_landslide_v2_card(out, board, v)
+    r = board["pooled"]["landslide"]["landslide_v2"]
+    ok = card.ls_targets(board)
+    metrics = {"test_hits": r["hits"], "test_scored": r["scored"], "test_pod": r["pod"],
+               "packs_ranked_better_than_rule": ok["better_ranked"]}  # fmt: skip
+    model = landslide_v2.load()
+    params = {
+        "trained_on": model["training"]["labels"],
+        "normals": model["training"]["normals"],
+        "scored_on_testset": testset.load().fingerprint,
+        "levels_final": model["final"]["levels"],
+    }
+    path = card.write_landslide_v2_card(out, board, f"landslide_v2 v{(current or 0) + 1}")
+    n = registry.log(
+        "landslide_v2", params=params, metrics=metrics, command=card.LS_COMMAND, report=path
+    )
+    return card.write_landslide_v2_card(out, board, f"landslide_v2 v{n}")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m evaluation", description=__doc__)
     p.add_argument("--freeze", action="store_true", help="write the test-set fingerprint")
@@ -121,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             version = f"baseline_rule v{n}"
             paths = [card.write_card(h, out, board, version) for h in ("flood", "landslide")]
     paths.append(v2_card(out, board, registered, a.register))
+    paths.append(landslide_card(out, board, registry.read_index(), a.register))
     registered = registry.read_index()
     index = card.write_index(board, registered)
     for written in [*paths, path, index]:

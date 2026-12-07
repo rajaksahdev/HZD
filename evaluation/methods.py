@@ -334,6 +334,73 @@ def flood_v2(cells: pd.DataFrame, imd: pd.DataFrame, days) -> Grid:
     )
 
 
+def landslide_daily(imd: pd.DataFrame, era5: pd.DataFrame, source: str) -> pd.DataFrame:
+    """The daily rain table the Stage 32a model reads: IMD days, or ERA5 IST days with all 24
+    hours."""
+    if source == "imd":
+        return imd
+    full = era5[era5["hours"] >= 24]
+    return full[["query_cell", "day", "rain_mm"]]
+
+
+def landslide_v2(pack: str, cells: pd.DataFrame, daily: pd.DataFrame, days) -> Grid:
+    """Landslide model v2 (Stage 32a): the chance from rain against the cell's own normal, by
+    the model fitted **without this pack** (region holdout), minus the Stage 29 slope step."""
+    from models import landslide_v2 as v2
+
+    model = v2.load()
+    fold = model["folds"][pack]
+    source = model["sources"][pack]
+    s = v2.sums(daily, source, days)
+    r = v2.ratios(s, v2.normals_frame(model, pack))
+    p = v2.probability(fold, {k: v.to_numpy(float) for k, v in r.items()})
+    return _grid(
+        "landslide_v2",
+        "landslide",
+        days,
+        list(s["rain3"].columns),
+        monotone_band(p, fold["levels"]),
+        p,
+        cells,
+        "query_cell",
+        landslide_step(cells["slope_mean_deg"]),
+        [
+            f"Region holdout: scored by the model fitted on {', '.join(fold['packs'])} "
+            f"({source.upper()} rain against each cell's 2000-2014 normal)."
+        ],
+    )
+
+
+def local_p99(pack: str, cells: pd.DataFrame, daily: pd.DataFrame, days) -> Grid:
+    """Untrained yardstick for Stage 32a: three-day rain against the cell's own 95th / 99th /
+    1.5 x 99th percentile (2000-2014), minus the Stage 29 slope step. No labels are used."""
+    from models import landslide_v2 as v2
+
+    model = v2.load()
+    source = model["sources"][pack]
+    s = v2.sums(daily, source, days)
+    norm = v2.normals_frame(model, pack)
+    ratio = (s["rain3"] / norm.reindex(s["rain3"].columns)["p99_3"].to_numpy()).to_numpy(float)
+    return _grid(
+        "local_p99",
+        "landslide",
+        days,
+        list(s["rain3"].columns),
+        v2.local_band(s, norm),
+        ratio,
+        cells,
+        "query_cell",
+        landslide_step(cells["slope_mean_deg"]),
+        [f"{source.upper()} three-day rain against the cell's own 2000-2014 percentiles."],
+    )
+
+
+def monotone_band(p, cuts: dict) -> np.ndarray:
+    from models import monotone
+
+    return monotone.band(p, cuts)
+
+
 def ward_landslide_v1(cells: pd.DataFrame, imd: pd.DataFrame, days) -> Grid:
     """Mumbai landslide risk v1 (Stage 15) per ward: three-day IMD rain at the ward's query cell
     against the trigger levels, stepped down by the ward's susceptibility class."""

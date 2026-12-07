@@ -20,8 +20,9 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 29 | Time machine replay and synthetic data | done | — | 29a: 2026-12-05 (61426e7); 29b: 2026-12-05 (b685494) |
 | 30 | Evaluation harness and model cards | done | — | 2026-12-07 (dbe306f) |
 | 30b | Nepal pack, BIPAD landslide labels, NASA IMERG adapter | done (IMERG **blocked**) | NASA Earthdata login (IMERG only; NEEDS_FROM_ME item 14) | 2026-12-07 (8858493) |
-| 31 | Flood model v2 (Mumbai) | done | — | 2026-12-07 |
-| 32 | Hill model: landslides and upstream countdown (Stage 30: Maharashtra rain levels do not transfer; learn per region) | planned | GSI susceptibility zonation for Chamoli and Rudraprayag | |
+| 31 | Flood model v2 (Mumbai) | done | — | 2026-12-07 (797e748) |
+| 32a | Landslide model v2: rain against each cell's own normal, region holdout (split from 32, accepted 2026-12-07) | done; targets not met (negative result, see card); GSI zonation **blocked**, slope step used | GSI susceptibility zonation for Chamoli and Rudraprayag (NEEDS_FROM_ME item 3) | 2026-12-07 |
+| 32b | Upstream countdown: glacier lakes and river travel time (Kedarnath, South Lhonak, Melamchi, Rasuwagadhi) | planned | glacier lake inventory (to choose in its plan); GloFAS stays blocked | |
 | 33 | Ensemble uncertainty | planned | — | |
 | 34 | Safe places | planned | Official shelter lists if you get them (optional) | |
 | 35 | Hazard-aware routing and signed evacuation packs | planned | — | |

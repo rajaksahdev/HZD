@@ -96,6 +96,24 @@
      0.0,
      0.0
     ]
+   },
+   "local_p99": {
+    "scored": 385,
+    "hits": 21,
+    "pod": 0.0545,
+    "pod_90": [
+     0.0364,
+     0.0729
+    ]
+   },
+   "landslide_v2": {
+    "scored": 375,
+    "hits": 291,
+    "pod": 0.776,
+    "pod_90": [
+     0.7387,
+     0.8081
+    ]
    }
   }
  },
@@ -300,6 +318,68 @@
        "pr_auc": 0.0067
       },
       "notes": []
+     },
+     "local_p99": {
+      "events": {
+       "event_days": 17,
+       "scored": 17,
+       "no_data": 0,
+       "hits": 1,
+       "pod": 0.0588,
+       "pod_90": [
+        0.0,
+        0.1765
+       ],
+       "hit_median_warned_share": 0.0628
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 131,
+       "warn_rate": 0.0976,
+       "mean_warned_share": 0.0145,
+       "confirmed_days": 4,
+       "confirmed_share": 0.0305
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 9,
+       "base_rate": 0.0067,
+       "pr_auc": 0.0129
+      },
+      "notes": [
+       "IMD three-day rain against the cell's own 2000-2014 percentiles."
+      ]
+     },
+     "landslide_v2": {
+      "events": {
+       "event_days": 17,
+       "scored": 17,
+       "no_data": 0,
+       "hits": 12,
+       "pod": 0.7059,
+       "pod_90": [
+        0.5294,
+        0.8824
+       ],
+       "hit_median_warned_share": 0.7466
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 1156,
+       "warn_rate": 0.8614,
+       "mean_warned_share": 0.5003,
+       "confirmed_days": 27,
+       "confirmed_share": 0.0234
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 9,
+       "base_rate": 0.0067,
+       "pr_auc": 0.0129
+      },
+      "notes": [
+       "Region holdout: scored by the model fitted on mumbai, nepal_bagmati, sikkim, uttarakhand_alaknanda, wayanad (IMD rain against each cell's 2000-2014 normal)."
+      ]
      },
      "_lead": []
     }
@@ -679,6 +759,68 @@
       },
       "notes": []
      },
+     "local_p99": {
+      "events": {
+       "event_days": 1,
+       "scored": 1,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 5,
+       "warn_rate": 0.0037,
+       "mean_warned_share": 0.0001,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 1,
+       "base_rate": 0.0007,
+       "pr_auc": 0.0017
+      },
+      "notes": [
+       "IMD three-day rain against the cell's own 2000-2014 percentiles."
+      ]
+     },
+     "landslide_v2": {
+      "events": {
+       "event_days": 1,
+       "scored": 1,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 391,
+       "warn_rate": 0.2914,
+       "mean_warned_share": 0.0111,
+       "confirmed_days": 0,
+       "confirmed_share": 0.0
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 1,
+       "base_rate": 0.0007,
+       "pr_auc": 0.001
+      },
+      "notes": [
+       "Region holdout: scored by the model fitted on himachal_kullu_mandi, nepal_bagmati, sikkim, uttarakhand_alaknanda, wayanad (IMD rain against each cell's 2000-2014 normal)."
+      ]
+     },
      "ward_landslide_v1": {
       "events": {
        "event_days": 1,
@@ -808,6 +950,68 @@
        "pr_auc": 0.2574
       },
       "notes": []
+     },
+     "local_p99": {
+      "events": {
+       "event_days": 401,
+       "scored": 337,
+       "no_data": 64,
+       "hits": 19,
+       "pod": 0.0564,
+       "pod_90": [
+        0.0384,
+        0.0772
+       ],
+       "hit_median_warned_share": 0.332
+      },
+      "season": {
+       "season_days": 1309,
+       "warned_days": 166,
+       "warn_rate": 0.1268,
+       "mean_warned_share": 0.0183,
+       "confirmed_days": 125,
+       "confirmed_share": 0.753
+      },
+      "pr_auc": {
+       "days": 1309,
+       "event_days": 337,
+       "base_rate": 0.2574,
+       "pr_auc": 0.4126
+      },
+      "notes": [
+       "ERA5 three-day rain against the cell's own 2000-2014 percentiles."
+      ]
+     },
+     "landslide_v2": {
+      "events": {
+       "event_days": 401,
+       "scored": 327,
+       "no_data": 74,
+       "hits": 252,
+       "pod": 0.7706,
+       "pod_90": [
+        0.7309,
+        0.8104
+       ],
+       "hit_median_warned_share": 0.7194
+      },
+      "season": {
+       "season_days": 1177,
+       "warned_days": 1117,
+       "warn_rate": 0.949,
+       "mean_warned_share": 0.5145,
+       "confirmed_days": 639,
+       "confirmed_share": 0.5721
+      },
+      "pr_auc": {
+       "days": 1177,
+       "event_days": 327,
+       "base_rate": 0.2778,
+       "pr_auc": 0.4085
+      },
+      "notes": [
+       "Region holdout: scored by the model fitted on himachal_kullu_mandi, mumbai, sikkim, uttarakhand_alaknanda, wayanad (ERA5 rain against each cell's 2000-2014 normal)."
+      ]
      },
      "_lead": []
     }
@@ -994,6 +1198,68 @@
        "pr_auc": 0.0045
       },
       "notes": []
+     },
+     "local_p99": {
+      "events": {
+       "event_days": 11,
+       "scored": 11,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 161,
+       "warn_rate": 0.12,
+       "mean_warned_share": 0.0219,
+       "confirmed_days": 5,
+       "confirmed_share": 0.0311
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 6,
+       "base_rate": 0.0045,
+       "pr_auc": 0.0114
+      },
+      "notes": [
+       "IMD three-day rain against the cell's own 2000-2014 percentiles."
+      ]
+     },
+     "landslide_v2": {
+      "events": {
+       "event_days": 11,
+       "scored": 11,
+       "no_data": 0,
+       "hits": 9,
+       "pod": 0.8182,
+       "pod_90": [
+        0.6364,
+        1.0
+       ],
+       "hit_median_warned_share": 0.7681
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 1324,
+       "warn_rate": 0.9866,
+       "mean_warned_share": 0.7374,
+       "confirmed_days": 18,
+       "confirmed_share": 0.0136
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 6,
+       "base_rate": 0.0045,
+       "pr_auc": 0.0114
+      },
+      "notes": [
+       "Region holdout: scored by the model fitted on himachal_kullu_mandi, mumbai, nepal_bagmati, uttarakhand_alaknanda, wayanad (IMD rain against each cell's 2000-2014 normal)."
+      ]
      },
      "_lead": []
     }
@@ -1236,6 +1502,68 @@
       },
       "notes": []
      },
+     "local_p99": {
+      "events": {
+       "event_days": 17,
+       "scored": 17,
+       "no_data": 0,
+       "hits": 1,
+       "pod": 0.0588,
+       "pod_90": [
+        0.0,
+        0.1765
+       ],
+       "hit_median_warned_share": 0.3865
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 130,
+       "warn_rate": 0.0969,
+       "mean_warned_share": 0.0107,
+       "confirmed_days": 5,
+       "confirmed_share": 0.0385
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 12,
+       "base_rate": 0.0089,
+       "pr_auc": 0.0173
+      },
+      "notes": [
+       "IMD three-day rain against the cell's own 2000-2014 percentiles."
+      ]
+     },
+     "landslide_v2": {
+      "events": {
+       "event_days": 17,
+       "scored": 17,
+       "no_data": 0,
+       "hits": 16,
+       "pod": 0.9412,
+       "pod_90": [
+        0.8235,
+        1.0
+       ],
+       "hit_median_warned_share": 0.8202
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 1230,
+       "warn_rate": 0.9165,
+       "mean_warned_share": 0.6633,
+       "confirmed_days": 35,
+       "confirmed_share": 0.0285
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 12,
+       "base_rate": 0.0089,
+       "pr_auc": 0.0173
+      },
+      "notes": [
+       "Region holdout: scored by the model fitted on himachal_kullu_mandi, mumbai, nepal_bagmati, sikkim, wayanad (IMD rain against each cell's 2000-2014 normal)."
+      ]
+     },
      "_lead": [
       {
        "event_day": "2024-07-31",
@@ -1440,6 +1768,68 @@
        "pr_auc": 0.0015
       },
       "notes": []
+     },
+     "local_p99": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 0,
+       "pod": 0.0,
+       "pod_90": [
+        0.0,
+        0.0
+       ],
+       "hit_median_warned_share": null
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 125,
+       "warn_rate": 0.0931,
+       "mean_warned_share": 0.002,
+       "confirmed_days": 3,
+       "confirmed_share": 0.024
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 2,
+       "base_rate": 0.0015,
+       "pr_auc": 0.0169
+      },
+      "notes": [
+       "IMD three-day rain against the cell's own 2000-2014 percentiles."
+      ]
+     },
+     "landslide_v2": {
+      "events": {
+       "event_days": 2,
+       "scored": 2,
+       "no_data": 0,
+       "hits": 2,
+       "pod": 1.0,
+       "pod_90": [
+        1.0,
+        1.0
+       ],
+       "hit_median_warned_share": 0.1822
+      },
+      "season": {
+       "season_days": 1342,
+       "warned_days": 1124,
+       "warn_rate": 0.8376,
+       "mean_warned_share": 0.0562,
+       "confirmed_days": 6,
+       "confirmed_share": 0.0053
+      },
+      "pr_auc": {
+       "days": 1342,
+       "event_days": 2,
+       "base_rate": 0.0015,
+       "pr_auc": 0.0237
+      },
+      "notes": [
+       "Region holdout: scored by the model fitted on himachal_kullu_mandi, mumbai, nepal_bagmati, sikkim, uttarakhand_alaknanda (IMD rain against each cell's 2000-2014 normal)."
+      ]
      },
      "_lead": [
       {

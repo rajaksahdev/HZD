@@ -9,7 +9,14 @@ import regions
 from evaluation import data, methods, scores, testset
 
 FLOOD_METHODS = ("rule_imd", "rule_era5", "heavy_rain_imd", "ward_flood_v1", "flood_v2")
-SLIDE_METHODS = ("rule_imd", "rule_era5", "slope_only", "ward_landslide_v1")
+SLIDE_METHODS = (
+    "rule_imd",
+    "rule_era5",
+    "slope_only",
+    "ward_landslide_v1",
+    "local_p99",
+    "landslide_v2",
+)
 METHODS = {"flood": FLOOD_METHODS, "landslide": SLIDE_METHODS}
 WARD_PACK = "mumbai"
 
@@ -21,6 +28,7 @@ def grids_for(pack: str, cells, imd, era5, days) -> list[methods.Grid]:
             methods.rule("flood", "era5", cells, era5_r, days),
             methods.rule("landslide", "era5", cells, era5_r, days),
             methods.slope_only(cells, era5_r, days),
+            *landslide_v2_grids(pack, cells, imd, era5, days),
         ]
     out = [
         methods.rule("flood", "imd", cells, imd_r, days),
@@ -30,6 +38,7 @@ def grids_for(pack: str, cells, imd, era5, days) -> list[methods.Grid]:
         methods.rule("landslide", "era5", cells, era5_r, days),
         methods.slope_only(cells, imd_r, days),
     ]
+    out += landslide_v2_grids(pack, cells, imd, era5, days)
     if pack == WARD_PACK:
         out += [
             methods.ward_flood_v1(cells, imd, days),
@@ -37,6 +46,22 @@ def grids_for(pack: str, cells, imd, era5, days) -> list[methods.Grid]:
             methods.flood_v2(cells, imd, days),
         ]
     return out
+
+
+def landslide_v2_grids(pack: str, cells, imd, era5, days) -> list[methods.Grid]:
+    """Stage 32a: the local-percentile yardstick and landslide v2 (region holdout), on the
+    pack's own rain source (IMD in India, ERA5 in Nepal). Skipped when v2 is not trained."""
+    from models import landslide_v2 as v2
+
+    if not v2.MODEL_PATH.exists() or pack not in v2.load()["folds"]:
+        return []
+    daily = methods.landslide_daily(imd, era5, v2.load()["sources"][pack])
+    if daily.empty:
+        return []
+    return [
+        methods.local_p99(pack, cells, daily, days),
+        methods.landslide_v2(pack, cells, daily, days),
+    ]
 
 
 def evaluate(packs: list[str] | None = None, log=print) -> dict:

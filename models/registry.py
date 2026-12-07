@@ -81,6 +81,11 @@ MODELS = {
         "Mumbai flood model v2: reported-flood chance per query cell, HAND cut per cell (Stage 31)",
         "python -m models.flood_v2 --train && python -m evaluation --card all --register",
     ),
+    "landslide_v2": (
+        ("landslide_v2.json",),
+        "Landslide model v2: rain against each cell's own normal, region holdout (Stage 32a)",
+        "python -m models.landslide_v2 --train && python -m evaluation --card all --register",
+    ),
 }
 
 

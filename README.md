@@ -729,6 +729,26 @@ python -m evaluation --card all --register          # scores it on the frozen te
   Card: `docs/model_cards/flood_v2.md`. Registered as a candidate (`flood_v2 v2`); the live
   engine still runs flood v1 until a promotion with password and TOTP.
 
+## Landslide model v2 for the hills (Stage 32a)
+
+```bash
+python -m models.landslide_v2 --train               # normals 2000-2014, labels 2007-2014
+python -m evaluation --card all --register          # each pack scored by the model that never saw it
+```
+
+- **Idea:** Stage 30 showed that rain levels fitted on Maharashtra miss Himalayan landslides,
+  so rain is measured against each query cell's own June-September normal (three-day rain over
+  its 99th percentile, fifteen-day rain over its mean), and one model serves every pack.
+  Nepal's ERA5 was filled in for June-September 2011-2014 so its BIPAD landslides could train.
+- **Region holdout:** six models, each fitted without one pack; that pack is scored by it.
+- **Result, honestly negative:** 291 of 375 hill test landslide days caught (the Stage 29 rule
+  16), but with warnings on 84-99% of season days, close to slope-only (100%); it ranks
+  landslide days better than the rule in only 2 of 5 hill packs. Already on the dev years,
+  catching 80% of landslide cell-days meant orange on 65% of cell-days: daily rain at 25 km,
+  against these catalogues, separates landslide days only weakly. Kept as fitted, not retuned.
+  Card: `docs/model_cards/landslide_v2.md`. The GSI susceptibility zonation that should
+  replace the slope step is still blocked (NEEDS_FROM_ME item 3).
+
 ## Areas on the map (after Stage 29b)
 
 The map now has an area switch: Mumbai keeps its live ward page, and Uttarakhand, Himachal,

@@ -41,21 +41,33 @@ POD: share of scored disaster days with orange+ on the disaster's cells. Warned 
 | Kullu + Mandi | Stage 29 rule, IMD rain | 17 of 17 | 0 | 0% [0%–0%] | — | 1.0% of 1342 | 0% | 0.019 (0.007) |
 | Kullu + Mandi | Stage 29 rule, ERA5 rain | 0 of 17 | 0 | — [—–—] | — | 5.8% of 86 | 0% | — (0.000) |
 | Kullu + Mandi | Slope only (25 degrees) | 17 of 17 | 17 | 100% [100%–100%] | 75% | 100.0% of 1342 | 2% | 0.007 (0.007) |
+| Kullu + Mandi | Own 99th percentile (3-day rain) | 17 of 17 | 1 | 6% [0%–18%] | 6% | 9.8% of 1342 | 3% | 0.013 (0.007) |
+| Kullu + Mandi | Landslide model v2 (held-out pack) | 17 of 17 | 12 | 71% [53%–88%] | 75% | 86.1% of 1342 | 2% | 0.013 (0.007) |
 | Mumbai | Stage 29 rule, IMD rain | 1 of 1 | 0 | 0% [0%–0%] | — | 5.4% of 1342 | 0% | 0.002 (0.001) |
 | Mumbai | Stage 29 rule, ERA5 rain | 1 of 1 | 0 | 0% [0%–0%] | — | 1.1% of 1339 | 0% | 0.002 (0.001) |
 | Mumbai | Slope only (25 degrees) | 1 of 1 | 0 | 0% [0%–0%] | — | 0.0% of 1342 | — | — (—) |
 | Mumbai | Mumbai landslide risk v1 (ward) | 1 of 1 | 0 | 0% [0%–0%] | — | 11.6% of 1342 | 0% | 0.002 (0.001) |
+| Mumbai | Own 99th percentile (3-day rain) | 1 of 1 | 0 | 0% [0%–0%] | — | 0.4% of 1342 | 0% | 0.002 (0.001) |
+| Mumbai | Landslide model v2 (held-out pack) | 1 of 1 | 0 | 0% [0%–0%] | — | 29.1% of 1342 | 0% | 0.001 (0.001) |
 | Nepal Bagmati | Stage 29 rule, ERA5 rain | 337 of 401 | 15 | 4% [3%–6%] | 32% | 5.8% of 1309 | 80% | 0.416 (0.257) |
 | Nepal Bagmati | Slope only (25 degrees) | 337 of 401 | 304 | 90% [87%–93%] | 70% | 100.0% of 1309 | 52% | 0.257 (0.257) |
+| Nepal Bagmati | Own 99th percentile (3-day rain) | 337 of 401 | 19 | 6% [4%–8%] | 33% | 12.7% of 1309 | 75% | 0.413 (0.257) |
+| Nepal Bagmati | Landslide model v2 (held-out pack) | 327 of 401 | 252 | 77% [73%–81%] | 72% | 94.9% of 1177 | 57% | 0.408 (0.278) |
 | Sikkim | Stage 29 rule, IMD rain | 11 of 11 | 0 | 0% [0%–0%] | — | 7.5% of 1342 | 5% | 0.014 (0.004) |
 | Sikkim | Stage 29 rule, ERA5 rain | 0 of 11 | 0 | — [—–—] | — | 0.0% of 27 | — | — (0.000) |
 | Sikkim | Slope only (25 degrees) | 11 of 11 | 10 | 91% [73%–100%] | 73% | 100.0% of 1342 | 1% | 0.004 (0.004) |
+| Sikkim | Own 99th percentile (3-day rain) | 11 of 11 | 0 | 0% [0%–0%] | — | 12.0% of 1342 | 3% | 0.011 (0.004) |
+| Sikkim | Landslide model v2 (held-out pack) | 11 of 11 | 9 | 82% [64%–100%] | 77% | 98.7% of 1342 | 1% | 0.011 (0.004) |
 | Uttarakhand | Stage 29 rule, IMD rain | 17 of 17 | 0 | 0% [0%–0%] | — | 2.8% of 1342 | 0% | 0.014 (0.009) |
 | Uttarakhand | Stage 29 rule, ERA5 rain | 14 of 17 | 0 | 0% [0%–0%] | — | 1.5% of 1318 | 0% | 0.013 (0.009) |
 | Uttarakhand | Slope only (25 degrees) | 17 of 17 | 17 | 100% [100%–100%] | 80% | 100.0% of 1342 | 3% | 0.009 (0.009) |
+| Uttarakhand | Own 99th percentile (3-day rain) | 17 of 17 | 1 | 6% [0%–18%] | 39% | 9.7% of 1342 | 4% | 0.017 (0.009) |
+| Uttarakhand | Landslide model v2 (held-out pack) | 17 of 17 | 16 | 94% [82%–100%] | 82% | 91.6% of 1342 | 3% | 0.017 (0.009) |
 | Wayanad | Stage 29 rule, IMD rain | 2 of 2 | 1 | 50% [0%–100%] | 3% | 5.5% of 1342 | 4% | 0.022 (0.002) |
 | Wayanad | Stage 29 rule, ERA5 rain | 1 of 2 | 0 | 0% [0%–0%] | — | 3.4% of 59 | 0% | 0.125 (0.017) |
 | Wayanad | Slope only (25 degrees) | 2 of 2 | 2 | 100% [100%–100%] | 5% | 100.0% of 1342 | 0% | 0.002 (0.002) |
+| Wayanad | Own 99th percentile (3-day rain) | 2 of 2 | 0 | 0% [0%–0%] | — | 9.3% of 1342 | 2% | 0.017 (0.002) |
+| Wayanad | Landslide model v2 (held-out pack) | 2 of 2 | 2 | 100% [100%–100%] | 18% | 83.8% of 1342 | 1% | 0.024 (0.002) |
 
 | All packs | Method | Test days scored | Hits | POD [90%] |
 |---|---|---|---|---|
@@ -63,6 +75,8 @@ POD: share of scored disaster days with orange+ on the disaster's cells. Warned 
 | | Stage 29 rule, ERA5 rain | 353 | 15 | 4% [3%–6%] |
 | | Slope only (25 degrees) | 385 | 350 | 91% [89%–93%] |
 | | Mumbai landslide risk v1 (ward) | 1 | 0 | 0% [0%–0%] |
+| | Own 99th percentile (3-day rain) | 385 | 21 | 5% [4%–7%] |
+| | Landslide model v2 (held-out pack) | 375 | 291 | 78% [74%–81%] |
 
 Days without the input: ERA5 96, IMD 0.
 
@@ -91,11 +105,11 @@ Level on the disaster's cells when issued 0, 1 and 2 days ahead (00:00 IST, fore
 
 Highest level on the disaster's cells, and the share of the pack at orange+ that day.
 
-| Pack | Day | What happened | Split | Stage 29 rule, IMD rain | Stage 29 rule, ERA5 rain | Slope only (25 degrees) | Mumbai landslide risk v1 (ward) |
-|---|---|---|---|---|---|---|---|
-| Uttarakhand | 2013-06-16 | Kedarnath | dev | yellow, 1% of pack orange | no data | orange, 80% of pack orange | — |
-| Wayanad | 2024-07-30 | Mundakkai and Chooralmala | test | orange, 3% of pack orange | green, 0% of pack orange | orange, 5% of pack orange | — |
-| Nepal Bagmati | 2024-09-28 | 106 landslides in one day; Jhyaple Khola | test | — | red, 48% of pack orange | orange, 70% of pack orange | — |
+| Pack | Day | What happened | Split | Stage 29 rule, IMD rain | Stage 29 rule, ERA5 rain | Slope only (25 degrees) | Mumbai landslide risk v1 (ward) | Own 99th percentile (3-day rain) | Landslide model v2 (held-out pack) |
+|---|---|---|---|---|---|---|---|---|---|
+| Uttarakhand | 2013-06-16 | Kedarnath | dev | yellow, 1% of pack orange | no data | orange, 80% of pack orange | — | red, 83% of pack orange | red, 98% of pack orange |
+| Wayanad | 2024-07-30 | Mundakkai and Chooralmala | test | orange, 3% of pack orange | green, 0% of pack orange | orange, 5% of pack orange | — | yellow, 1% of pack orange | red, 22% of pack orange |
+| Nepal Bagmati | 2024-09-28 | 106 landslides in one day; Jhyaple Khola | test | — | red, 48% of pack orange | orange, 70% of pack orange | — | red, 73% of pack orange | red, 94% of pack orange |
 
 ## Known limits
 

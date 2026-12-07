@@ -64,8 +64,88 @@ sources:
   era5:
     citation: Hersbach et al. (2023), ERA5 hourly data on single levels, Copernicus Climate Change Service
       (C3S) Climate Data Store; via Open-Meteo.com (Zippenfeld, 2023)
-    date_range: 2015-06 to 2025-09 (124 months, hourly)
+    date_range: 2011-06 to 2025-09 (140 months, hourly)
     files:
+    - bytes: 1482621
+      downloaded_at: '2026-12-07T11:09:38+00:00'
+      path: era5/2011/06/01/era5_nepal_bagmati_201106.json
+      region: nepal_bagmati
+      sha256: 9a76e905cb51630604a1297a54e3e99ed9ba55ae411a6709472f3ef05e54d18a
+    - bytes: 1531330
+      downloaded_at: '2026-12-07T11:09:42+00:00'
+      path: era5/2011/07/01/era5_nepal_bagmati_201107.json
+      region: nepal_bagmati
+      sha256: 63622c3cdcbeea101c41854ac55e694a8f4e77c4dfa010e5df98cd1d6cc29712
+    - bytes: 1531212
+      downloaded_at: '2026-12-07T11:09:46+00:00'
+      path: era5/2011/08/01/era5_nepal_bagmati_201108.json
+      region: nepal_bagmati
+      sha256: 2c50c938572678528301fb7be5d1ea980d42e7eefd70b2835b5375d95ff59fbd
+    - bytes: 1482303
+      downloaded_at: '2026-12-07T11:09:50+00:00'
+      path: era5/2011/09/01/era5_nepal_bagmati_201109.json
+      region: nepal_bagmati
+      sha256: 4bc3736344710832874b0585814794858b0b0889477cbbe65fa9b77b1f21fc7e
+    - bytes: 1483329
+      downloaded_at: '2026-12-07T11:10:05+00:00'
+      path: era5/2012/06/01/era5_nepal_bagmati_201206.json
+      region: nepal_bagmati
+      sha256: 9eb357e7b1175a799806d2b043e6f3b1c31bfbe6ec4feb8f75da9ba4b6289a7e
+    - bytes: 1531495
+      downloaded_at: '2026-12-07T11:10:10+00:00'
+      path: era5/2012/07/01/era5_nepal_bagmati_201207.json
+      region: nepal_bagmati
+      sha256: e142b05e19a78b3669e22e277c8b4b47447452152123c9587e3b09bc86a284f1
+    - bytes: 1531359
+      downloaded_at: '2026-12-07T11:10:14+00:00'
+      path: era5/2012/08/01/era5_nepal_bagmati_201208.json
+      region: nepal_bagmati
+      sha256: 8503f018173a0f7db0ea3a44157280978c3c682aee2b2b3ec86338889d4f8a5f
+    - bytes: 1482640
+      downloaded_at: '2026-12-07T11:10:17+00:00'
+      path: era5/2012/09/01/era5_nepal_bagmati_201209.json
+      region: nepal_bagmati
+      sha256: a86c43e79c59d7bb1af1fc7c1fc729022470df24c4e147e4942d0c40a59d0e08
+    - bytes: 1482735
+      downloaded_at: '2026-12-07T11:10:32+00:00'
+      path: era5/2013/06/01/era5_nepal_bagmati_201306.json
+      region: nepal_bagmati
+      sha256: 2320d8f1a1059975d08f1d87c4af62baa20976770869ad196f8b5c2d9aa58641
+    - bytes: 1531407
+      downloaded_at: '2026-12-07T11:10:37+00:00'
+      path: era5/2013/07/01/era5_nepal_bagmati_201307.json
+      region: nepal_bagmati
+      sha256: 78128e37e7940242c40db08b8df8329102db37808062f28204eea7217e0112d9
+    - bytes: 1531201
+      downloaded_at: '2026-12-07T11:10:44+00:00'
+      path: era5/2013/08/01/era5_nepal_bagmati_201308.json
+      region: nepal_bagmati
+      sha256: 9c557e8af93b4314870e3297c01ebdcfa04d0053d23cc2dac29ff7765303ed13
+    - bytes: 1482302
+      downloaded_at: '2026-12-07T11:10:51+00:00'
+      path: era5/2013/09/01/era5_nepal_bagmati_201309.json
+      region: nepal_bagmati
+      sha256: b1ef4b7cd5609a2c0889a550ff97615d89e04b2779855d52eab94e2bb10b8dd9
+    - bytes: 1482918
+      downloaded_at: '2026-12-07T11:11:06+00:00'
+      path: era5/2014/06/01/era5_nepal_bagmati_201406.json
+      region: nepal_bagmati
+      sha256: f3bf486c8e986bbe606725b625375346c3fe6b6943af15d3ea4ab4bd422a7049
+    - bytes: 1531600
+      downloaded_at: '2026-12-07T11:11:11+00:00'
+      path: era5/2014/07/01/era5_nepal_bagmati_201407.json
+      region: nepal_bagmati
+      sha256: 2faf17e13496de43164912e784bf6d53191ce3d5b68d4f52f4b0a90b811e9d98
+    - bytes: 1531524
+      downloaded_at: '2026-12-07T11:11:14+00:00'
+      path: era5/2014/08/01/era5_nepal_bagmati_201408.json
+      region: nepal_bagmati
+      sha256: ab6bc044cf4c6b9b222cc5c1ee43b839374ce8b934cba48d79b06f17b3c94b66
+    - bytes: 1482313
+      downloaded_at: '2026-12-07T11:11:18+00:00'
+      path: era5/2014/09/01/era5_nepal_bagmati_201409.json
+      region: nepal_bagmati
+      sha256: 43be656fd19a5225421b860498f34ce944bd028436dcd1720550d2ca71d0854d
     - bytes: 162335
       downloaded_at: '2026-12-05T04:55:15+00:00'
       path: era5/2015/06/01/era5_mumbai_201506.json
