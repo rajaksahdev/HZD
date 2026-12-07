@@ -16,8 +16,10 @@ ROOT = Path(__file__).parent
 Hazard = Literal["flood", "heat", "landslide", "glof"]
 Language = Literal["en", "hi", "mr"]  # the languages with templates (Stage 16)
 Source = Literal[
-    "imd", "openmeteo", "tide", "chirps", "sachet", "copdem", "glofas", "era5", "single_runs"
+    "imd", "openmeteo", "tide", "chirps", "sachet", "copdem", "glofas", "era5", "single_runs",
+    "imerg",
 ]  # fmt: skip
+Country = Literal["IND", "NPL"]  # ISO3; picks the population file and who issues warnings
 
 
 class _Strict(BaseModel):
@@ -25,22 +27,32 @@ class _Strict(BaseModel):
 
 
 class DistrictUnit(_Strict):
-    census: int = Field(gt=0)  # Census 2011 district code (DataMeet `censuscode`)
+    census: int | None = Field(None, gt=0)  # Census 2011 district code (DataMeet `censuscode`)
+    boundary_name: str | None = None  # geoBoundaries `shapeName` (outside India, Stage 30b)
     name: str
     lgd: int | None = None  # only with a source; see lgd_note
     lgd_verified: bool = False
     lgd_note: str | None = None
 
+    @model_validator(mode="after")
+    def _one_key(self):
+        if (self.census is None) == (self.boundary_name is None):
+            raise ValueError("a district has a census code or a boundary_name, not both")
+        return self
+
 
 class AdminLayer(_Strict):
     layer: Literal["ward", "district"]
-    source: Literal["wards_table", "datameet_districts"]
+    source: Literal["wards_table", "datameet_districts", "geoboundaries"]
     units: list[DistrictUnit] = []  # districts: which ones belong to the pack
 
     @model_validator(mode="after")
     def _units_for_districts(self):
         if self.layer == "district" and not self.units:
             raise ValueError("a district layer lists its districts")
+        key = "boundary_name" if self.source == "geoboundaries" else "census"
+        if any(getattr(u, key) is None for u in self.units):
+            raise ValueError(f"{self.source} districts are named by {key}")
         return self
 
 
@@ -53,7 +65,7 @@ class OsmSettings(_Strict):
     # the smallest Geofabrik India extract holding the pack (Stage 27b)
     geofabrik_zone: Literal[
         "western-zone", "central-zone", "northern-zone", "southern-zone", "eastern-zone",
-        "north-eastern-zone",
+        "north-eastern-zone", "nepal",
     ]  # fmt: skip
 
 
@@ -64,7 +76,8 @@ class HandSettings(_Strict):
 class RegionPack(_Strict):
     name: str = Field(pattern=r"^[a-z][a-z0-9_]{1,31}$")
     title: str
-    timezone: Literal["Asia/Kolkata"] = "Asia/Kolkata"
+    country: Country = "IND"
+    timezone: Literal["Asia/Kolkata"] = "Asia/Kolkata"  # days are IST days in every pack
     bbox: tuple[float, float, float, float]  # min_lon, min_lat, max_lon, max_lat
     hazards: list[Hazard] = Field(min_length=1)
     languages: list[Language] = Field(min_length=1)

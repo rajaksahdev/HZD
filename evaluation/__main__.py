@@ -8,7 +8,8 @@ from evaluation import card, data, run, testset
 
 
 def rule_file() -> dict:
-    """The rule's settings as a file, so the registry can version it like a trained model."""
+    """The rule's settings as a file, so the registry can version it like a trained model. The
+    test set's fingerprint is in it: scores on a refrozen test set are a new version (30b)."""
     from models import registry
     from replay import baseline
 
@@ -20,6 +21,7 @@ def rule_file() -> dict:
         "flat_deg": baseline.FLAT_DEG,
         "steep_deg": baseline.STEEP_DEG,
         "code": "replay/baseline.py",
+        "scored_on_testset": testset.load().fingerprint,
     }
     path = registry.MODELS_DIR / "baseline_rule.json"
     path.parent.mkdir(parents=True, exist_ok=True)

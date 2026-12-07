@@ -20,10 +20,9 @@ its stage starts. Nothing secret goes into git: keys go in `.env` or `secrets/`.
 | 11 | NDMA permission | before the repo is made public | NDMA's OK to reproduce its guidance text in the assistant | The draft email is in `docs/assistant.md` | — | open since Stage 17 (keep the repo private) |
 | 12 | Official shelter lists | 34 | BMC or Uttarakhand SDMA shelter lists (name, lat, lon) | Ask the disaster cells | `data/raw/shelters/` | optional: OSM candidates are used otherwise |
 | 13 | Verified LGD codes | 26 (stored without them), 28 | The LGD district codes of Mumbai, Mumbai Suburban, Chamoli and Rudraprayag, and the state codes of Maharashtra and Uttarakhand. Mumbai's 482/483 are inferred from SACHET, not verified | lgdirectory.gov.in → "LGD Codes of Districts" (needs the captcha typed by a person); or an LGD-coded file you trust | `regions/<pack>/region.yaml` (`lgd`, `lgd_verified: true`) | optional: Census 2011 codes are stored meanwhile |
+| 14 | NASA Earthdata login | 30b (IMERG rain; then 31, 32) | A free NASA Earthdata account, for GPM IMERG satellite rain (10 km, daily, worldwide, 2000 on). It is the only rain HazardLens can get for Nepal besides ERA5, and ERA5 under-counts extreme days (Stage 30) | Register at urs.earthdata.nasa.gov; Profile → Generate Token; no dataset approval is needed for GES DISC data | `.env` as `EARTHDATA_TOKEN` (or `EARTHDATA_USERNAME` + `EARTHDATA_PASSWORD`); then `python -m pipelines.ingest --region nepal_bagmati --source imerg --start ... --end ...` | open (adapter built and tested offline in 30b) |
 
 ## Not needed
 
-- **Earthdata (NASA):** only IMERG would need it, for hourly rain in Stages 31–32. Open-Meteo's
-  ERA5 hourly archive covers hourly rain without an account (about 25 km instead of IMERG's 10
-  km, weaker on short cloudbursts); the model cards say so. IMD is daily only and GloFAS is
-  river discharge, so neither replaces it. Skipped.
+- ~~Earthdata (NASA)~~: moved to item 14 in Stage 30b. Stage 30 showed ERA5 misses most
+  extreme days, and IMD has no rain for Nepal.

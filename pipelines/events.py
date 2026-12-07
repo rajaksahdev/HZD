@@ -11,6 +11,8 @@ Sources, each turned into checked rows (`EventRow`); bad rows are dropped and co
   reports     citizen reports a person validated (Stage 19); TEST reports never count
   gsi         GSI landslide inventory exports placed in data/manual/gsi/ or data/raw/gsi/:
               BLOCKED until someone exports them from Bhukosh (docs/NEEDS_FROM_ME.md, item 2)
+  bipad       Nepal's BIPAD portal (NDRRMA): verified landslide, flood and glacier lake
+              incidents, packs in Nepal only (Stage 30b, pipelines/sources/bipad.py)
 
 Days are local (IST) calendar days, as the sources give them; a known time of day is stored
 in UTC. Linking to cells (`event_cells`): a ward-level row -> the res-8 cells whose primary
@@ -252,8 +254,14 @@ def gsi(pack, dirs=GSI_DIRS) -> list[dict]:
     return out
 
 
+def bipad(pack) -> list[dict]:
+    from pipelines.sources import bipad as source
+
+    return source.rows(pack)
+
+
 LOADERS = {"flood_csv": flood_csv, "hill_csv": hill_csv, "glc": glc, "reports": reports,
-           "gsi": gsi}  # fmt: skip
+           "gsi": gsi, "bipad": bipad}  # fmt: skip
 
 
 # --- Database --------------------------------------------------------------------------------

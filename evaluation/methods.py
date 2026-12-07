@@ -224,7 +224,8 @@ def heavy_rain(cells: pd.DataFrame, rain: dict, days) -> Grid:
 
 def slope_only(cells: pd.DataFrame, rain: dict, days) -> Grid:
     """Landslide baseline: every cell at 25 degrees or steeper is at orange every day, whatever
-    the rain. Days follow the IMD record so the day count matches the rule."""
+    the rain. Days follow the IMD record so the day count matches the rule (ERA5's outside
+    India, where there is no IMD)."""
     values = rain["rain3"]
     present = values.notna().to_numpy()
     band = np.where(present, ORANGE, np.nan)

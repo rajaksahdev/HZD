@@ -69,6 +69,8 @@ def wanted(tags: dict) -> bool:
 
 
 def zone_url(zone: str) -> str:
+    if zone == "nepal":  # a country extract, not an India zone (Stage 30b)
+        return f"{BASE.rsplit('/', 1)[0]}/nepal-latest.osm.pbf"
     return f"{BASE}/{zone}/{zone}-latest.osm.pbf"
 
 

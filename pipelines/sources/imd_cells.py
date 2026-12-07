@@ -80,6 +80,8 @@ def sample(rain, cells: dict[str, tuple[float, float]], start: date, end: date):
 
 
 def ingest(pack, engine, start: date, end: date) -> dict:
+    if pack.country != "IND":  # the nearest grid point would be an Indian one (Stage 30b)
+        raise ValueError(f"IMD's grid covers India only; {pack.name} is in {pack.country}")
     build.set_query_cells(pack.name)
     cells = build.query_cells(pack.name)
     this_year = datetime.now(UTC).year

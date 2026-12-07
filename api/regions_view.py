@@ -91,6 +91,7 @@ def list_regions():
             {
                 "name": name,
                 "title": pack.title,
+                "country": pack.country,
                 "bbox": list(pack.bbox),
                 "hazards": list(pack.hazards),
                 "languages": list(pack.languages),

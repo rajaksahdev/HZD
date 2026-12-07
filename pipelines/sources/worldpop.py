@@ -23,17 +23,28 @@ from pipelines import catalog, store
 from regions import build
 
 NAME = "worldpop"
-FILE = "ind_pop_2025_CN_100m_R2025A_v1.tif"
-URL = (
-    "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/100m/"
-    f"constrained/{FILE}"
-)
+
+
+def file_name(country: str = "IND") -> str:
+    return f"{country.lower()}_pop_2025_CN_100m_R2025A_v1.tif"
+
+
+def url(country: str = "IND") -> str:
+    """The national file; Nepal's (NPL) from Stage 30b, same release and method."""
+    return (
+        "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/"
+        f"{country}/v1/100m/constrained/{file_name(country)}"
+    )
+
+
+FILE = file_name()
+URL = url()
 SOURCE_LABEL = "WorldPop R2025A 2025 constrained 100 m"
 LICENCE = "CC BY 4.0 (WorldPop, University of Southampton)"
 
 
-def window_path(pack_name: str) -> Path:
-    return settings.raw_dir / NAME / f"{Path(FILE).stem}_{pack_name}.tif"
+def window_path(pack_name: str, country: str = "IND") -> Path:
+    return settings.raw_dir / NAME / f"{Path(file_name(country)).stem}_{pack_name}.tif"
 
 
 def _env():
@@ -63,27 +74,30 @@ def _save_window(src, bbox, out: Path, url: str) -> Path:
     return out
 
 
-def national_file() -> Path | None:
+def national_file(country: str = "IND") -> Path | None:
     """The whole national file, if a ranged read failed once and it was downloaded."""
-    files = sorted(settings.raw_dir.glob(f"{NAME}/*/*/*/{FILE}"))
+    files = sorted(settings.raw_dir.glob(f"{NAME}/*/*/*/{file_name(country)}"))
     return files[-1] if files else None
 
 
 def fetch(pack) -> Path:
-    out = window_path(pack.name)
+    country, link = pack.country, url(pack.country)
+    out = window_path(pack.name, country)
     if out.exists():
         return out
-    whole = national_file()
+    whole = national_file(country)
     if whole:  # already on disk: cut the window locally
         with rasterio.open(whole) as src:
-            return _save_window(src, pack.bbox, out, URL)
+            return _save_window(src, pack.bbox, out, link)
     try:
-        with _env(), rasterio.open(f"/vsicurl/{URL}") as src:
-            return _save_window(src, pack.bbox, out, URL)
+        with _env(), rasterio.open(f"/vsicurl/{link}") as src:
+            return _save_window(src, pack.bbox, out, link)
     except rasterio.errors.RasterioIOError:
-        whole = national_file() or store.stream_raw(NAME, datetime.now(UTC).date(), FILE, URL)
+        whole = national_file(country) or store.stream_raw(
+            NAME, datetime.now(UTC).date(), file_name(country), link
+        )
         with rasterio.open(whole) as src:
-            return _save_window(src, pack.bbox, out, URL)
+            return _save_window(src, pack.bbox, out, link)
 
 
 def population(values: np.ndarray, transform, nodata, cells: dict, area) -> dict[str, float]:
@@ -104,8 +118,10 @@ def ingest(pack, engine=None) -> dict:
     path = fetch(pack)
     catalog.record(
         NAME,
-        title="WorldPop India population, 100 m, constrained",
-        url=URL,
+        title="WorldPop India population, 100 m, constrained"
+        if pack.country == "IND"
+        else f"WorldPop {pack.country} population, 100 m, constrained",
+        url=url(pack.country),
         licence=LICENCE,
         date_range="2025 (modelled estimate, release R2025A)",
         variables=["people per 100 m pixel"],

@@ -390,9 +390,9 @@ export default function RegionPage({ name, pack, lang, setLang, areaBar }) {
 
       <footer className="foot" lang={lang}>
         <p>
-          <strong>{t.emergencyIndia}</strong>
+          <strong>{pack?.country === "NPL" ? t.emergencyNepal : t.emergencyIndia}</strong>
         </p>
-        <p className="muted small">{t.officialIndia}</p>
+        <p className="muted small">{pack?.country === "NPL" ? t.officialNepal : t.officialIndia}</p>
       </footer>
     </div>
   );

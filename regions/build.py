@@ -190,6 +190,8 @@ def admin_units(pack: regions.RegionPack, layer: str) -> gpd.GeoDataFrame:
         for col, value in (("lgd_code", None), ("lgd_verified", False), ("census_state", None)):
             table[col] = value
         return table
+    if spec.source == "geoboundaries":
+        return boundaries.geoboundary_units(pack.country, spec.units)
     districts = boundaries.districts()
     rows = []
     for unit in spec.units:
@@ -292,7 +294,7 @@ def _write(pack: regions.RegionPack, region_id: str, layers: dict, cells: dict) 
             ),
             {"r": region_id, "layer": pack.area_layer},
         )
-        if "district" in layers:
+        if "district" in layers and layers["district"]["census_state"].notna().all():
             info = layers["district"].set_index("unit_id")
             lgd = {u: None if pd.isna(v) else int(v) for u, v in info["lgd_code"].items()}
             primary = conn.execute(

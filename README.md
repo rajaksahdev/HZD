@@ -686,6 +686,29 @@ python -m evaluation --card all --register     # score every method, write docs/
   not transfer (median three-day rain on landslide days 25-81 mm against a 124 mm yellow).
 - Cards: `docs/model_cards/` (scoreboard.json holds what Stages 31-32 must beat).
 
+## Nepal pack, recent landslides and NASA rain (Stage 30b)
+
+```bash
+python -m regions.build --region nepal_bagmati                 # 8 districts around Kathmandu
+python -m pipelines.ingest --region nepal_bagmati --source all  # DEM, HAND, OSM, WorldPop Nepal
+python -m pipelines.events --region nepal_bagmati              # BIPAD labels (fetched once)
+python -m pipelines.ingest --region nepal_bagmati --source imerg --start ... --end ...  # needs Earthdata
+```
+
+- **Nepal: Bagmati hills**, the first pack outside India: Rasuwa, Sindhupalchok, Nuwakot,
+  Dhading, Kathmandu, Lalitpur, Bhaktapur, Kavrepalanchok (9,160 km2, 4.3 million people).
+  Research and replay only; its area page names DHM and NDRRMA as the official warners.
+- **Recent landslides:** Nepal's government portal BIPAD gives 1,324 landslides and 441
+  floods in these districts from 2011 to 2026, including 28 Sep 2024 (106 landslides in a day),
+  the Melamchi flood (Jun 2021) and the Rasuwagadhi flood (Jul 2025). India's catalogue labels
+  stop in 2017; these are the first recent labels in numbers.
+- **NASA IMERG** satellite rain (10 km, worldwide) has an adapter, tested offline, and is
+  **blocked** until an Earthdata login is in `.env` (NEEDS_FROM_ME item 14). Nepal has no IMD,
+  so its rain is ERA5 (monsoons 2015-2025) meanwhile.
+- The test set was refrozen on purpose (reason logged in `evaluation/testset.yaml`); the rule
+  is `baseline_rule v2`. On Nepal's test days the ERA5 rule catches 15 of 337 landslide days
+  and 8 of 123 flood days; slope alone catches 304 of 337 by warning every day.
+
 ## Areas on the map (after Stage 29b)
 
 The map now has an area switch: Mumbai keeps its live ward page, and Uttarakhand, Himachal,

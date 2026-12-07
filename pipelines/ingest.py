@@ -29,6 +29,7 @@ from pipelines.sources import (
     glofas,
     hrsl,
     imd_cells,
+    imerg,
     osm_geofabrik,
     single_runs,
     worldpop,
@@ -45,6 +46,7 @@ SOURCES = {
     "imd": (imd_cells.ingest, False),
     "single_runs": (single_runs.ingest, False),
     "glofas": (glofas.ingest, False),
+    "imerg": (imerg.ingest, False),
 }
 POPULATION = ("worldpop", "hrsl")
 

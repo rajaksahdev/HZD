@@ -16,6 +16,12 @@ WARD_PACK = "mumbai"
 
 def grids_for(pack: str, cells, imd, era5, days) -> list[methods.Grid]:
     imd_r, era5_r = methods.imd_rain(imd, days), methods.era5_rain(era5, days)
+    if imd.empty:  # outside India (Nepal, 30b): no IMD methods; slope only follows ERA5's days
+        return [
+            methods.rule("flood", "era5", cells, era5_r, days),
+            methods.rule("landslide", "era5", cells, era5_r, days),
+            methods.slope_only(cells, era5_r, days),
+        ]
     out = [
         methods.rule("flood", "imd", cells, imd_r, days),
         methods.rule("flood", "era5", cells, era5_r, days),

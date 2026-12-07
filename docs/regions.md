@@ -80,3 +80,21 @@ buildings count as terrain).
 - Not in this stage: risk outputs and alerts keyed by cell (`cell_risk`, cell lists in signed
   alerts) come with the stages that first need them (29, 31, 38); Himachal, Sikkim and Wayanad
   packs came with Stage 29b.
+
+## Nepal: Bagmati hills (Stage 30b)
+
+`regions/nepal_bagmati/`: eight hill districts around Kathmandu (Rasuwa, Sindhupalchok, Nuwakot,
+Dhading, Kathmandu, Lalitpur, Bhaktapur, Kavrepalanchok), about 9,160 km2, 55 weather query
+cells. The first pack outside India, so a pack now has a `country` (ISO3, default IND):
+- districts come from geoBoundaries gbOpen ADM2 for Nepal (Public Domain, the 75 districts of
+  2006; snapshot URL pinned in `regions/boundaries.py`), named by `boundary_name`; unit ids are
+  short (`NP-Rasuwa`), and no Census or LGD code is stored;
+- OpenStreetMap from Geofabrik's Nepal extract (`geofabrik_zone: nepal`), population from
+  WorldPop's Nepal file (same release and method as India's);
+- **no IMD**: its grid stops at India's border, and `imd_cells` now refuses a pack outside
+  India rather than take the nearest Indian grid point. Rain is ERA5 (monsoons 2015-2025
+  loaded) and, once an Earthdata login exists, NASA IMERG (`pipelines/sources/imerg.py`);
+- research and replay only: `api/regions_view.py` keeps it out of `LIVE`, and its area page
+  names DHM and NDRRMA as the official warning sources and Nepal's emergency numbers.
+Days are IST days as in every pack (Nepal is 15 minutes ahead); BIPAD dates are kept as given.
+

@@ -10,7 +10,7 @@
    "2015-01-01",
    "2025-12-31"
   ],
-  "fingerprint": "1bcb548dc3cacf7256a3e780b5c4393356cd5b5177c35403a77a0b134cd796eb"
+  "fingerprint": "09afa686334db11d2b2299ed6bc7bf77bb32af36b9e928f852dabec79e251dd4"
  },
  "pooled": {
   "flood": {
@@ -24,12 +24,12 @@
     ]
    },
    "rule_era5": {
-    "scored": 14,
-    "hits": 3,
-    "pod": 0.2143,
+    "scored": 137,
+    "hits": 11,
+    "pod": 0.0803,
     "pod_90": [
-     0.0714,
-     0.4286
+     0.0438,
+     0.1172
     ]
    },
    "heavy_rain_imd": {
@@ -62,21 +62,21 @@
     ]
    },
    "rule_era5": {
-    "scored": 16,
-    "hits": 0,
-    "pod": 0.0,
+    "scored": 353,
+    "hits": 15,
+    "pod": 0.0425,
     "pod_90": [
-     0.0,
-     0.0
+     0.0255,
+     0.0595
     ]
    },
    "slope_only": {
-    "scored": 48,
-    "hits": 46,
-    "pod": 0.9583,
+    "scored": 385,
+    "hits": 350,
+    "pod": 0.9091,
     "pod_90": [
-     0.8958,
-     1.0
+     0.8856,
+     0.9325
     ]
    },
    "ward_landslide_v1": {
@@ -654,6 +654,105 @@
       "notes": [
        "Its rain levels were fitted on Maharashtra landslides of 2007-2017, Mumbai's among them: in-sample for Mumbai."
       ]
+     },
+     "_lead": []
+    }
+   }
+  },
+  "nepal_bagmati": {
+   "cells": 12913,
+   "people": 4278746,
+   "result": {
+    "flood": {
+     "rule_era5": {
+      "events": {
+       "event_days": 139,
+       "scored": 123,
+       "no_data": 16,
+       "hits": 8,
+       "pod": 0.065,
+       "pod_90": [
+        0.0325,
+        0.1057
+       ],
+       "hit_median_warned_share": 0.072
+      },
+      "season": {
+       "season_days": 1331,
+       "warned_days": 57,
+       "warn_rate": 0.0428,
+       "mean_warned_share": 0.0012,
+       "confirmed_days": 24,
+       "confirmed_share": 0.4211
+      },
+      "pr_auc": {
+       "days": 1331,
+       "event_days": 123,
+       "base_rate": 0.0924,
+       "pr_auc": 0.2066
+      },
+      "notes": []
+     },
+     "_lead": []
+    },
+    "landslide": {
+     "rule_era5": {
+      "events": {
+       "event_days": 401,
+       "scored": 337,
+       "no_data": 64,
+       "hits": 15,
+       "pod": 0.0445,
+       "pod_90": [
+        0.0297,
+        0.0623
+       ],
+       "hit_median_warned_share": 0.316
+      },
+      "season": {
+       "season_days": 1309,
+       "warned_days": 76,
+       "warn_rate": 0.0581,
+       "mean_warned_share": 0.0079,
+       "confirmed_days": 61,
+       "confirmed_share": 0.8026
+      },
+      "pr_auc": {
+       "days": 1309,
+       "event_days": 337,
+       "base_rate": 0.2574,
+       "pr_auc": 0.4162
+      },
+      "notes": []
+     },
+     "slope_only": {
+      "events": {
+       "event_days": 401,
+       "scored": 337,
+       "no_data": 64,
+       "hits": 304,
+       "pod": 0.9021,
+       "pod_90": [
+        0.8724,
+        0.9288
+       ],
+       "hit_median_warned_share": 0.7022
+      },
+      "season": {
+       "season_days": 1309,
+       "warned_days": 1309,
+       "warn_rate": 1.0,
+       "mean_warned_share": 0.7022,
+       "confirmed_days": 675,
+       "confirmed_share": 0.5157
+      },
+      "pr_auc": {
+       "days": 1309,
+       "event_days": 337,
+       "base_rate": 0.2574,
+       "pr_auc": 0.2574
+      },
+      "notes": []
      },
      "_lead": []
     }

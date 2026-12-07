@@ -28,6 +28,7 @@ PACK_NAMES = {
     "himachal_kullu_mandi": "Kullu + Mandi",
     "sikkim": "Sikkim",
     "wayanad": "Wayanad",
+    "nepal_bagmati": "Nepal Bagmati",
 }
 # Days people remember. Run on every method; dev-period days are shown but not scored.
 FAMOUS = [
@@ -41,6 +42,10 @@ FAMOUS = [
     ("himachal_kullu_mandi", "2023-07-09", "flood", "Beas floods, Mandi and Kullu"),
     ("wayanad", "2024-07-30", "landslide", "Mundakkai and Chooralmala"),
     ("sikkim", "2023-10-04", "flood", "South Lhonak lake burst, Teesta"),
+    ("nepal_bagmati", "2021-06-15", "flood", "Melamchi flood, Helambu (Sindhupalchok)"),
+    ("nepal_bagmati", "2024-09-28", "landslide", "106 landslides in one day; Jhyaple Khola"),
+    ("nepal_bagmati", "2024-09-28", "flood", "Kathmandu valley floods (Nakkhu, Bagmati)"),
+    ("nepal_bagmati", "2025-07-08", "flood", "Rasuwagadhi flood (lake burst in Tibet)"),
 ]
 
 
@@ -111,17 +116,31 @@ def verdict(hazard: str, board: dict) -> list[str]:
         days = sum(x["season_days"] for x in rates)
         return sum(x["warned_days"] for x in rates) / days if days else float("nan")
 
+    def same_packs(method):
+        """Hits and scored days of `method` in the packs that also have IMD (India): the only
+        fair comparison with the IMD rule, since Nepal (30b) has ERA5 alone."""
+        packs = [
+            p["result"][hazard]
+            for p in board["packs"].values()
+            if "rule_imd" in p["result"].get(hazard, {}) and method in p["result"][hazard]
+        ]
+        hits = sum(x[method]["events"]["hits"] for x in packs)
+        scored = sum(x[method]["events"]["scored"] for x in packs)
+        return hits, scored, (hits / scored if scored else float("nan"))
+
     wr, wb = warn("rule_imd"), warn(base)
+    eh, es, ep = same_packs("rule_era5")
+    india = f"; in the packs with IMD, {eh} of {es} (POD {_pct(ep)})" if es != e["scored"] else ""
     lines = [
         f"- **With IMD rain** the rule puts the disaster's own cells at orange or red on "
         f"{r['hits']} of {r['scored']} test disaster days "
         f"(POD {_pct(r['pod'])}{_range(r['pod_90'])}), "
         f"and warns somewhere in the pack on {_pct(wr, 1)} of season days.",
         f"- **With ERA5 rain** (what the Stage 29 replays used) it catches {e['hits']} of "
-        f"{e['scored']} (POD {_pct(e['pod'])}{_range(e['pod_90'])})"
+        f"{e['scored']} (POD {_pct(e['pod'])}{_range(e['pod_90'])}){india}"
         + (
             ": the rain input, not the rule, loses most of the events IMD catches."
-            if r["pod"] - e["pod"] >= 0.1
+            if r["pod"] - ep >= 0.1
             else ": no better than IMD, so the rain input is not what is missing here."
         ),
         f"- **Baseline ({TITLES[base]})** catches {b['hits']} of {b['scored']} "

@@ -1,6 +1,27 @@
 # HazardLens data catalogue. Written by pipelines/catalog.py after each download;
 # do not edit by hand. Downloaded files themselves live in data/raw/ (not in git).
 sources:
+  bipad:
+    citation: BIPAD Portal, National Disaster Risk Reduction and Management Authority, Nepal
+    date_range: 2011-05-14 to 2026-12-06
+    files:
+    - bytes: 2437375
+      downloaded_at: '2026-12-07T05:57:58+00:00'
+      path: bipad/2026/12/07/incidents_hazard11.json
+      sha256: ce60252ca4eccf4363fb9294100ae4639aa6668fca815cc37bd9acd4ae0f7e7e
+    - bytes: 5282457
+      downloaded_at: '2026-12-07T05:57:56+00:00'
+      path: bipad/2026/12/07/incidents_hazard17.json
+      sha256: b6f7eef8d0a51e76678fc216ebdc8cfc2219451938d0b973ca156902abdc9e21
+    - bytes: 29
+      downloaded_at: '2026-12-07T05:57:58+00:00'
+      path: bipad/2026/12/07/incidents_hazard26.json
+      sha256: 4a3bcfb1055dc7396b23fdfaee080bab0bc1d31f852770014579e7464088ff18
+    licence: Government of Nepal open portal; terms not stated on the API (confirm)
+    title: BIPAD incident list (Government of Nepal, NDRRMA)
+    url: https://bipadportal.gov.np/api/v1/incident/
+    variables:
+    - incident point, date, hazard, title
   copdem:
     date_range: TanDEM-X acquisitions 2011-2015 (one surface, no dates per pixel)
     files:
@@ -14,6 +35,11 @@ sources:
       path: dem/copdem30_mumbai_bbox.tif
       region: mumbai
       sha256: 572ab3fad9b99869a1052e5010843a9be24446bb53dadaae687cfadf39c265e5
+    - bytes: 74964087
+      downloaded_at: '2026-12-07T05:55:43+00:00'
+      path: dem/copdem30_nepal_bagmati_bbox.tif
+      region: nepal_bagmati
+      sha256: 56fa96244f8368e0a3c4e787eb1dab6b2d9acfdb4b9699b2fe8ab33546ad44f8
     - bytes: 54879979
       downloaded_at: '2026-12-05T06:36:04+00:00'
       path: dem/copdem30_sikkim_bbox.tif
@@ -45,6 +71,11 @@ sources:
       path: era5/2015/06/01/era5_mumbai_201506.json
       region: mumbai
       sha256: fa50f50e3e997abb038f52aa675923ec00a92ffa34ddabe08c67e4b2c08c7e1c
+    - bytes: 1482881
+      downloaded_at: '2026-12-07T06:07:12+00:00'
+      path: era5/2015/06/01/era5_nepal_bagmati_201506.json
+      region: nepal_bagmati
+      sha256: f27944c68afdc7e3849ea12ed6f848a72d8c5b1bbe8220d2a17a6f2c835a426d
     - bytes: 1534672
       downloaded_at: '2026-12-05T04:57:34+00:00'
       path: era5/2015/06/01/era5_uttarakhand_alaknanda_201506.json
@@ -55,6 +86,11 @@ sources:
       path: era5/2015/07/01/era5_mumbai_201507.json
       region: mumbai
       sha256: cb0fe37287f836da2dfd5935d7b84915c43b2a6c2e106f5ad8c62645aa6d6d97
+    - bytes: 1531585
+      downloaded_at: '2026-12-07T06:07:15+00:00'
+      path: era5/2015/07/01/era5_nepal_bagmati_201507.json
+      region: nepal_bagmati
+      sha256: ed643a9b28fd4f2f84924013af559b313b922af31687d5d8dcc51a95d34b14df
     - bytes: 1577914
       downloaded_at: '2026-12-05T04:57:37+00:00'
       path: era5/2015/07/01/era5_uttarakhand_alaknanda_201507.json
@@ -65,6 +101,11 @@ sources:
       path: era5/2015/08/01/era5_mumbai_201508.json
       region: mumbai
       sha256: a0f358d1734e12c60ab242a28c956013c18d47eb688d5f14be6c61122d63c151
+    - bytes: 1531408
+      downloaded_at: '2026-12-07T06:07:19+00:00'
+      path: era5/2015/08/01/era5_nepal_bagmati_201508.json
+      region: nepal_bagmati
+      sha256: d832ea7398ea814e83e60a8baea236e88f04b1820f18a929b31862a2d4d0b0af
     - bytes: 1577515
       downloaded_at: '2026-12-05T04:57:41+00:00'
       path: era5/2015/08/01/era5_uttarakhand_alaknanda_201508.json
@@ -75,6 +116,11 @@ sources:
       path: era5/2015/09/01/era5_mumbai_201509.json
       region: mumbai
       sha256: 8e321e76a60ce30c954727cdcc99aa1cab0d7282d04db5f2b03aadc145aae5ff
+    - bytes: 1482325
+      downloaded_at: '2026-12-07T06:07:22+00:00'
+      path: era5/2015/09/01/era5_nepal_bagmati_201509.json
+      region: nepal_bagmati
+      sha256: 89b0cdfcab31a30eebad886fae9ee7cd779313ed4e080e58fbc8d16c9dc8e4fe
     - bytes: 1530334
       downloaded_at: '2026-12-05T04:57:44+00:00'
       path: era5/2015/09/01/era5_uttarakhand_alaknanda_201509.json
@@ -165,6 +211,11 @@ sources:
       path: era5/2016/06/01/era5_mumbai_201606.json
       region: mumbai
       sha256: f564c9a6ec4b41298f2f321f015c1778953cd3bbb030d404f25939dfacdfb16e
+    - bytes: 1482606
+      downloaded_at: '2026-12-07T06:06:47+00:00'
+      path: era5/2016/06/01/era5_nepal_bagmati_201606.json
+      region: nepal_bagmati
+      sha256: 5abe6731577b7250853dd9c0354c18425184d1fde86eef48e9b7271dcb2117e6
     - bytes: 1529680
       downloaded_at: '2026-12-05T04:57:57+00:00'
       path: era5/2016/06/01/era5_uttarakhand_alaknanda_201606.json
@@ -175,6 +226,11 @@ sources:
       path: era5/2016/07/01/era5_mumbai_201607.json
       region: mumbai
       sha256: b28d50f9be8d119584f4d6ec27c96529ca9fbd4d33cf2da2b70777f204ae896c
+    - bytes: 1531326
+      downloaded_at: '2026-12-07T06:06:51+00:00'
+      path: era5/2016/07/01/era5_nepal_bagmati_201607.json
+      region: nepal_bagmati
+      sha256: 090e381e0a33703f8568611da1bfd1e41d9caa422045adf1dc2420ae9735bc98
     - bytes: 1576912
       downloaded_at: '2026-12-05T04:58:01+00:00'
       path: era5/2016/07/01/era5_uttarakhand_alaknanda_201607.json
@@ -185,6 +241,11 @@ sources:
       path: era5/2016/08/01/era5_mumbai_201608.json
       region: mumbai
       sha256: 3c155fa459603e6c3a5bbe938ff7d95e6af631941b12d618ffc43ad27263e939
+    - bytes: 1531282
+      downloaded_at: '2026-12-07T06:06:55+00:00'
+      path: era5/2016/08/01/era5_nepal_bagmati_201608.json
+      region: nepal_bagmati
+      sha256: 6a0992942595fe2bb649bf264f5c9e3e7a5c1779c57f5a923c3fb288200eb84a
     - bytes: 1576696
       downloaded_at: '2026-12-05T04:58:04+00:00'
       path: era5/2016/08/01/era5_uttarakhand_alaknanda_201608.json
@@ -195,6 +256,11 @@ sources:
       path: era5/2016/09/01/era5_mumbai_201609.json
       region: mumbai
       sha256: cd06709cc9b2e58250bcb977d551867110eea74e78fafb4823c11cc08ea73cc8
+    - bytes: 1482417
+      downloaded_at: '2026-12-07T06:06:58+00:00'
+      path: era5/2016/09/01/era5_nepal_bagmati_201609.json
+      region: nepal_bagmati
+      sha256: 6491f5e389a92c1aa499ab6bb06e1753c77c686f029c27df5cf2c0b9c07496e1
     - bytes: 1529158
       downloaded_at: '2026-12-05T04:58:07+00:00'
       path: era5/2016/09/01/era5_uttarakhand_alaknanda_201609.json
@@ -285,6 +351,11 @@ sources:
       path: era5/2017/06/01/era5_mumbai_201706.json
       region: mumbai
       sha256: 8d15617dd54ffd379f573c89e45e6676cf67bae2ffb9a9a95e3c26dafbf072e1
+    - bytes: 1482785
+      downloaded_at: '2026-12-07T06:06:22+00:00'
+      path: era5/2017/06/01/era5_nepal_bagmati_201706.json
+      region: nepal_bagmati
+      sha256: d3404a7531783cca509b43ff70863475cbcd2af2bd4cb479f26d142f2150216e
     - bytes: 1531463
       downloaded_at: '2026-12-05T04:58:20+00:00'
       path: era5/2017/06/01/era5_uttarakhand_alaknanda_201706.json
@@ -295,6 +366,11 @@ sources:
       path: era5/2017/07/01/era5_mumbai_201707.json
       region: mumbai
       sha256: 4c5c5a60fd262acfe1ea6188de2a23aec8887a4465af42560ffcf648cd995e7a
+    - bytes: 1531396
+      downloaded_at: '2026-12-07T06:06:26+00:00'
+      path: era5/2017/07/01/era5_nepal_bagmati_201707.json
+      region: nepal_bagmati
+      sha256: 04b30a81d64767c2b626dbbae7a15e5330a8d6f925d615c99e12bf0ee488ff25
     - bytes: 1576963
       downloaded_at: '2026-12-05T04:58:23+00:00'
       path: era5/2017/07/01/era5_uttarakhand_alaknanda_201707.json
@@ -305,6 +381,11 @@ sources:
       path: era5/2017/08/01/era5_mumbai_201708.json
       region: mumbai
       sha256: 96440012020d57a8a5c3d0ed730bef9232767b038a937a20e21d40d444570879
+    - bytes: 1531939
+      downloaded_at: '2026-12-07T06:06:30+00:00'
+      path: era5/2017/08/01/era5_nepal_bagmati_201708.json
+      region: nepal_bagmati
+      sha256: bf3ae8f77c324427c1604fe62e8ba68df95124f25be5d533ca7a64446e0907fe
     - bytes: 1576795
       downloaded_at: '2026-12-05T04:58:27+00:00'
       path: era5/2017/08/01/era5_uttarakhand_alaknanda_201708.json
@@ -315,6 +396,11 @@ sources:
       path: era5/2017/09/01/era5_mumbai_201709.json
       region: mumbai
       sha256: 1ea86d6693e7117ab682d20e8ee8b673576acf3b5f7fdf37c58a1b53d44d71be
+    - bytes: 1482436
+      downloaded_at: '2026-12-07T06:06:34+00:00'
+      path: era5/2017/09/01/era5_nepal_bagmati_201709.json
+      region: nepal_bagmati
+      sha256: 4c2dfc792aae324cb2704e6f2996b57d241ce81b692947a43a3bfe1a7fa94e15
     - bytes: 1529757
       downloaded_at: '2026-12-05T04:58:30+00:00'
       path: era5/2017/09/01/era5_uttarakhand_alaknanda_201709.json
@@ -405,6 +491,11 @@ sources:
       path: era5/2018/06/01/era5_mumbai_201806.json
       region: mumbai
       sha256: b818f94960df0e5df2ff321bc54ff4c4241ace580530f1456ab9a681339d944a
+    - bytes: 1482999
+      downloaded_at: '2026-12-07T06:05:55+00:00'
+      path: era5/2018/06/01/era5_nepal_bagmati_201806.json
+      region: nepal_bagmati
+      sha256: 7e6f1e50c3a3d1ec4623a34ca41b670b6069e8cb34bcf861532ae72de9420cc1
     - bytes: 1531027
       downloaded_at: '2026-12-05T04:58:43+00:00'
       path: era5/2018/06/01/era5_uttarakhand_alaknanda_201806.json
@@ -415,6 +506,11 @@ sources:
       path: era5/2018/07/01/era5_mumbai_201807.json
       region: mumbai
       sha256: a4bb31232c3daf851fca3beb1a3742d00414829d583a1ea1e6265d20ced0f1c6
+    - bytes: 1531691
+      downloaded_at: '2026-12-07T06:05:59+00:00'
+      path: era5/2018/07/01/era5_nepal_bagmati_201807.json
+      region: nepal_bagmati
+      sha256: 88e94a4233a0ffb9e1ce2ce074b6f0648a64e3fa38cef9a125784523a90f504b
     - bytes: 1577519
       downloaded_at: '2026-12-05T04:58:46+00:00'
       path: era5/2018/07/01/era5_uttarakhand_alaknanda_201807.json
@@ -425,6 +521,11 @@ sources:
       path: era5/2018/08/01/era5_mumbai_201808.json
       region: mumbai
       sha256: ba4c8b0b17184daac6e370f2b756416866be9c1d450f51dcf14bca0dad6197f0
+    - bytes: 1531399
+      downloaded_at: '2026-12-07T06:06:04+00:00'
+      path: era5/2018/08/01/era5_nepal_bagmati_201808.json
+      region: nepal_bagmati
+      sha256: aeb7bd443d2ca870b8ec232b1e6b7c7b73e924fae8ba9ae8da3e54dbb774e904
     - bytes: 1576485
       downloaded_at: '2026-12-05T04:58:49+00:00'
       path: era5/2018/08/01/era5_uttarakhand_alaknanda_201808.json
@@ -435,6 +536,11 @@ sources:
       path: era5/2018/09/01/era5_mumbai_201809.json
       region: mumbai
       sha256: 2ccdba677f3199b168ed7bb62122d4b3f2943ede7a420fef49e2aa861c4bba92
+    - bytes: 1482256
+      downloaded_at: '2026-12-07T06:06:08+00:00'
+      path: era5/2018/09/01/era5_nepal_bagmati_201809.json
+      region: nepal_bagmati
+      sha256: 82ea66a12d4111d472fc9a7cf2cbe83ffbcbadbe8dcd62c91d723437956f3935
     - bytes: 1530792
       downloaded_at: '2026-12-05T04:58:52+00:00'
       path: era5/2018/09/01/era5_uttarakhand_alaknanda_201809.json
@@ -510,6 +616,11 @@ sources:
       path: era5/2019/06/01/era5_mumbai_201906.json
       region: mumbai
       sha256: b250a9652259d069458651992a7b901c31c642092f317d2a50abf366d56d1223
+    - bytes: 1482912
+      downloaded_at: '2026-12-07T06:05:29+00:00'
+      path: era5/2019/06/01/era5_nepal_bagmati_201906.json
+      region: nepal_bagmati
+      sha256: f3688dd373cebfb4dd3f0083f619afda2088acfa1c5ac8ada5c61f741721c5af
     - bytes: 1535469
       downloaded_at: '2026-12-05T04:59:05+00:00'
       path: era5/2019/06/01/era5_uttarakhand_alaknanda_201906.json
@@ -520,6 +631,11 @@ sources:
       path: era5/2019/07/01/era5_mumbai_201907.json
       region: mumbai
       sha256: 3db369e45e174a63449daf71cae09e15a3e474dd90cf270111a6dec0f44ee63e
+    - bytes: 1532407
+      downloaded_at: '2026-12-07T06:05:33+00:00'
+      path: era5/2019/07/01/era5_nepal_bagmati_201907.json
+      region: nepal_bagmati
+      sha256: adb8f66bdb9c68206bf03bb0adb03b19b2a88f31377a154889bc735a42da75d5
     - bytes: 1578751
       downloaded_at: '2026-12-05T04:59:08+00:00'
       path: era5/2019/07/01/era5_uttarakhand_alaknanda_201907.json
@@ -530,6 +646,11 @@ sources:
       path: era5/2019/08/01/era5_mumbai_201908.json
       region: mumbai
       sha256: 73e56cd66a8faec53824bfd6a1419a5fe05eb7365bd81b89d34b0f0915a3ee31
+    - bytes: 1531603
+      downloaded_at: '2026-12-07T06:05:36+00:00'
+      path: era5/2019/08/01/era5_nepal_bagmati_201908.json
+      region: nepal_bagmati
+      sha256: 8cb1e06a80098293ef12fb0ef6c4acbe93895a5cb9d1f9865adf97ef28b6f57a
     - bytes: 1577438
       downloaded_at: '2026-12-05T04:59:11+00:00'
       path: era5/2019/08/01/era5_uttarakhand_alaknanda_201908.json
@@ -540,6 +661,11 @@ sources:
       path: era5/2019/09/01/era5_mumbai_201909.json
       region: mumbai
       sha256: 59bbd39acb2eaf6c8326a8b4b04aaa5c5f7838dcbc656de20f5a5983e0d04155
+    - bytes: 1482778
+      downloaded_at: '2026-12-07T06:05:40+00:00'
+      path: era5/2019/09/01/era5_nepal_bagmati_201909.json
+      region: nepal_bagmati
+      sha256: 123ccb08618d215575a131756320bee054ea545a6ee310b49854854943c48f97
     - bytes: 1528465
       downloaded_at: '2026-12-05T04:59:15+00:00'
       path: era5/2019/09/01/era5_uttarakhand_alaknanda_201909.json
@@ -590,6 +716,11 @@ sources:
       path: era5/2020/06/01/era5_mumbai_202006.json
       region: mumbai
       sha256: 811a811fa19d02679e6178f2b29f3a774568e6917bd27b86dd8cba92de6bd355
+    - bytes: 1482755
+      downloaded_at: '2026-12-07T06:04:58+00:00'
+      path: era5/2020/06/01/era5_nepal_bagmati_202006.json
+      region: nepal_bagmati
+      sha256: d77307209d1bfe7ec7f59874205cb86d1428c698f7c69ea9a9359171d1793ccc
     - bytes: 1531084
       downloaded_at: '2026-12-05T04:59:27+00:00'
       path: era5/2020/06/01/era5_uttarakhand_alaknanda_202006.json
@@ -600,6 +731,11 @@ sources:
       path: era5/2020/07/01/era5_mumbai_202007.json
       region: mumbai
       sha256: 99abe03372ec0ce6d0d49458cdbc869d7373bfd1f9f6f4c820819c68defdcb45
+    - bytes: 1532149
+      downloaded_at: '2026-12-07T06:05:01+00:00'
+      path: era5/2020/07/01/era5_nepal_bagmati_202007.json
+      region: nepal_bagmati
+      sha256: 75e170edfc527703c51c35479529636925b8a0a6b37ac8c3c897a5b476e019e7
     - bytes: 1578043
       downloaded_at: '2026-12-05T04:59:30+00:00'
       path: era5/2020/07/01/era5_uttarakhand_alaknanda_202007.json
@@ -610,6 +746,11 @@ sources:
       path: era5/2020/08/01/era5_mumbai_202008.json
       region: mumbai
       sha256: 6293d2eeeea6a526f5e1b42992a0e13d0eaf0682c34b7f2c1857a841eccfbcef
+    - bytes: 1531539
+      downloaded_at: '2026-12-07T06:05:05+00:00'
+      path: era5/2020/08/01/era5_nepal_bagmati_202008.json
+      region: nepal_bagmati
+      sha256: d1d009b5b7f1060a2689fab10422762255503bd765dc74782f9244f42ff1f384
     - bytes: 1577389
       downloaded_at: '2026-12-05T04:59:33+00:00'
       path: era5/2020/08/01/era5_uttarakhand_alaknanda_202008.json
@@ -620,6 +761,11 @@ sources:
       path: era5/2020/09/01/era5_mumbai_202009.json
       region: mumbai
       sha256: 5e7dfe705cffdd69e3ee9c32717c54b14be8ab5d3e76fcacc61d27904cf0b30e
+    - bytes: 1482352
+      downloaded_at: '2026-12-07T06:05:09+00:00'
+      path: era5/2020/09/01/era5_nepal_bagmati_202009.json
+      region: nepal_bagmati
+      sha256: 55a9ae531f5dde972557af08ed01c37d9aa4f21aa8e8b1f4d3b5ea368f43bcd1
     - bytes: 1528772
       downloaded_at: '2026-12-05T04:59:37+00:00'
       path: era5/2020/09/01/era5_uttarakhand_alaknanda_202009.json
@@ -670,6 +816,11 @@ sources:
       path: era5/2021/06/01/era5_mumbai_202106.json
       region: mumbai
       sha256: ecda27f3449d18b8d8e9da3ef7bd10e1c76e79ed0d50858c6264b85d14808e21
+    - bytes: 1482975
+      downloaded_at: '2026-12-07T06:04:33+00:00'
+      path: era5/2021/06/01/era5_nepal_bagmati_202106.json
+      region: nepal_bagmati
+      sha256: 0ac0596dd19e46d28f74e08d9979d1797de1ab7f9da71f6a90cc8b4df6cb1a35
     - bytes: 1533355
       downloaded_at: '2026-12-05T04:59:49+00:00'
       path: era5/2021/06/01/era5_uttarakhand_alaknanda_202106.json
@@ -680,6 +831,11 @@ sources:
       path: era5/2021/07/01/era5_mumbai_202107.json
       region: mumbai
       sha256: 4288ae7cf1d4f6053f9f328dc1d78b02138eaa17a4a34b5b1fe65a19050f5029
+    - bytes: 1532395
+      downloaded_at: '2026-12-07T06:04:37+00:00'
+      path: era5/2021/07/01/era5_nepal_bagmati_202107.json
+      region: nepal_bagmati
+      sha256: 2b9522ae56cb2cd62ec0bf63c2bea7c3cae89ff5326e3b061851e3ba53ab13a7
     - bytes: 1580112
       downloaded_at: '2026-12-05T04:59:52+00:00'
       path: era5/2021/07/01/era5_uttarakhand_alaknanda_202107.json
@@ -690,6 +846,11 @@ sources:
       path: era5/2021/08/01/era5_mumbai_202108.json
       region: mumbai
       sha256: 6f214445bd73d36e98d4fe0f2388492875aa3620690ec479d0d8ac3841448248
+    - bytes: 1531872
+      downloaded_at: '2026-12-07T06:04:40+00:00'
+      path: era5/2021/08/01/era5_nepal_bagmati_202108.json
+      region: nepal_bagmati
+      sha256: 352cf0eb85c13457b56bd4e43a71a9fc3a85a9ee0a0e6953343de5ab1eb83d64
     - bytes: 1578230
       downloaded_at: '2026-12-05T04:59:56+00:00'
       path: era5/2021/08/01/era5_uttarakhand_alaknanda_202108.json
@@ -700,6 +861,11 @@ sources:
       path: era5/2021/09/01/era5_mumbai_202109.json
       region: mumbai
       sha256: 2d9d263612c6403488c902397998cb4d98422aa018319d9aa5eea156f4f5d064
+    - bytes: 1482487
+      downloaded_at: '2026-12-07T06:04:44+00:00'
+      path: era5/2021/09/01/era5_nepal_bagmati_202109.json
+      region: nepal_bagmati
+      sha256: 55cc643dcb158c5c9f1ad1d7eba29de5ad2e2e1fff34ed79cea12d80eca0ce30
     - bytes: 1528342
       downloaded_at: '2026-12-05T04:59:59+00:00'
       path: era5/2021/09/01/era5_uttarakhand_alaknanda_202109.json
@@ -750,6 +916,11 @@ sources:
       path: era5/2022/06/01/era5_mumbai_202206.json
       region: mumbai
       sha256: daec0c26f27543bab6e16291295f45df1e24215acd434b2f348a8c31cdf0ea26
+    - bytes: 1483304
+      downloaded_at: '2026-12-07T06:04:07+00:00'
+      path: era5/2022/06/01/era5_nepal_bagmati_202206.json
+      region: nepal_bagmati
+      sha256: ffd09e977fa843d956a5ee7f6f6fb51891c2c8b4139197eb24b2eb481397f980
     - bytes: 1531974
       downloaded_at: '2026-12-05T05:00:12+00:00'
       path: era5/2022/06/01/era5_uttarakhand_alaknanda_202206.json
@@ -760,6 +931,11 @@ sources:
       path: era5/2022/07/01/era5_mumbai_202207.json
       region: mumbai
       sha256: 093cc128485571b1b0eb39690f7813024d2f3ab830f17bed85ed4cefeddcd1a4
+    - bytes: 1531866
+      downloaded_at: '2026-12-07T06:04:11+00:00'
+      path: era5/2022/07/01/era5_nepal_bagmati_202207.json
+      region: nepal_bagmati
+      sha256: 37aeca51b62883feedba1be8390667c8533f1086642bfd8af86dc5547990d5f6
     - bytes: 1578609
       downloaded_at: '2026-12-05T05:00:16+00:00'
       path: era5/2022/07/01/era5_uttarakhand_alaknanda_202207.json
@@ -770,6 +946,11 @@ sources:
       path: era5/2022/08/01/era5_mumbai_202208.json
       region: mumbai
       sha256: baadf9a4043e5eaa07f6ae2cff28a21ac898a37d4b83dbbd9d84aafb86cecee7
+    - bytes: 1531767
+      downloaded_at: '2026-12-07T06:04:15+00:00'
+      path: era5/2022/08/01/era5_nepal_bagmati_202208.json
+      region: nepal_bagmati
+      sha256: 6221a50bd2af8eefd70d3722abfb01ce2e61063c370852a6b789ddbcbcb782f7
     - bytes: 1578153
       downloaded_at: '2026-12-05T05:00:19+00:00'
       path: era5/2022/08/01/era5_uttarakhand_alaknanda_202208.json
@@ -780,6 +961,11 @@ sources:
       path: era5/2022/09/01/era5_mumbai_202209.json
       region: mumbai
       sha256: 145a288acb89bb9c8c52411bda9fde8088c1196cba7849f198f295a569e6c19b
+    - bytes: 1482320
+      downloaded_at: '2026-12-07T06:04:18+00:00'
+      path: era5/2022/09/01/era5_nepal_bagmati_202209.json
+      region: nepal_bagmati
+      sha256: b063bbc188632e5cc5e3432b7bdfe87c7a6b9235bf2e516f5523654228133f62
     - bytes: 1529674
       downloaded_at: '2026-12-05T05:00:22+00:00'
       path: era5/2022/09/01/era5_uttarakhand_alaknanda_202209.json
@@ -830,6 +1016,11 @@ sources:
       path: era5/2023/06/01/era5_mumbai_202306.json
       region: mumbai
       sha256: 40eb91031b9e5b38ec2ef2cae725c6aa5ca5b546a9bcfc99993df845927e0419
+    - bytes: 1483157
+      downloaded_at: '2026-12-07T06:03:39+00:00'
+      path: era5/2023/06/01/era5_nepal_bagmati_202306.json
+      region: nepal_bagmati
+      sha256: e57eb99931aa2feb6f961de01cb7fcd3545beb0e0102fefb0ab3e1f1a9ca00f4
     - bytes: 1533448
       downloaded_at: '2026-12-05T05:00:35+00:00'
       path: era5/2023/06/01/era5_uttarakhand_alaknanda_202306.json
@@ -845,6 +1036,11 @@ sources:
       path: era5/2023/07/01/era5_mumbai_202307.json
       region: mumbai
       sha256: e37425a18d5580769f1da0ddecb3d17413fc6dcdb9ed1f3b3ddd592a55240d27
+    - bytes: 1532022
+      downloaded_at: '2026-12-07T06:03:44+00:00'
+      path: era5/2023/07/01/era5_nepal_bagmati_202307.json
+      region: nepal_bagmati
+      sha256: cd036280b3b18f230517dd9616ed2a005139bcf1fd26aa0066ac9f57376fa061
     - bytes: 1578302
       downloaded_at: '2026-12-05T05:00:38+00:00'
       path: era5/2023/07/01/era5_uttarakhand_alaknanda_202307.json
@@ -855,6 +1051,11 @@ sources:
       path: era5/2023/08/01/era5_mumbai_202308.json
       region: mumbai
       sha256: 0cb67d3dc4f903eaca3d93a9f423f3b42d091289bf2c58aee573162fe8aede19
+    - bytes: 1533899
+      downloaded_at: '2026-12-07T06:03:48+00:00'
+      path: era5/2023/08/01/era5_nepal_bagmati_202308.json
+      region: nepal_bagmati
+      sha256: 4debcddf1e358094c6cd5dc2bd8e184b6e8fea2087c45aa3dc59304869ec81fd
     - bytes: 1578462
       downloaded_at: '2026-12-05T05:00:41+00:00'
       path: era5/2023/08/01/era5_uttarakhand_alaknanda_202308.json
@@ -865,6 +1066,11 @@ sources:
       path: era5/2023/09/01/era5_mumbai_202309.json
       region: mumbai
       sha256: d0221d5b5a16603c608d895accd3007dd9b4b87ffade29a1c151220124b3e4b3
+    - bytes: 1482589
+      downloaded_at: '2026-12-07T06:03:52+00:00'
+      path: era5/2023/09/01/era5_nepal_bagmati_202309.json
+      region: nepal_bagmati
+      sha256: 041f12d01b1d353251e8b8f006d46b9b6952f236483ebb2d4cc3a87523608c39
     - bytes: 1152351
       downloaded_at: '2026-12-05T09:59:15+00:00'
       path: era5/2023/09/01/era5_sikkim_202309.json
@@ -925,6 +1131,11 @@ sources:
       path: era5/2024/06/01/era5_mumbai_202406.json
       region: mumbai
       sha256: 44729c427b15193f64c37e5f522769f902add2d9c9cdf82f809866cd05ba38fb
+    - bytes: 1484119
+      downloaded_at: '2026-12-07T06:02:47+00:00'
+      path: era5/2024/06/01/era5_nepal_bagmati_202406.json
+      region: nepal_bagmati
+      sha256: f083a4f23bbeb7cff7f1e729888f7910074792f461e8ed0e216e32af209aee12
     - bytes: 1531355
       downloaded_at: '2026-12-05T05:00:58+00:00'
       path: era5/2024/06/01/era5_uttarakhand_alaknanda_202406.json
@@ -935,6 +1146,11 @@ sources:
       path: era5/2024/07/01/era5_mumbai_202407.json
       region: mumbai
       sha256: 1e8ee53ebbf76961d623a540d70168dc395f76472e885f1c976bc0cbbd4891ad
+    - bytes: 1533338
+      downloaded_at: '2026-12-07T06:02:23+00:00'
+      path: era5/2024/07/01/era5_nepal_bagmati_202407.json
+      region: nepal_bagmati
+      sha256: a370dc32cf04aa691867a8ca1376dfed0b5839491478cbd07c838aedb27f7291
     - bytes: 1579542
       downloaded_at: '2026-12-05T04:54:45+00:00'
       path: era5/2024/07/01/era5_uttarakhand_alaknanda_202407.json
@@ -950,6 +1166,11 @@ sources:
       path: era5/2024/08/01/era5_mumbai_202408.json
       region: mumbai
       sha256: ff3d20f02ba42e1dd51fdcf9c58f5753476226c1b668e206771489528f6c219c
+    - bytes: 1532217
+      downloaded_at: '2026-12-07T06:02:55+00:00'
+      path: era5/2024/08/01/era5_nepal_bagmati_202408.json
+      region: nepal_bagmati
+      sha256: c195f02eb80f7ed3c025e4a30596ea1bb65d4382091de05496b7de42707851c2
     - bytes: 1578123
       downloaded_at: '2026-12-05T05:01:03+00:00'
       path: era5/2024/08/01/era5_uttarakhand_alaknanda_202408.json
@@ -965,6 +1186,11 @@ sources:
       path: era5/2024/09/01/era5_mumbai_202409.json
       region: mumbai
       sha256: 33a3c213d11a3635dc03e17cf9203e03dabb0abd868086ddffc9c4ab7541156e
+    - bytes: 1482982
+      downloaded_at: '2026-12-07T06:02:58+00:00'
+      path: era5/2024/09/01/era5_nepal_bagmati_202409.json
+      region: nepal_bagmati
+      sha256: 8af2de62d1498b57b3428ee60f3c32c1b552a1cca0906ff043eede9bae1711b8
     - bytes: 1531161
       downloaded_at: '2026-12-05T05:01:07+00:00'
       path: era5/2024/09/01/era5_uttarakhand_alaknanda_202409.json
@@ -1020,6 +1246,11 @@ sources:
       path: era5/2025/06/01/era5_mumbai_202506.json
       region: mumbai
       sha256: 110ae82301d48609c5a6e9fe26275b48b1469cb4ddb084c8d4302b5edbf3273f
+    - bytes: 1483792
+      downloaded_at: '2026-12-07T06:03:12+00:00'
+      path: era5/2025/06/01/era5_nepal_bagmati_202506.json
+      region: nepal_bagmati
+      sha256: bb7bb150f3edac0bbbcb77a041dbb49d0036e731c65fe4181fe85bd423aa5258
     - bytes: 1530822
       downloaded_at: '2026-12-05T05:01:19+00:00'
       path: era5/2025/06/01/era5_uttarakhand_alaknanda_202506.json
@@ -1035,6 +1266,11 @@ sources:
       path: era5/2025/07/01/era5_mumbai_202507.json
       region: mumbai
       sha256: 753c697d2298a744b550066c03de571665544f9aa44cbbf56d788f1050c91d5f
+    - bytes: 1532567
+      downloaded_at: '2026-12-07T06:03:16+00:00'
+      path: era5/2025/07/01/era5_nepal_bagmati_202507.json
+      region: nepal_bagmati
+      sha256: 6b7db7d520c8135d897369e54f0deb9d8312450d2ced7341195b86b2af7d9d47
     - bytes: 1577525
       downloaded_at: '2026-12-05T05:01:23+00:00'
       path: era5/2025/07/01/era5_uttarakhand_alaknanda_202507.json
@@ -1045,6 +1281,11 @@ sources:
       path: era5/2025/08/01/era5_mumbai_202508.json
       region: mumbai
       sha256: 92c776c4ebb9cb231c4aa5761a4cc81f4580d826a8f1076f39076098e917158b
+    - bytes: 1532739
+      downloaded_at: '2026-12-07T06:03:19+00:00'
+      path: era5/2025/08/01/era5_nepal_bagmati_202508.json
+      region: nepal_bagmati
+      sha256: 6afd205b3d8c0fd10ce8ddb4057400f1ce1305f0e33e9f975d0217f235c5075e
     - bytes: 1577651
       downloaded_at: '2026-12-05T05:01:26+00:00'
       path: era5/2025/08/01/era5_uttarakhand_alaknanda_202508.json
@@ -1055,6 +1296,11 @@ sources:
       path: era5/2025/09/01/era5_mumbai_202509.json
       region: mumbai
       sha256: f5eb266a9f3bdd927b25b44fa7c1917cc6fdd3755c87771fc9a39d01b21d0a79
+    - bytes: 1482809
+      downloaded_at: '2026-12-07T06:03:23+00:00'
+      path: era5/2025/09/01/era5_nepal_bagmati_202509.json
+      region: nepal_bagmati
+      sha256: dff48d67bba23f24af26b7f95102168b5c334e9e5a434fd254fc38d85a315abe
     - bytes: 1529554
       downloaded_at: '2026-12-05T05:01:30+00:00'
       path: era5/2025/09/01/era5_uttarakhand_alaknanda_202509.json
@@ -1200,7 +1446,7 @@ sources:
     - rain (mm per day, ending 03:00 UTC)
   osm_geofabrik:
     citation: (c) OpenStreetMap contributors
-    date_range: snapshot of 2026-12-05
+    date_range: snapshot of 2026-12-07
     files:
     - bytes: 352755404
       downloaded_at: '2026-12-02T04:45:57+00:00'
@@ -1222,6 +1468,10 @@ sources:
       downloaded_at: '2026-12-05T06:30:09+00:00'
       path: geofabrik/2026/12/05/southern-zone-latest.osm.pbf
       sha256: 52698a73439aace2277c3293e53334f126aaf7bc9ed92d73d87e7a6542a615d6
+    - bytes: 415422043
+      downloaded_at: '2026-12-07T06:03:30+00:00'
+      path: geofabrik/2026/12/07/nepal-latest.osm.pbf
+      sha256: 7b8dc8229286a84ca62effaa95f7855df6bb311a044114311d5ed79b7f80aaa6
     licence: ODbL 1.0, (c) OpenStreetMap contributors; extract by Geofabrik GmbH
     title: OpenStreetMap, Geofabrik India zone extracts
     url: https://download.geofabrik.de/asia/india/
@@ -1522,8 +1772,13 @@ sources:
       path: worldpop/ind_pop_2025_CN_100m_R2025A_v1_wayanad.tif
       region: wayanad
       sha256: 9092232118dee65a89f04b292de8a4b6c8715071af6de06ef379cd992af4cc2f
+    - bytes: 3497391
+      downloaded_at: '2026-12-07T06:09:01+00:00'
+      path: worldpop/npl_pop_2025_CN_100m_R2025A_v1_nepal_bagmati.tif
+      region: nepal_bagmati
+      sha256: 676bc600231eaf52634a4dd44154385f89701e6e6858fe61a7206fb9c78320e4
     licence: CC BY 4.0 (WorldPop, University of Southampton)
-    title: WorldPop India population, 100 m, constrained
-    url: https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/100m/constrained/ind_pop_2025_CN_100m_R2025A_v1.tif
+    title: WorldPop NPL population, 100 m, constrained
+    url: https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/NPL/v1/100m/constrained/npl_pop_2025_CN_100m_R2025A_v1.tif
     variables:
     - people per 100 m pixel

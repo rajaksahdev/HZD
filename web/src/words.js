@@ -124,6 +124,7 @@ export const T = {
       himachal_kullu_mandi: "Himachal",
       sikkim: "Sikkim",
       wayanad: "Wayanad",
+      nepal_bagmati: "Nepal",
     },
     areaTitle: {
       mumbai: "Mumbai",
@@ -131,6 +132,7 @@ export const T = {
       himachal_kullu_mandi: "Himachal Pradesh: Kullu and Mandi",
       sikkim: "Sikkim",
       wayanad: "Kerala: Wayanad",
+      nepal_bagmati: "Nepal: Bagmati hills",
     },
     replayTag: "TEST replay · not a warning",
     regionHead: "{title}: past disaster days",
@@ -187,6 +189,8 @@ export const T = {
     regionLimits: "ERA5 rain is far below rain-gauge totals on extreme days (Wayanad, 30 July 2024: 57 mm against IMD's 222 mm), so most disasters stay green or yellow here. Glacier lake floods have no rain signal. Hindi and Marathi words are drafts, not yet checked by a native speaker.",
     emergencyIndia: "Emergency 112 · District control room 1077 · State control room 1070",
     officialIndia: "Official warnings come from IMD, NDMA and the state disaster authority. This page is a test of past days only.",
+    emergencyNepal: "Nepal Police 100 · Ambulance 102 · Fire 101",
+    officialNepal: "In Nepal, official warnings come from the Department of Hydrology and Meteorology (DHM) and NDRRMA. HazardLens does not warn in Nepal; this page is a test of past days only.",
   },
   hi: {
     titleHazard: "मुंबई वार्ड जोखिम",
@@ -301,6 +305,7 @@ export const T = {
       himachal_kullu_mandi: "हिमाचल",
       sikkim: "सिक्किम",
       wayanad: "वायनाड",
+      nepal_bagmati: "नेपाल",
     },
     areaTitle: {
       mumbai: "मुंबई",
@@ -308,6 +313,7 @@ export const T = {
       himachal_kullu_mandi: "हिमाचल प्रदेश: कुल्लू और मंडी",
       sikkim: "सिक्किम",
       wayanad: "केरल: वायनाड",
+      nepal_bagmati: "नेपाल: बागमती की पहाड़ियाँ",
     },
     replayTag: "TEST रीप्ले · चेतावनी नहीं",
     regionHead: "{title}: पिछली आपदाओं के दिन",
@@ -364,6 +370,8 @@ export const T = {
     regionLimits: "भारी बारिश के दिनों में ERA5 बारिश वर्षामापी से बहुत कम होती है (वायनाड, 30 जुलाई 2024: 57 मिमी, जबकि IMD के अनुसार 222 मिमी), इसलिए यहाँ ज़्यादातर आपदाएँ हरी या पीली रहती हैं। हिमनद झील बाढ़ में बारिश का संकेत नहीं होता। हिंदी और मराठी शब्द मसौदा हैं, किसी मूल वक्ता ने अभी जाँचे नहीं हैं।",
     emergencyIndia: "आपातकाल 112 · ज़िला नियंत्रण कक्ष 1077 · राज्य नियंत्रण कक्ष 1070",
     officialIndia: "आधिकारिक चेतावनियाँ IMD, NDMA और राज्य आपदा प्राधिकरण से आती हैं। यह पेज केवल पिछले दिनों की जाँच है।",
+    emergencyNepal: "नेपाल पुलिस 100 · एम्बुलेंस 102 · दमकल 101",
+    officialNepal: "नेपाल में आधिकारिक चेतावनियाँ जल तथा मौसम विज्ञान विभाग (DHM) और NDRRMA देते हैं। HazardLens नेपाल में चेतावनी नहीं देता; यह पेज केवल पिछले दिनों की जाँच है।",
   },
   mr: {
     titleHazard: "मुंबई विभाग धोका",
@@ -478,6 +486,7 @@ export const T = {
       himachal_kullu_mandi: "हिमाचल",
       sikkim: "सिक्कीम",
       wayanad: "वायनाड",
+      nepal_bagmati: "नेपाळ",
     },
     areaTitle: {
       mumbai: "मुंबई",
@@ -485,6 +494,7 @@ export const T = {
       himachal_kullu_mandi: "हिमाचल प्रदेश: कुल्लू आणि मंडी",
       sikkim: "सिक्कीम",
       wayanad: "केरळ: वायनाड",
+      nepal_bagmati: "नेपाळ: बागमती डोंगराळ भाग",
     },
     replayTag: "TEST रिप्ले · इशारा नाही",
     regionHead: "{title}: मागील आपत्तींचे दिवस",
@@ -541,5 +551,7 @@ export const T = {
     regionLimits: "मुसळधार पावसाच्या दिवशी ERA5 पाऊस पर्जन्यमापकापेक्षा खूप कमी असतो (वायनाड, 30 जुलै 2024: 57 मिमी, तर IMD नुसार 222 मिमी), म्हणून इथे बहुतेक आपत्ती हिरव्या किंवा पिवळ्या राहतात. हिमनदी तलाव पुरात पावसाचा संकेत नसतो. हिंदी आणि मराठी शब्द मसुदा आहेत, मूळ भाषिकाने अजून तपासलेले नाहीत.",
     emergencyIndia: "आणीबाणी 112 · जिल्हा नियंत्रण कक्ष 1077 · राज्य नियंत्रण कक्ष 1070",
     officialIndia: "अधिकृत इशारे IMD, NDMA आणि राज्य आपत्ती प्राधिकरणाकडून येतात. हे पान फक्त मागील दिवसांची चाचणी आहे.",
+    emergencyNepal: "नेपाळ पोलीस 100 · रुग्णवाहिका 102 · अग्निशमन 101",
+    officialNepal: "नेपाळमध्ये अधिकृत इशारे जलविज्ञान व हवामान विभाग (DHM) आणि NDRRMA देतात. HazardLens नेपाळमध्ये इशारा देत नाही; हे पान फक्त मागील दिवसांची चाचणी आहे.",
   },
 };

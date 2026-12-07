@@ -1,0 +1,36 @@
+# Region pack: Nepal, eight hill districts of Bagmati Province around Kathmandu (event pack,
+# Stage 30b). Recent landslides and floods come from BIPAD, Nepal's government disaster portal
+# (NDRRMA): the Melamchi flood (Sindhupalchok, June 2021), the September 2024 floods and
+# landslides (Kathmandu valley, Kavrepalanchok, Jhyaple Khola in Dhading), the Rasuwa glacier
+# lake flood (July 2025). See docs/regions.md and docs/events.md.
+# Research and replay only: warnings in Nepal are issued by DHM and NDRRMA, never by HazardLens.
+name: nepal_bagmati
+title: "Nepal: Bagmati hills"
+country: NPL
+bbox: [84.55, 27.3, 86.06, 28.4]     # the eight districts (84.59-86.02 E, 27.35-28.36 N) + margin
+hazards: [landslide, flood, glof]
+languages: [en]                      # no Nepali templates yet
+sources: [copdem, era5, single_runs, imerg]   # no IMD: its grid stops at India's border
+population: worldpop
+blocked_sources:
+  imerg: EARTHDATA_TOKEN in .env (docs/NEEDS_FROM_ME.md, item 14)
+h3:
+  cells: [7, 8]
+  query_res: 5
+osm:
+  geofabrik_zone: nepal
+hand:
+  stream_km2: 1.0
+area_layer: district
+admin_layers:
+  - layer: district
+    source: geoboundaries              # 75 districts of 2006, Public Domain (regions/boundaries.py)
+    units:
+      - {boundary_name: Rasuwa, name: Rasuwa}
+      - {boundary_name: Sindhupalchok, name: Sindhupalchok}
+      - {boundary_name: Nuwakot, name: Nuwakot}
+      - {boundary_name: Dhading, name: Dhading}
+      - {boundary_name: Kathmandu, name: Kathmandu}
+      - {boundary_name: Lalitpur, name: Lalitpur}
+      - {boundary_name: Bhaktapur, name: Bhaktapur}
+      - {boundary_name: Kabherepalanchok, name: Kavrepalanchok}

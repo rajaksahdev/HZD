@@ -20,6 +20,7 @@ rebuild replaces the pack's rows, so running it twice gives the same table. Code
 | `hill_csv` | `labels/hill_events.csv`, hand-kept major events (Stage 28, more in 29b) | Uttarakhand, and the three event packs | 16: Uttarakhand 8, Wayanad 2, Sikkim 2, Kullu + Mandi 4 |
 | `glc` | NASA Global Landslide Catalog export (Stage 10 download, 2007-2017) | every pack | Mumbai 29, Uttarakhand 76, Wayanad 6, Sikkim 77, Kullu + Mandi 73 |
 | `reports` | citizen reports a person validated (Stage 19); **TEST reports never count** | Mumbai | 0 (all 7 so far are TEST) |
+| `bipad` | BIPAD, Nepal's disaster portal (NDRRMA): verified landslide, flood and glacier lake incidents, 2011 to now (Stage 30b) | Nepal only | Nepal Bagmati: 1,324 landslides, 441 floods (2026-12-07); 369 of 1,765 fall in the bbox but outside the eight districts |
 
 A pack takes the rows of `hill_csv` and `glc` that fall inside it, so one file serves every pack.
 | `gsi` | GSI landslide inventory, exported by hand into `data/manual/gsi/` | both | **blocked** (NEEDS_FROM_ME item 2) |
@@ -73,11 +74,24 @@ over-warns because it saw only dry-day negatives, and fake negatives would hide 
 Current view: Mumbai 1,115 flood cell-days (1) and 692 ruled out (0), 846 landslide cell-days;
 Uttarakhand 2,875 landslide, 251 flash-flood, 117 GLOF and 1 avalanche cell-days.
 
+### BIPAD (Stage 30b)
+
+`pipelines/sources/bipad.py` reads the public incident API (no key), the whole country, for
+three hazards (landslide 17, flood 11, glacial lake outburst 26), and keeps each list unchanged
+in the raw zone. Only incidents marked verified and approved become labels, and only in packs
+whose `country` is NPL (Sikkim's bbox reaches into east Nepal and takes none). The link of each
+row is the incident's own API page. The point is often the centre of the municipal ward the
+incident was reported in, so it is taken as accurate to 1 km; the date is the Nepal day given.
+Most incidents are small (a road blocked, a house hit): one big storm gives many rows, e.g.
+106 landslides and 22 floods on 28 Sep 2024. The Rasuwagadhi flood of 8 Jul 2025 (a glacier
+lake outburst in Tibet) is logged as a flood. Rows are `reviewed: no` and `confidence: medium`.
+
 ## Known limits
 
 - Mumbai's flood rows are per ward, so every cell of a flooded ward gets a 1, including dry
   high ground. Stage 31 has to weight or thin these, for example by HAND.
 - GLC stops in 2017 and is news-based; 40 of 76 Uttarakhand rows are coarse (over 5 km).
+  BIPAD (Nepal, 30b) is the first source with labels after 2017 in numbers; India has none.
 - No hard negatives yet (rainy days known not to flood); they need BMC or SDMA records.
 - The hill list is short and unreviewed; GSI's inventory (undated polygons) would add many
   landslides for Stage 32 once exported.

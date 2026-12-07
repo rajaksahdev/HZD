@@ -12,11 +12,11 @@ season_months: [6, 9]             # June-September: the season the warning rates
 hazards:                          # event kinds scored as each hazard (as replay.run.HAZARDS)
   flood: [flood, flash_flood, glof]
   landslide: [landslide]
-# Region holdout for trained models (Stages 31-32): train on four packs, score the fifth.
-holdout_folds: [mumbai, uttarakhand_alaknanda, himachal_kullu_mandi, sikkim, wayanad]
+# Region holdout for trained models (Stages 31-32): train on the other packs, score the one left out.
+holdout_folds: [mumbai, uttarakhand_alaknanda, himachal_kullu_mandi, sikkim, wayanad, nepal_bagmati]
 # Filled in by --freeze: sha256 over the sorted lines "pack|day|hazard|event_id" of the labelled
 # (label 1) test-period events, and the event days per pack and hazard behind it.
-fingerprint: 1bcb548dc3cacf7256a3e780b5c4393356cd5b5177c35403a77a0b134cd796eb
+fingerprint: 09afa686334db11d2b2299ed6bc7bf77bb32af36b9e928f852dabec79e251dd4
 test_event_days:
   himachal_kullu_mandi:
     flood: 2
@@ -24,6 +24,9 @@ test_event_days:
   mumbai:
     flood: 7
     landslide: 8
+  nepal_bagmati:
+    flood: 165
+    landslide: 476
   sikkim:
     flood: 2
     landslide: 16
@@ -32,4 +35,8 @@ test_event_days:
     landslide: 19
   wayanad:
     landslide: 2
-changes: []
+changes:
+- 'on': '2026-12-07'
+  from: 1bcb548dc3cacf7256a3e780b5c4393356cd5b5177c35403a77a0b134cd796eb
+  reason: 'Stage 30b: Nepal pack (nepal_bagmati) added with BIPAD incident labels
+    2011-2026; no other pack''s events changed'

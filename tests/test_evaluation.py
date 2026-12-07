@@ -48,6 +48,7 @@ def test_split_is_by_time_and_seasons_cover_the_test_years():
         "himachal_kullu_mandi",
         "sikkim",
         "wayanad",
+        "nepal_bagmati",
     }
 
 
