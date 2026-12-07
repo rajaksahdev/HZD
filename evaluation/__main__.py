@@ -29,6 +29,37 @@ def rule_file() -> dict:
     return settings
 
 
+def v2_card(out: dict, board: dict, registered: dict, register: bool):
+    """Mumbai flood model v2's card (Stage 31), registered as its own model with its Mumbai
+    test scores. The card names the version it is stored as."""
+    from models import flood_v2, registry
+
+    current = registered.get("flood_v2", {}).get("version")
+    version = f"flood_v2 v{current}" if current else "flood_v2 (not registered)"
+    if not register:
+        return card.write_v2_card(out, board, version)
+    r = board["packs"]["mumbai"]["result"]["flood"]["flood_v2"]
+    metrics = {
+        "mumbai_test_hits": r["events"]["hits"],
+        "mumbai_test_pod": r["events"]["pod"],
+        "mumbai_hit_warned_share": r["events"]["hit_median_warned_share"],
+        "mumbai_season_warn_rate": r["season"]["warn_rate"],
+        "mumbai_pr_auc": r["pr_auc"]["pr_auc"],
+    }
+    path = card.write_v2_card(out, board, f"flood_v2 v{(current or 0) + 1}")
+    model = flood_v2.load()
+    params = {
+        "trained_on": model["training"]["period"],
+        "scored_on_testset": testset.load().fingerprint,
+        "levels": model["levels"],
+        "hand_steps": {k: model["hand_steps"][k] for k in ("h0", "h1")},
+    }
+    n = registry.log(
+        "flood_v2", params=params, metrics=metrics, command=card.V2_COMMAND, report=path
+    )
+    return card.write_v2_card(out, board, f"flood_v2 v{n}")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m evaluation", description=__doc__)
     p.add_argument("--freeze", action="store_true", help="write the test-set fingerprint")
@@ -89,6 +120,8 @@ def main(argv: list[str] | None = None) -> int:
         if f"v{n}" not in version:  # a new version: rewrite the cards with its number
             version = f"baseline_rule v{n}"
             paths = [card.write_card(h, out, board, version) for h in ("flood", "landslide")]
+    paths.append(v2_card(out, board, registered, a.register))
+    registered = registry.read_index()
     index = card.write_index(board, registered)
     for written in [*paths, path, index]:
         print(f"wrote {written.relative_to(card.ROOT).as_posix()}")

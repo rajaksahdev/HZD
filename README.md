@@ -709,6 +709,26 @@ python -m pipelines.ingest --region nepal_bagmati --source imerg --start ... --e
   is `baseline_rule v2`. On Nepal's test days the ERA5 rule catches 15 of 337 landslide days
   and 8 of 123 flood days; slope alone catches 304 of 337 by warning every day.
 
+## Mumbai flood model v2 (Stage 31)
+
+```bash
+python -m models.flood_v2 --train                   # fit on June-September 2005-2014 only
+python -m evaluation --card all --register          # scores it on the frozen test set
+```
+
+- **More flood days to learn from:** news was searched around the very heavy rain days of
+  2000-2014; 26 flood days were found for 2005-2014 (`labels/mumbai_flood_search.csv`, with
+  33 place rows added to `labels/flood_events.csv`). All are before 2015, so the frozen test
+  set did not change. Most dates come from search summaries and none are reviewed.
+- **Model:** the chance that flooding is reported, from IMD rain of the day, the two days
+  before and the tide (logistic regression, coefficients kept at zero or above), applied per
+  query cell; only cells whose HAND p10 is 1 m or less are warned.
+- **On Mumbai's 7 test flood days:** catches 7 (IMD rule 6, flood v1 7), warns 58% of the
+  city on those days (rule 63%), and warns on 10.4% of season days (rule 7.3%, v1 62.4%).
+  The price of the HAND cut: 55% of flooded ward cell-days at orange against the rule's 66%.
+  Card: `docs/model_cards/flood_v2.md`. Registered as a candidate (`flood_v2 v2`); the live
+  engine still runs flood v1 until a promotion with password and TOTP.
+
 ## Areas on the map (after Stage 29b)
 
 The map now has an area switch: Mumbai keeps its live ward page, and Uttarakhand, Himachal,

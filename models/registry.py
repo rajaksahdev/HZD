@@ -76,6 +76,11 @@ MODELS = {
         "Stage 29 rain rule per res-8 cell, the yardstick on the frozen test set (Stage 30)",
         "python -m evaluation --card all --register",
     ),
+    "flood_v2": (
+        ("flood_v2.json",),
+        "Mumbai flood model v2: reported-flood chance per query cell, HAND cut per cell (Stage 31)",
+        "python -m models.flood_v2 --train && python -m evaluation --card all --register",
+    ),
 }
 
 

@@ -8,7 +8,7 @@ import pandas as pd
 import regions
 from evaluation import data, methods, scores, testset
 
-FLOOD_METHODS = ("rule_imd", "rule_era5", "heavy_rain_imd", "ward_flood_v1")
+FLOOD_METHODS = ("rule_imd", "rule_era5", "heavy_rain_imd", "ward_flood_v1", "flood_v2")
 SLIDE_METHODS = ("rule_imd", "rule_era5", "slope_only", "ward_landslide_v1")
 METHODS = {"flood": FLOOD_METHODS, "landslide": SLIDE_METHODS}
 WARD_PACK = "mumbai"
@@ -34,6 +34,7 @@ def grids_for(pack: str, cells, imd, era5, days) -> list[methods.Grid]:
         out += [
             methods.ward_flood_v1(cells, imd, days),
             methods.ward_landslide_v1(cells, imd, days),
+            methods.flood_v2(cells, imd, days),
         ]
     return out
 

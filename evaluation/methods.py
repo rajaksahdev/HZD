@@ -300,6 +300,40 @@ def ward_flood_v1(cells: pd.DataFrame, imd: pd.DataFrame, days) -> Grid:
     )
 
 
+def flood_v2(cells: pd.DataFrame, imd: pd.DataFrame, days) -> Grid:
+    """Mumbai flood model v2 (Stage 31) per query cell: the day part's probability from IMD
+    rain, the two IMD days before and the tide, cut into levels; the cell part's HAND steps."""
+    from models import flood_v2 as v2
+
+    model = v2.load()
+    rf = v2.rain_features(imd, days)
+    units = list(rf["rain_mm"].columns)
+    tide = v2.tide_highs(days).reindex(days).to_numpy(float)
+    values = {
+        "rain_mm": rf["rain_mm"].to_numpy(float),
+        "prior2_mm": rf["prior2_mm"].to_numpy(float),
+        "tide_high_m": np.repeat(tide[:, None], len(units), axis=1),
+    }
+    p = v2.probability(model, values)
+    hs = model["hand_steps"]
+    train = model["training"]
+    return _grid(
+        "flood_v2",
+        "flood",
+        days,
+        units,
+        v2.band(p, model["levels"]),
+        p,
+        cells,
+        "query_cell",
+        v2.steps(cells["hand_p10_m"], hs["h0"], hs["h1"]),
+        [
+            f"Fitted on June-September {train['period'][0][:4]}-{train['period'][1][:4]} only "
+            f"({train['flood_days']} reported flood days): out of sample on the test set."
+        ],
+    )
+
+
 def ward_landslide_v1(cells: pd.DataFrame, imd: pd.DataFrame, days) -> Grid:
     """Mumbai landslide risk v1 (Stage 15) per ward: three-day IMD rain at the ward's query cell
     against the trigger levels, stepped down by the ward's susceptibility class."""

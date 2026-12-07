@@ -45,6 +45,7 @@ POD: share of scored disaster days with orange+ on the disaster's cells. Warned 
 | Mumbai | Stage 29 rule, ERA5 rain | 7 of 7 | 2 | 29% [0%–57%] | 92% | 0.8% of 1341 | 27% | 0.222 (0.004) |
 | Mumbai | Heavy-rain rule (64.5 mm), IMD | 7 of 7 | 7 | 100% [100%–100%] | 100% | 26.6% of 1342 | 5% | 0.196 (0.004) |
 | Mumbai | Mumbai flood model v1 (ward) | 7 of 7 | 7 | 100% [100%–100%] | 100% | 62.4% of 1342 | 2% | 0.007 (0.004) |
+| Mumbai | Mumbai flood model v2 (cell) | 7 of 7 | 7 | 100% [100%–100%] | 58% | 10.4% of 1342 | 11% | 0.389 (0.004) |
 | Nepal Bagmati | Stage 29 rule, ERA5 rain | 123 of 139 | 8 | 6% [3%–11%] | 7% | 4.3% of 1331 | 42% | 0.207 (0.092) |
 | Sikkim | Stage 29 rule, IMD rain | 2 of 2 | 0 | 0% [0%–0%] | — | 4.5% of 1342 | 0% | — (0.000) |
 | Sikkim | Stage 29 rule, ERA5 rain | 2 of 2 | 0 | 0% [0%–0%] | — | 0.0% of 29 | — | — (0.000) |
@@ -62,6 +63,7 @@ POD: share of scored disaster days with orange+ on the disaster's cells. Warned 
 | | Stage 29 rule, ERA5 rain | 137 | 11 | 8% [4%–12%] |
 | | Heavy-rain rule (64.5 mm), IMD | 15 | 10 | 67% [47%–87%] |
 | | Mumbai flood model v1 (ward) | 7 | 7 | 100% [100%–100%] |
+| | Mumbai flood model v2 (cell) | 7 | 7 | 100% [100%–100%] |
 
 Days without the input: ERA5 17, IMD 0.
 
@@ -72,7 +74,7 @@ The rule's own input at the disaster's query cells (highest over them), against 
 | Pack | Labelled days with IMD | Median day rain | Highest | Days at or over yellow (64.5 mm) | Over orange (115.6 mm) |
 |---|---|---|---|---|---|
 | Kullu + Mandi | 2 | 108 mm | 108 mm | 2 | 0 |
-| Mumbai | 8 | 236 mm | 732 mm | 7 | 7 |
+| Mumbai | 13 | 178 mm | 732 mm | 11 | 10 |
 | Sikkim | 2 | 36 mm | 41 mm | 0 | 0 |
 | Uttarakhand | 5 | 19 mm | 83 mm | 1 | 0 |
 
@@ -86,6 +88,7 @@ Mumbai is the only pack with ruled-out days (dry days from `labels/flood_events.
 | Stage 29 rule, ERA5 rain | 1056 | 463 | 308 | 748 | 0 | 29% | 0% | 29% [0%–61%] |
 | Heavy-rain rule (64.5 mm), IMD | 1056 | 463 | 1056 | 0 | 0 | 100% | 0% | 100% [100%–100%] |
 | Mumbai flood model v1 (ward) | 1056 | 463 | 1056 | 0 | 0 | 100% | 0% | 100% [100%–100%] |
+| Mumbai flood model v2 (cell) | 1056 | 463 | 581 | 475 | 0 | 55% | 0% | 55% [43%–63%] |
 
 ## Lead time (stored Stage 29 forecast replays, ECMWF IFS)
 
@@ -105,19 +108,19 @@ Level on the disaster's cells when issued 0, 1 and 2 days ahead (00:00 IST, fore
 
 Highest level on the disaster's cells, and the share of the pack at orange+ that day.
 
-| Pack | Day | What happened | Split | Stage 29 rule, IMD rain | Stage 29 rule, ERA5 rain | Heavy-rain rule (64.5 mm), IMD | Mumbai flood model v1 (ward) |
-|---|---|---|---|---|---|---|---|
-| Mumbai | 2005-07-26 | 944 mm at Santacruz | dev | red, 94% of pack orange | no data | orange, 100% of pack orange | red, 78% of pack orange |
-| Mumbai | 2017-08-29 | city-wide flooding | test | orange, 52% of pack orange | red, 94% of pack orange | orange, 100% of pack orange | red, 100% of pack orange |
-| Mumbai | 2021-07-18 | Chembur and Vikhroli (landslides outside the labels) | test | red, 66% of pack orange | green, 0% of pack orange | orange, 100% of pack orange | red, 100% of pack orange |
-| Mumbai | 2024-07-08 | city-wide waterlogging | test | orange, 48% of pack orange | green, 0% of pack orange | orange, 98% of pack orange | red, 100% of pack orange |
-| Mumbai | 2025-08-19 | F-N and others flooded (the e2e drill) | test | red, 91% of pack orange | yellow, 0% of pack orange | orange, 100% of pack orange | red, 100% of pack orange |
-| Uttarakhand | 2013-06-17 | Chorabari lake burst, Kedarnath | dev | yellow, 0% of pack orange | no data | orange, 100% of pack orange | — |
-| Kullu + Mandi | 2023-07-09 | Beas floods, Mandi and Kullu | test | yellow, 0% of pack orange | yellow, 3% of pack orange | orange, 89% of pack orange | — |
-| Sikkim | 2023-10-04 | South Lhonak lake burst, Teesta | test | green, 0% of pack orange | green, 0% of pack orange | green, 20% of pack orange | — |
-| Nepal Bagmati | 2021-06-15 | Melamchi flood, Helambu (Sindhupalchok) | test | — | green, 0% of pack orange | — | — |
-| Nepal Bagmati | 2024-09-28 | Kathmandu valley floods (Nakkhu, Bagmati) | test | — | orange, 7% of pack orange | — | — |
-| Nepal Bagmati | 2025-07-08 | Rasuwagadhi flood (lake burst in Tibet) | test | — | green, 0% of pack orange | — | — |
+| Pack | Day | What happened | Split | Stage 29 rule, IMD rain | Stage 29 rule, ERA5 rain | Heavy-rain rule (64.5 mm), IMD | Mumbai flood model v1 (ward) | Mumbai flood model v2 (cell) |
+|---|---|---|---|---|---|---|---|---|
+| Mumbai | 2005-07-26 | 944 mm at Santacruz | dev | red, 94% of pack orange | no data | orange, 100% of pack orange | red, 78% of pack orange | red, 58% of pack orange |
+| Mumbai | 2017-08-29 | city-wide flooding | test | orange, 52% of pack orange | red, 94% of pack orange | orange, 100% of pack orange | red, 100% of pack orange | red, 58% of pack orange |
+| Mumbai | 2021-07-18 | Chembur and Vikhroli (landslides outside the labels) | test | red, 66% of pack orange | green, 0% of pack orange | orange, 100% of pack orange | red, 100% of pack orange | red, 58% of pack orange |
+| Mumbai | 2024-07-08 | city-wide waterlogging | test | orange, 48% of pack orange | green, 0% of pack orange | orange, 98% of pack orange | red, 100% of pack orange | red, 58% of pack orange |
+| Mumbai | 2025-08-19 | F-N and others flooded (the e2e drill) | test | red, 91% of pack orange | yellow, 0% of pack orange | orange, 100% of pack orange | red, 100% of pack orange | red, 58% of pack orange |
+| Uttarakhand | 2013-06-17 | Chorabari lake burst, Kedarnath | dev | yellow, 0% of pack orange | no data | orange, 100% of pack orange | — | — |
+| Kullu + Mandi | 2023-07-09 | Beas floods, Mandi and Kullu | test | yellow, 0% of pack orange | yellow, 3% of pack orange | orange, 89% of pack orange | — | — |
+| Sikkim | 2023-10-04 | South Lhonak lake burst, Teesta | test | green, 0% of pack orange | green, 0% of pack orange | green, 20% of pack orange | — | — |
+| Nepal Bagmati | 2021-06-15 | Melamchi flood, Helambu (Sindhupalchok) | test | — | green, 0% of pack orange | — | — | — |
+| Nepal Bagmati | 2024-09-28 | Kathmandu valley floods (Nakkhu, Bagmati) | test | — | orange, 7% of pack orange | — | — | — |
+| Nepal Bagmati | 2025-07-08 | Rasuwagadhi flood (lake burst in Tibet) | test | — | green, 0% of pack orange | — | — | — |
 
 ## Known limits
 
