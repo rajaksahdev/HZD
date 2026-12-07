@@ -1,73 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import maplibregl from "maplibre-gl";
 import { T, LANGS, fill } from "./words.js";
+import { AreaBar, COLOR, EMPTY, LEVELS, Level, NO_DATA, RANK, baseMap, getJson, people, remember, remembered, when } from "./common.jsx";
+import RegionPage from "./Region.jsx";
 
-// Levels. Flood bands match SEVERITY_BANDS in models/risk.py; heat bands are the ERA5 1991-2020
-// percentiles (models/heat.py); landslide bands the three-day rain of catalogued landslides
-// (models/landslide_risk.py). Alerts go out from orange (Stage 13) for flood and heat.
-const LEVELS = ["green", "yellow", "orange", "red"];
-const RANK = { green: 0, yellow: 1, orange: 2, red: 3 };
-const COLOR = { red: "#d32f2f", orange: "#ef6c00", yellow: "#f2b600", green: "#2e7d4f" };
-const NO_DATA = "#9aa5ad";
 const HAZARDS = ["flood", "heat", "landslide"];
 const PLACES = { shelter: "#0b6a8a", hospital: "#7b3fa0" };
 const UNSAFE = "#d32f2f";
 const OFFICIAL = "#123a6b";
-const EMPTY = { type: "FeatureCollection", features: [] };
 const REFRESH_MS = 5 * 60 * 1000;
 const STALE_MINUTES = 180; // same as api/main.py
-const TILES =
-  import.meta.env.VITE_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 // One tap to a well-known past day of each hazard (hindcasts kept in the database).
 const PAST = { flood: "2025-08-19", heat: "2025-10-23", landslide: "2021-07-18" };
 const PAST_SOURCES = ["observed", "era5", "forecast"];
 
-const locale = (lang) => `${lang}-IN-u-nu-latn`;
-const when = (iso, lang, time = true) =>
-  iso
-    ? new Date(iso).toLocaleString(locale(lang), {
-        timeZone: "Asia/Kolkata",
-        weekday: time ? "short" : undefined,
-        day: "numeric",
-        month: "short",
-        year: time ? undefined : "numeric",
-        ...(time ? { hour: "2-digit", minute: "2-digit", hour12: false } : {}),
-      })
-    : "—";
 const istDay = (iso) =>
   new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // YYYY-MM-DD
-const people = (n) =>
-  n == null ? "—" : n >= 100000 ? `${(n / 100000).toFixed(1)} lakh` : n.toLocaleString("en-IN");
 const km = (m) => (m == null ? "—" : `${(m / 1000).toFixed(1)} km`);
 
 function ageText(minutes) {
   if (minutes < 120) return `${minutes} min`;
   if (minutes < 48 * 60) return `${Math.floor(minutes / 60)} h`;
   return `${Math.floor(minutes / 1440)} d`;
-}
-
-async function getJson(url) {
-  const resp = await fetch(url);
-  const body = await resp.json().catch(() => ({}));
-  if (!resp.ok) throw new Error(body.detail || `${resp.status} from ${url}`);
-  return body;
-}
-
-function remembered(key, fallback, ok = () => true) {
-  try {
-    const v = localStorage.getItem(key);
-    return v && ok(v) ? v : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function remember(key, value) {
-  try {
-    if (value) localStorage.setItem(key, value);
-    else localStorage.removeItem(key);
-  } catch {
-    /* private mode: nothing kept */
-  }
 }
 
 const worstOf = (levels) =>
@@ -81,15 +34,6 @@ function measure(w, hazard, t) {
   if (w.value != null)
     return [hazard === "heat" ? t.feels : t.rain3, `${w.value.toFixed(1)} ${w.unit || ""}`.trim()];
   return null;
-}
-
-function Level({ level, t, big = false }) {
-  const l = level in RANK ? level : null;
-  return (
-    <span className={`level level-${l || "none"}${big ? " level-big" : ""}`}>
-      {l ? t.level[l] : "—"}
-    </span>
-  );
 }
 
 // --- The signal band -----------------------------------------------------------------------
@@ -792,14 +736,10 @@ function MapKey({ t }) {
 
 // --- The page -------------------------------------------------------------------------------
 
-export default function App() {
+function MumbaiPage({ lang, setLang, areaBar }) {
   const mapBox = useRef(null);
   const [ready, setReady] = useState(null);
   const params = new URLSearchParams(location.search);
-  const [lang, setLang] = useState(() => {
-    const asked = params.get("lang");
-    return LANGS.some((l) => l.code === asked) ? asked : remembered("hazardlens-lang", "en", (v) => LANGS.some((l) => l.code === v));
-  });
   const [hazard, setHazard] = useState(() => (HAZARDS.includes(params.get("hazard")) ? params.get("hazard") : "flood"));
   const [runId, setRunId] = useState(() => params.get("run") || "");
   const [wardId, setWardIdRaw] = useState(() => remembered("hazardlens-ward", ""));
@@ -825,18 +765,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    remember("hazardlens-lang", lang);
-    document.documentElement.lang = lang;
     document.title = `HazardLens: ${t.titleHazard}`;
-  }, [lang, t]);
+  }, [t]);
 
   useEffect(() => {
     const url = new URL(location.href);
     runId ? url.searchParams.set("run", runId) : url.searchParams.delete("run");
     hazard !== "flood" ? url.searchParams.set("hazard", hazard) : url.searchParams.delete("hazard");
-    lang !== "en" ? url.searchParams.set("lang", lang) : url.searchParams.delete("lang");
     history.replaceState(null, "", url);
-  }, [runId, hazard, lang]);
+  }, [runId, hazard]);
 
   useEffect(() => {
     getJson(`/v1/guidance?lang=${lang}`).then(setGuide).catch(() => setGuide(null));
@@ -934,22 +871,7 @@ export default function App() {
 
   // The map, once.
   useEffect(() => {
-    const m = new maplibregl.Map({
-      container: mapBox.current,
-      center: [72.87, 19.08],
-      zoom: 10.1,
-      attributionControl: { compact: true },
-      style: {
-        version: 8,
-        glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
-        sources: {
-          base: { type: "raster", tiles: [TILES], tileSize: 256, attribution: "© OpenStreetMap contributors" },
-        },
-        // The base map is greyed out so that only the risk colours stand out.
-        layers: [{ id: "base", type: "raster", source: "base", paint: { "raster-saturation": -0.75, "raster-contrast": -0.15, "raster-brightness-min": 0.12 } }],
-      },
-    });
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    const m = baseMap(mapBox.current, { center: [72.87, 19.08], zoom: 10.1 });
     m.on("load", () => {
       m.addSource("wards", { type: "geojson", data: EMPTY });
       m.addLayer({
@@ -1135,6 +1057,7 @@ export default function App() {
           ))}
         </div>
       </header>
+      {areaBar}
 
       {error ? (
         <section className="signal signal-none">
@@ -1244,4 +1167,54 @@ export default function App() {
       </footer>
     </div>
   );
+}
+
+// --- The wrapper: language and area ---------------------------------------------------------
+
+export default function App() {
+  const params = new URLSearchParams(location.search);
+  const [lang, setLang] = useState(() => {
+    const asked = params.get("lang");
+    return LANGS.some((l) => l.code === asked) ? asked : remembered("hazardlens-lang", "en", (v) => LANGS.some((l) => l.code === v));
+  });
+  const [areas, setAreas] = useState([]);
+  const [area, setAreaRaw] = useState(() => params.get("area") || "mumbai");
+  const t = T[lang];
+
+  useEffect(() => {
+    getJson("/v1/regions")
+      .then((r) => setAreas(r.regions))
+      .catch(() => setAreas([]));
+  }, []);
+
+  useEffect(() => {
+    remember("hazardlens-lang", lang);
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const url = new URL(location.href);
+    lang !== "en" ? url.searchParams.set("lang", lang) : url.searchParams.delete("lang");
+    area !== "mumbai" ? url.searchParams.set("area", area) : url.searchParams.delete("area");
+    history.replaceState(null, "", url);
+  }, [lang, area]);
+
+  const setArea = (next) => {
+    if (next === area) return;
+    if (next === "mumbai") {
+      // The Mumbai page keeps its own run and hazard in the address; the area pages do not.
+      const url = new URL(location.href);
+      url.searchParams.delete("day");
+      history.replaceState(null, "", url);
+    }
+    setAreaRaw(next);
+    window.scrollTo({ top: 0 });
+  };
+
+  const areaBar = <AreaBar areas={areas} area={area} setArea={setArea} t={t} />;
+  const pack = areas.find((a) => a.name === area);
+  if (area !== "mumbai" && (pack || !areas.length)) {
+    return <RegionPage key={area} name={area} pack={pack} lang={lang} setLang={setLang} areaBar={areaBar} />;
+  }
+  return <MumbaiPage lang={lang} setLang={setLang} areaBar={areaBar} />;
 }

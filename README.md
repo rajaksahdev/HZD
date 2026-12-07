@@ -669,6 +669,14 @@ python -m replay --events --report docs/replay_cells.md             # every labe
   (ERA5 57 mm a day against IMD's 222 mm); Sikkim 2023 was a lake burst, not rain, so a rain
   rule cannot see it. Details: `docs/replay_cells.md`.
 
+## Areas on the map (after Stage 29b)
+
+The map now has an area switch: Mumbai keeps its live ward page, and Uttarakhand, Himachal,
+Sikkim and Wayanad each get a page of their past disaster days. Pick a day to see the cells the
+Stage 29 rule coloured that morning, how many people were in them, and whether the rule reached
+orange where it happened. Every area page is a TEST replay, never a warning. Read-only routes
+under `/v1/regions`; details and limits in `docs/areas.md`.
+
 ## Layout
 
 ```

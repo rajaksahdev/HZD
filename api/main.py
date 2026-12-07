@@ -63,6 +63,7 @@ from sqlalchemy.exc import OperationalError
 
 from alerts import card, render, voice
 from alerts.engine import cap_xml, messages
+from api import regions_view
 from api.db import SessionLocal, engine
 from api.schemas import (
     SCHEMA_VERSION,
@@ -1162,6 +1163,8 @@ def official_alerts(
         warnings=warnings,
     )
 
+
+app.include_router(regions_view.router)  # region packs and their replays (read-only)
 
 if WEB_DIST.exists():  # the built map (cd web && npm run build); mounted last so /v1 wins
     app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")

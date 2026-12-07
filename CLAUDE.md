@@ -8,7 +8,7 @@ per stage); results and limits are in `docs/report_sem1.md`, `report_sem2.md`, `
 ## Status
 
 - Stages 0–23 (the three-semester plan in `hzd.pdf`, outside the repo) are done, plus the map
-  redesign `cf97482`.
+  redesign `cf97482` and the area pages after 29b (`docs/areas.md`).
 - Second plan, Stages 24–43: `docs/ROADMAP.md`. External inputs: `docs/NEEDS_FROM_ME.md`.
 - **One stage per session:** plan → user approves → build → tests → commit → short report →
   stop until the user says "next". Follow `.claude/skills/hazardlens-stage/SKILL.md`.
@@ -66,7 +66,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 476 tests at Stage 29b
+pytest -q                                # 501 tests after the area pages (Stage 29b + areas)
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -91,7 +91,8 @@ regions/      5 region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells
               (pipelines/ingest.py + terrain.py add HAND, OSM and population per pack; catalog.yaml lists downloads)
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
-web/          map (React + MapLibre), words.js (en/hi/mr UI labels)
+web/          map (React + MapLibre): App.jsx Mumbai wards, Region.jsx hill areas (TEST replays),
+              common.jsx, words.js (en/hi/mr UI labels); API for areas: api/regions_view.py
 docker/db/    database image: PostGIS 16-3.4 + pgvector
 labels/       flood_events.csv (Mumbai wards), hill_events.csv (16 hill events, every pack takes its own)
 tests/        pytest suite

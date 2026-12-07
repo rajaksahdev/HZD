@@ -17,7 +17,7 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 26 | India grid (H3) and region packs | done | Verified LGD codes (optional; Census 2011 codes stored) | 2026-12-01 (4483c16) |
 | 27 | Historical data adapters | done (GloFAS **blocked**) | EWDS API key (GloFAS only; the rest runs without it) | 27b: 2026-12-05 (d428f2c); 27a: 2026-12-05 (0c95146) |
 | 28 | Event labels database | done (GSI **blocked**) | GSI landslide inventory shapefile; COOLR export link (optional) | 2026-12-05 (42afa18) |
-| 29 | Time machine replay and synthetic data | done | — | 29a: 2026-12-05 (61426e7); 29b: 2026-12-05 (this commit) |
+| 29 | Time machine replay and synthetic data | done | — | 29a: 2026-12-05 (61426e7); 29b: 2026-12-05 (b685494) |
 | 30 | Evaluation harness and model cards | planned | — | |
 | 31 | Flood model v2 (Mumbai) | planned | — | |
 | 32 | Hill model: landslides and upstream countdown | planned | GSI susceptibility zonation for Chamoli and Rudraprayag | |
@@ -32,6 +32,10 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 41 | Advanced web UI and command center | planned | — | |
 | 42 | Read-only MCP server | planned | — | |
 | 43 | Final drill, demo and report | planned | 2 Android phones; team names and institution for the poster | |
+
+Outside the numbered stages (2026-12-07, asked for by the user): **area pages** on the map for
+all five packs, Mumbai live and the four hill packs as TEST replays of past disaster days
+(`docs/areas.md`). Stage 41 builds on them.
 
 ## Decisions recorded for Stage 27a (weather and river adapters)
 

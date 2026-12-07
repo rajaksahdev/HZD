@@ -172,7 +172,10 @@ def test_replay_database_must_differ_from_the_live_one(monkeypatch):
 def test_nothing_outside_replay_reads_replay_results():
     pattern = re.compile(r"cell_risk|hazardlens_replay|event_replays|^\s*(from|import) replay\b",
                          re.M)  # fmt: skip
-    allowed = {"api/config.py"}  # names the replay database for replay/db.py, reads nothing
+    # api/config.py names the replay database for replay/db.py and reads nothing;
+    # api/regions_view.py shows non-synthetic event replays on the map, marked TEST, through GET
+    # routes only (the user allowed it on 2026-12-07; the test below keeps it out of everything).
+    allowed = {"api/config.py", "api/regions_view.py"}
     found = []
     for folder in ("api", "models", "feedback", "pipelines", "alerts", "delivery", "console"):
         for path in (ROOT / folder).rglob("*.py"):
@@ -180,6 +183,32 @@ def test_nothing_outside_replay_reads_replay_results():
             if name not in allowed and pattern.search(path.read_text(encoding="utf-8")):
                 found.append(name)
     assert found == [], "replay output (TEST, maybe synthetic) must never feed models or alerts"
+
+
+def test_the_map_view_of_replays_feeds_nothing():
+    """api/regions_view.py may read replay results only to show them: no other module imports it
+    (api/main.py mounts its router), its routes are GET only, and it never shows synthetic runs."""
+    pattern = re.compile(r"regions_view")
+    found = []
+    for folder in ("api", "models", "feedback", "pipelines", "alerts", "delivery", "console",
+                   "reports", "relay", "assistant", "scripts", "regions"):  # fmt: skip
+        for path in (ROOT / folder).rglob("*.py"):
+            name = path.relative_to(ROOT).as_posix()
+            if name in {"api/regions_view.py", "api/main.py"}:
+                continue
+            if pattern.search(path.read_text(encoding="utf-8")):
+                found.append(name)
+    assert found == []
+    main_py = (ROOT / "api" / "main.py").read_text(encoding="utf-8")
+    assert re.findall(r"regions_view\.\w+", main_py) == ["regions_view.router"]
+    from api import regions_view
+
+    assert all(r.methods == {"GET"} for r in regions_view.router.routes)
+    source = (ROOT / "api" / "regions_view.py").read_text(encoding="utf-8")
+    replay_reads = source.count("FROM event_replays")
+    assert replay_reads == source.count("NOT r.synthetic") == 3
+    assert "INSERT" not in source.upper().replace("INSERTED", "")
+    assert not re.search(r"(UPDATE|DELETE)", source)
 
 
 # --- Database --------------------------------------------------------------------------------

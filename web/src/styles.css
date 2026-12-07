@@ -877,6 +877,184 @@ table.wards {
   border-radius: 8px !important;
 }
 
+/* --- Area switch and area pages (region packs) ------------------------------------------ */
+
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.areas-label {
+  color: var(--slate);
+  font-size: 0.9rem;
+  margin-right: 4px;
+}
+
+.areas button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.areas button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.area-tag {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--slate);
+}
+
+.area-tag.live {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.areas button[aria-pressed="true"] .area-tag {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.top-place {
+  flex: 1;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.map-key i.line {
+  height: 0;
+  border-top: 2px solid;
+  border-radius: 0;
+}
+
+.day-card {
+  border-left: 6px solid var(--rule);
+}
+
+.day-card h2 {
+  margin: 0 0 6px;
+}
+
+.day-card > .muted.small:first-child {
+  margin: 0;
+}
+
+.day-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.day-kinds .chip {
+  background: var(--rain);
+  border: 1px solid var(--rule);
+  font-size: 0.85rem;
+}
+
+.titles {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+
+.verdict {
+  font-weight: 600;
+  margin: 8px 0;
+}
+
+.verdict.caught {
+  color: var(--orange);
+}
+
+.level-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 10px 0;
+  background: var(--rain);
+}
+
+.days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.day:hover {
+  background: var(--rain);
+}
+
+.day.current {
+  border-color: var(--ink);
+  background: var(--rain);
+}
+
+.day-date {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.day-what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day .muted.small {
+  text-align: right;
+  max-width: 11em;
+}
+
+.skipped {
+  margin-top: 12px;
+}
+
+.skipped summary {
+  cursor: pointer;
+  color: var(--slate);
+  margin-bottom: 6px;
+}
+
+.region-lower {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* --- Smaller screens ---------------------------------------------------------------- */
 
 @media (max-width: 1080px) {
@@ -937,6 +1115,21 @@ table.wards {
 
   .langs {
     margin-left: auto;
+  }
+
+  .top-place {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .day {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .day-what {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: normal;
   }
 
   .tools {
