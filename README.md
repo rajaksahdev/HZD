@@ -801,6 +801,19 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## Cell targeting that keeps the phone's place private (Stage 38, blocked on Firebase and phones)
+
+- **How it works:** an alert goes to every phone of its region (one Firebase topic per region,
+  TEST and live apart). Each phone decides whether the alert is meant for it.
+- **Where the phone is:** the app turns the phone's position into an H3 cell, on the phone.
+  The signed route pack now maps cells to wards, so the phone knows its own wards. The position
+  and the cell never leave the phone, and the server keeps nothing per phone.
+- **What rings:** only alerts for the phone's wards ring or notify. A phone that does not know
+  where it is acts on every alert of the region. An alert it already shows keeps its updates
+  and cancel after a move.
+- **Blocked:** on the same Firebase project and phones as Stage 37.
+- **Topic doc:** `docs/targeting.md`.
+
 ## Alarm pipeline (Stage 37, blocked on Firebase and phones)
 
 - **The alarm:** a red alert rings a full-screen alarm on the HazardLens app, over the lock

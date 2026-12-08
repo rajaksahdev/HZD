@@ -25,7 +25,7 @@ import sys
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from alerts import render
@@ -33,7 +33,7 @@ from api.db import AlertMessage, Delivery, SessionLocal, init_db
 from api.schemas import Alert, MessageType
 from delivery import keys, seal
 from delivery import subscribers as subs
-from delivery.channels import CapFeed, FcmPush, Result, SimulatedSMS, WebPush
+from delivery.channels import CapFeed, FcmPush, Result, SimulatedSMS, WebPush, topic_for
 
 MAX_ATTEMPTS = 3
 PER_HOUR = 10
@@ -113,6 +113,30 @@ def _text(alert: Alert, language: str):
         return render.render(alert, render.SOURCE), f"{language} not reviewed: sent in English"
 
 
+def regions_for(session: Session, area_id: str) -> list[str]:
+    """Stage 38: the region packs whose area layer has this area (a Mumbai ward -> mumbai)."""
+    import regions
+
+    rows = session.execute(
+        text("SELECT DISTINCT region_id, layer FROM cell_admin WHERE unit_id = :a"),
+        {"a": area_id},
+    ).fetchall()
+    return sorted(r for r, layer in rows if r in regions.names()
+                  and regions.load(r).area_layer == layer)  # fmt: skip
+
+
+def region_texts(alert: Alert, region: str) -> list:
+    """The wording in each of the region's languages the templates have (one per language)."""
+    import regions
+
+    out = {}
+    for lang in regions.load(region).languages:
+        if lang in render.LANGUAGES:
+            t, _ = _text(alert, lang)
+            out.setdefault(t.language, t)
+    return list(out.values()) or [_text(alert, render.SOURCE)[0]]
+
+
 class Service:
     def __init__(self, sms=None, push=None, cap=None, contact_key=None, fcm=None):
         self.sms = sms or SimulatedSMS()
@@ -131,6 +155,26 @@ class Service:
         if feed.status not in ("sent", "skipped"):
             _record(feed, self.cap.publish(session.connection(), alert), now)
             done.append(feed)
+
+        # Stage 38: the region broadcast to the app. Every phone of the region gets it and
+        # decides itself, from its own cell, whether it is meant (relay/alarm.py); TEST and live
+        # go to different topics, so only phones that asked for TEST alerts get TEST ones.
+        cast = _log(session, alert, "fcm_topic", None, "all")
+        if cast.status not in ("sent", "skipped") and cast.attempts < MAX_ATTEMPTS:
+            places = regions_for(session, alert.ward_id)
+            if expired:
+                result = Result("skipped", "expired before it could be sent")
+            elif not places:
+                result = Result("skipped", f"no region pack has area {alert.ward_id}")
+            else:
+                results = [self.fcm.send_topic(topic_for(r, alert.is_test), alert,
+                                               region_texts(alert, r), ttl, raw_body=message.body)
+                           for r in places]  # fmt: skip
+                result = next((x for x in results if x.status == "failed"), None) or next(
+                    (x for x in results if x.status == "skipped"), None) or Result(
+                    "sent", detail="; ".join(x.detail or "" for x in results)[:200])  # fmt: skip
+            _record(cast, result, now)
+            done.append(cast)
 
         for sub in subs.for_ward(session, alert.ward_id):
             channel = {"sms": self.sms, "webpush": self.push, "fcm": self.fcm}.get(sub.channel)

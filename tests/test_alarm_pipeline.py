@@ -219,8 +219,15 @@ def test_a_red_test_alert_reaches_the_registered_phone_and_rings(db, monkeypatch
 
         service = Service(cap=NoCap(), fcm=fake.channel())
         rows = service.deliver(session, message, datetime.now(UTC))
-        assert {(r.channel, r.status) for r in rows} == {("cap", "skipped"), ("fcm", "sent")}
-    received = json.loads(json.loads(fake.requests[0].content)["message"]["data"]["alert"])
+        assert {(r.channel, r.status) for r in rows} == {
+            ("cap", "skipped"),
+            ("fcm_topic", "sent"),  # Stage 38: the region broadcast goes out as well
+            ("fcm", "sent"),
+        }
+    sent = [json.loads(r.content)["message"] for r in fake.requests]
+    assert [m.get("topic") for m in sent if "topic" in m] == ["hz-mumbai-test"]
+    direct = next(m for m in sent if "token" in m)
+    received = json.loads(direct["data"]["alert"])
     assert received == body  # byte for byte what the engine stored
     phone = Phone(3)
     assert phone.check(Packet(received, 0), trusted, datetime.now(UTC)) == (True, "accepted")

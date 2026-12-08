@@ -1,4 +1,4 @@
-# Versions checked on 2026-12-08 (Stages 36, 37): latest stable releases.
+# Versions checked on 2026-12-08 (Stages 36-38): latest stable releases.
 [versions]
 agp = "9.5.3"
 kotlin = "2.5.0"
@@ -10,6 +10,7 @@ activityCompose = "1.13.0"
 coreKtx = "1.19.1"
 firebaseBom = "35.2.0"
 googleServices = "4.6.0"
+h3 = "4.5.1"
 
 [libraries]
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
@@ -23,6 +24,7 @@ activity-compose = { module = "androidx.activity:activity-compose", version.ref 
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+h3 = { module = "com.uber:h3", version.ref = "h3" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

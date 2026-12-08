@@ -12,7 +12,8 @@ The skeleton can:
 - show the routes of a cell for each hazard profile.
 
 Every screen carries a red **TEST** banner. Since Stage 37 the app also receives alerts (Firebase or a
-pull from the API) and rings a full-screen alarm for red: `docs/alarm.md`. The offline map comes in
+pull from the API) and rings a full-screen alarm for red: `docs/alarm.md`. Since Stage 38 it
+works out its own H3 cell and acts only on alerts for its wards: `docs/targeting.md`. The offline map comes in
 Stage 39.
 
 ```bash

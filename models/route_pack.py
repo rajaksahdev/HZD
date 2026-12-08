@@ -146,8 +146,14 @@ def read(path: Path) -> dict:
 # --- Build ---------------------------------------------------------------------------------------
 
 
-def body_for(pack_name: str, profiles, routes, fragments, places, sequence: int, now) -> dict:
+def body_for(
+    pack_name: str, profiles, routes, fragments, places, sequence: int, now,
+    areas: dict[str, list[str]] | None = None, area_layer: str | None = None,
+) -> dict:  # fmt: skip
     """The unsigned pack (pure).
+    - `areas` (Stage 38): {area id: [res-8 cells]} of the pack's area layer (Mumbai wards), so a
+      phone can tell from its own cell, offline and without telling anyone, whether an alert
+      for an area is for it. Signed with the rest of the pack.
     - `routes`: dicts with cell_id, profile, kind, place_id, road_km, walk_min, flagged_m and
       frag (its first fragment);
     - `fragments`: {(profile, kind, frag): {"line": [(lat, lon)], "next": (frag, vertex) or
@@ -202,7 +208,14 @@ def body_for(pack_name: str, profiles, routes, fragments, places, sequence: int,
         ],  # fmt: skip
         "lines": lines,
         "cells": cells,
-    }
+        **({"area_layer": area_layer, "areas": {a: sorted(c) for a, c in sorted(areas.items())}}
+           if areas else {}),
+    }  # fmt: skip
+
+
+def areas_of(pack: dict, cell: str) -> set[str]:
+    """The area ids (wards) a res-8 cell overlaps, from a pack's signed map (empty if none)."""
+    return {a for a, cells in (pack.get("areas") or {}).items() if cell in cells}
 
 
 def unroll(pack: dict, line: int) -> list[tuple[float, float]]:
@@ -258,6 +271,14 @@ def build(pack_name: str, now: datetime | None = None) -> dict:
             text("SELECT coalesce(max(sequence), 0) FROM route_packs WHERE region_id = :r"),
             {"r": pack_name},
         ).scalar()
+        layer = regions.load(pack_name).area_layer
+        arows = conn.execute(
+            text(
+                "SELECT ca.unit_id, ca.cell_id FROM cell_admin ca JOIN cells c USING (cell_id) "
+                "WHERE ca.region_id = :r AND ca.layer = :l AND c.res = 8 AND ca.share > 0"
+            ),
+            {"r": pack_name, "l": layer},
+        ).fetchall()
     if not rrows:
         raise SystemExit(f"no routes for {pack_name}: run python -m models.routing first")
     routes = [{"cell_id": c, "profile": prof, "kind": kind, "place_id": pid, "road_km": km,
@@ -272,7 +293,11 @@ def build(pack_name: str, now: datetime | None = None) -> dict:
                "lat": p["st_y"], "lon": p["st_x"], "capacity": p["capacity"], "safe": p["safe"]}
               for p in prows]  # fmt: skip
     pack = regions.load(pack_name)
-    body = body_for(pack_name, profiles_for(pack.hazards), routes, fragments, places, last + 1, now)
+    areas: dict[str, list[str]] = {}
+    for unit, cell in arows:
+        areas.setdefault(unit, []).append(cell)
+    body = body_for(pack_name, profiles_for(pack.hazards), routes, fragments, places, last + 1,
+                    now, areas=areas, area_layer=layer)  # fmt: skip
     signed = sign(body, private)
     ok, why = check(signed, {kid: pack_keys.trusted()[kid]}, now, last)
     if not ok:

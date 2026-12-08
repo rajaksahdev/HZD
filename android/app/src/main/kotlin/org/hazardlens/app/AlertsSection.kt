@@ -1,10 +1,13 @@
 package org.hazardlens.app
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -13,10 +16,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +26,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,36 +36,51 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.time.OffsetDateTime
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
+import org.hazardlens.core.Cells
 
 /**
- * Stage 37 on the main screen: what the alarm needs (permissions), registering this phone for a
- * ward through Firebase, pulling alerts in force from the API (the same checked path, for when
- * Firebase is not set up or a push was missed), and the alerts the phone holds.
+ * Stages 37-38 on the main screen. What the alarm needs (permissions); where this phone is, as an
+ * H3 cell worked out on the phone and its wards from the signed route pack (never sent
+ * anywhere); subscribing to the region's alerts (a Firebase topic: the server learns nothing,
+ * Firebase only the region); pulling the region's alerts in force (the same checked path); and
+ * the alerts the phone shows.
  */
 @Composable
-fun AlertsSection(api: String, region: String, cell: String) {
+fun AlertsSection(api: String, region: String, cell: String, onCell: (String) -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("hazardlens", Context.MODE_PRIVATE) }
-    var ward by remember { mutableStateOf(prefs.getString("ward", "K-W") ?: "K-W") }
     var status by remember { mutableStateOf("") }
     var refresh by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) {
+            status = "No location permission: type your cell instead."
+        } else {
+            scope.launch {
+                status = "Finding your place on this phone…"
+                status = withContext(Dispatchers.IO) { locate(context) }?.let { (c, acc) ->
+                    onCell(c)
+                    "Your cell is $c (±${acc.toInt()} m). It stays on this phone."
+                } ?: "No position yet: try outdoors, or type your cell."
+            }
+        }
+    }
 
-    // The alarm screen reads the saved region and cell for the nearest safe place.
+    // The alarm screen and the filter read the saved region and cell.
     prefs.edit().putString("region", region).putString("cell", cell).apply()
+    val areas = remember(region, cell, refresh) { AlarmCenter.myAreas(context) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Alerts (TEST)", fontWeight = FontWeight.Bold)
@@ -83,26 +98,32 @@ fun AlertsSection(api: String, region: String, cell: String) {
                 context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
             }) { Text("Ring on silent") }
         }
-        OutlinedTextField(ward, { ward = it.trim().uppercase(); prefs.edit().putString("ward", ward).apply() },
-            label = { Text("Ward (Mumbai, e.g. K-W)") }, modifier = Modifier.fillMaxWidth())
+        Text(
+            when {
+                areas == null -> "Place unknown (no cell, or no checked pack with a ward map): every alert for $region counts."
+                areas.isEmpty() -> "Cell $cell is in no ward of $region: its alerts are shown as elsewhere."
+                else -> "Cell $cell is in ward(s) ${areas.sorted().joinToString(", ")}: only their alerts ring or notify."
+            },
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { askLocation.launch(Manifest.permission.ACCESS_FINE_LOCATION) }) { Text("Use my location") }
             Button(onClick = {
                 scope.launch {
-                    status = "Registering…"
-                    status = withContext(Dispatchers.IO) { register(api, ward) }
+                    status = "Subscribing…"
+                    status = withContext(Dispatchers.IO) { subscribe(region) }
                 }
-            }) { Text("Register") }
+            }) { Text("Subscribe") }
             Button(onClick = {
                 scope.launch {
                     status = "Checking…"
-                    status = withContext(Dispatchers.IO) { pull(context, api, ward) }
+                    status = withContext(Dispatchers.IO) { pull(context, api) }
                     refresh++
                 }
             }) { Text("Check now") }
         }
         if (status.isNotEmpty()) Text(status)
         val active = remember(refresh) { AlarmCenter.inbox(context).active(OffsetDateTime.now()) }
-        if (active.isEmpty()) Text("No alerts held for this phone.")
+        if (active.isEmpty()) Text("No alerts shown on this phone.")
         active.forEach { a ->
             val f = { k: String -> a[k]?.jsonPrimitive?.content ?: "" }
             Text("${if (f("is_test") != "false") "TEST · " else ""}${f("severity")} ${f("hazard")} · ward ${f("ward_id")} · #${f("sequence")} · until ${f("expires_at")}")
@@ -121,47 +142,58 @@ private fun permissionLine(context: Context, @Suppress("UNUSED_PARAMETER") refre
     return "Notifications: ${yn(notes)} · full-screen alarm: ${yn(full)} · rings on silent: ${yn(dnd)}"
 }
 
-private fun firebaseToken(): String? = try {
-    Tasks.await(FirebaseMessaging.getInstance().token, 20, TimeUnit.SECONDS)
-} catch (e: Exception) { // IllegalStateException: no google-services.json in this build
-    null
-}
-
-private fun register(api: String, ward: String): String {
-    val token = firebaseToken()
-        ?: return "Firebase is not set up in this build (NEEDS_FROM_ME item 6): use Check now to pull alerts."
-    val body = buildJsonObject {
-        put("token", token)
-        putJsonArray("wards") { add(JsonPrimitive(ward)) }
-        put("lang", "en")
-        put("consent", true)
-        put("test", true)
+/** The phone's position, turned into its res-8 cell here; nothing is sent. (cell, accuracy m). */
+@SuppressLint("MissingPermission") // asked for just before
+private fun locate(context: Context): Pair<String, Float>? {
+    val lm = context.getSystemService(LocationManager::class.java) ?: return null
+    val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).filter { lm.isProviderEnabled(it) }
+    var best: Location? = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+        .filter { System.currentTimeMillis() - it.time < 10 * 60 * 1000 }
+        .minByOrNull { it.accuracy }
+    if (best == null && Build.VERSION.SDK_INT >= 30 && providers.isNotEmpty()) {
+        val done = CountDownLatch(1)
+        lm.getCurrentLocation(providers.first(), null, context.mainExecutor) { best = it; done.countDown() }
+        done.await(30, TimeUnit.SECONDS)
     }
-    return runCatching {
-        val (code, text) = http("$api/v1/devices/register", body.toString())
-        if (code == 200) "Registered for ward $ward (TEST alerts)." else "Refused ($code): $text"
-    }.getOrElse { "Could not reach the server: ${it.message}" }
+    val loc = best ?: return null
+    val cell = runCatching { Cells.at(loc.latitude, loc.longitude) }.getOrNull() ?: return null
+    return cell to loc.accuracy
 }
 
-/** Alerts in force for the ward, each through AlarmCenter (signature checked there). */
-private fun pull(context: Context, api: String, ward: String): String = runCatching {
-    val (code, text) = http("$api/v1/alerts?ward_id=${URLEncoder.encode(ward, "UTF-8")}")
+/** Region broadcast (Stage 38): the phone joins its region's TEST topic itself. */
+private fun subscribe(region: String): String {
+    val topic = "hz-$region-test" // delivery/channels.py topic_for; live alerts would be hz-$region
+    return try {
+        Tasks.await(FirebaseMessaging.getInstance().subscribeToTopic(topic), 20, TimeUnit.SECONDS)
+        "Subscribed to $region's TEST alerts. The server keeps nothing about this phone."
+    } catch (e: IllegalStateException) {
+        "Firebase is not set up in this build (NEEDS_FROM_ME item 6): use Check now to pull alerts."
+    } catch (e: Exception) {
+        "Could not subscribe: ${e.message}"
+    }
+}
+
+/** Every alert in force (the whole region: the server is not told the ward), each through
+ * AlarmCenter, which checks it and filters by this phone's own wards. */
+private fun pull(context: Context, api: String): String = runCatching {
+    val (code, text) = http("$api/v1/alerts")
     if (code != 200) return "Server said $code: $text"
     val alerts = Json.parseToJsonElement(text).jsonObject["alerts"]?.jsonArray ?: return "No alerts list in the answer."
-    if (alerts.isEmpty()) return "No alerts in force for ward $ward."
+    if (alerts.isEmpty()) return "No alerts in force."
     AlarmCenter.channels(context)
     val results = alerts.map { a ->
         val alert = a.jsonObject
         val id = alert["alert_id"]?.jsonPrimitive?.content ?: ""
-        val shown = runCatching { wording(api, id, alert["sequence"]?.jsonPrimitive?.content ?: "1") }.getOrNull()
+        val lang = context.getSharedPreferences("hazardlens", Context.MODE_PRIVATE).getString("lang", "en") ?: "en"
+        val shown = runCatching { wording(api, id, alert["sequence"]?.jsonPrimitive?.content ?: "1", lang) }.getOrNull()
         val d = AlarmCenter.handle(context, alert.toString(), shown, "pull")
-        "${d.verdict.reason}${d.action?.let { " → $it" } ?: ""}"
+        "${alert["ward_id"]?.jsonPrimitive?.content}: ${d.verdict.reason}${d.action?.let { " → $it" } ?: ""}"
     }
     "${alerts.size} alert(s): ${results.joinToString("; ")}"
 }.getOrElse { "Could not reach the server: ${it.message}" }
 
-private fun wording(api: String, id: String, sequence: String): String {
-    val (code, text) = http("$api/v1/alerts/${URLEncoder.encode(id, "UTF-8")}/text?lang=en&sequence=$sequence")
+private fun wording(api: String, id: String, sequence: String, lang: String): String {
+    val (code, text) = http("$api/v1/alerts/${URLEncoder.encode(id, "UTF-8")}/text?lang=$lang&sequence=$sequence")
     if (code != 200) error("no wording")
     val t = Json.parseToJsonElement(text).jsonObject
     fun f(k: String) = t[k]?.jsonPrimitive?.content ?: ""
@@ -170,20 +202,14 @@ private fun wording(api: String, id: String, sequence: String): String {
     return buildJsonObject {
         put("title", "$test${f("level_label")} · ${f("place")}")
         put("body", listOf(f("until"), f("instruction")).filter { it.isNotBlank() && it != "null" }.joinToString(". "))
-        put("lang", "en")
+        put("lang", f("language"))
     }.toString()
 }
 
-private fun http(url: String, post: String? = null): Pair<Int, String> {
+private fun http(url: String): Pair<Int, String> {
     val conn = URL(url).openConnection() as HttpURLConnection
     conn.connectTimeout = 10_000
     conn.readTimeout = 30_000
-    if (post != null) {
-        conn.requestMethod = "POST"
-        conn.doOutput = true
-        conn.setRequestProperty("Content-Type", "application/json")
-        conn.outputStream.use { it.write(post.toByteArray()) }
-    }
     val code = conn.responseCode
     val text = (if (code < 400) conn.inputStream else conn.errorStream)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
     return code to text

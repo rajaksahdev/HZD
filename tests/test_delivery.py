@@ -187,11 +187,28 @@ class FakeCap:
         return channels.Result("sent", detail="fake.xml")
 
 
+class FakeFcm:
+    """Stands in for Firebase (Stage 37-38), so these tests never reach a real project."""
+
+    name = "fcm"
+
+    def __init__(self):
+        self.topics = []
+
+    def send(self, contact, alert, text, ttl, raw_body=None):
+        return channels.Result("sent", detail="fake")
+
+    def send_topic(self, topic, alert, texts, ttl, raw_body):
+        self.topics.append((topic, alert.alert_id, alert.sequence))
+        return channels.Result("sent", detail=topic)
+
+
 def _service(tmp_path, **kw):
     return Service(
         sms=kw.get("sms") or channels.SimulatedSMS(outbox=tmp_path / "outbox.jsonl"),
         push=channels.WebPush(keys.VAPID_PATH),
         cap=kw.get("cap") or FakeCap(),
+        fcm=kw.get("fcm") or FakeFcm(),
     )
 
 
@@ -220,9 +237,11 @@ def test_one_alert_reaches_three_channels_and_is_logged(db, tmp_path, monkeypatc
         by_channel = {(r.channel, r.subscriber_id): r.status for r in rows}
         assert by_channel == {
             ("cap", None): "sent",
+            ("fcm_topic", None): "sent",  # Stage 38: the TEST broadcast to Mumbai's phones
             ("sms", a.id): "sent",
             ("webpush", b.id): "sent",
         }
+        assert service.fcm.topics == [("hz-mumbai-test", message.alert_id, 1)]
         again = service.deliver(session, _row(session, message), datetime.now(UTC))
         assert again == []  # each message goes once per subscriber and channel
         outbox = [

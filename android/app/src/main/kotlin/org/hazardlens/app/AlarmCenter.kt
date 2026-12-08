@@ -64,13 +64,31 @@ object AlarmCenter {
         nm.createNotificationChannels(listOf(alarm, alerts))
     }
 
+    /**
+     * Stage 38: the wards of this phone's own cell, from the signed map in the held route pack.
+     * null when the phone does not know (no cell saved, no checked pack, or a pack without a
+     * map): then every alert of the region counts. The cell never leaves the phone.
+     */
+    fun myAreas(context: Context): Set<String>? {
+        val prefs = context.getSharedPreferences("hazardlens", Context.MODE_PRIVATE)
+        val region = prefs.getString("region", null) ?: return null
+        val cell = prefs.getString("cell", null)?.takeIf { it.isNotBlank() } ?: return null
+        val trusted = org.hazardlens.core.PackStore.trustedKeys(context.assets.open("pack_keys.json").bufferedReader().readText())
+        val store = org.hazardlens.core.PackStore(File(context.filesDir, "packs"), trusted)
+        if (!store.status(region, OffsetDateTime.now()).ok) return null
+        val pack = store.held(region) ?: return null
+        if (pack["areas"] == null) return null
+        return org.hazardlens.core.RoutePack.areasOf(pack, cell)
+    }
+
     /** Hand over one signed alert message (JSON text) and its optional display text. */
     fun handle(context: Context, alertJson: String, textJson: String?, source: String): Decision {
         val body = runCatching { Json.parseToJsonElement(alertJson) }.getOrNull()
             ?: return Decision(Verdict(false, "malformed"), null, null)
-        val decision = inbox(context).receive(body, OffsetDateTime.now())
+        val decision = inbox(context).receive(body, OffsetDateTime.now(), myAreas(context))
         Log.i(TAG, "$source: ${decision.verdict.reason} ${decision.action ?: ""} ${decision.alertId ?: ""}")
         if (!decision.verdict.ok) return decision
+        if (decision.action == "elsewhere") return decision // Stage 38: for another ward; checked, not shown
         val alert = body.jsonObject
         val shown = Shown.of(alert, textJson)
         when (decision.action) {

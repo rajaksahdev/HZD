@@ -42,6 +42,12 @@ object RoutePack {
         return Verdict(true, "accepted")
     }
 
+    /** Stage 38: the area ids (Mumbai wards) a res-8 cell overlaps, from the pack's signed map. */
+    fun areasOf(pack: JsonObject, cell: String): Set<String> =
+        (pack["areas"] as? JsonObject)?.filter { (_, cells) ->
+            cells.jsonArray.any { it.jsonPrimitive.content == cell }
+        }?.keys ?: emptySet()
+
     /** The whole line (lat, lon) of a route, following the fragments, as models/route_pack.py `unroll`. */
     fun unroll(pack: JsonObject, start: Int): List<Pair<Double, Double>> {
         val lines = pack.getValue("lines").jsonArray

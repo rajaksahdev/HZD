@@ -217,6 +217,38 @@ FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 FCM_DEFAULT_KEY = Path(__file__).resolve().parent.parent / "secrets" / "fcm.json"
 FCM_TOKEN = re.compile(r"[A-Za-z0-9_:\-]{100,4096}")
 FCM_MAX_BYTES = 4000  # Firebase allows 4096 bytes of data
+TOPIC = re.compile(r"hz-[a-z0-9_]{1,32}(-test)?")
+
+
+def topic_for(region: str, is_test: bool) -> str:
+    """Stage 38: one Firebase topic per region pack, TEST and live apart. A phone subscribes to
+    its region's topic itself, so the server never learns which phones follow it; Firebase
+    learns only the region."""
+    name = f"hz-{region}-test" if is_test else f"hz-{region}"
+    if not TOPIC.fullmatch(name):
+        raise ValueError(f"bad topic {name!r}")
+    return name
+
+
+def topic_data(raw_body: str, alert: Alert, texts: list[AlertText]) -> dict[str, str]:
+    """A region broadcast: the signed message as issued, and its wording in each language of the
+    region (text_en, text_hi, ...) for display only. Wording bodies are dropped, longest first,
+    if the message would not fit in Firebase's 4 KB."""
+    data = {"v": "1", "alert": raw_body}
+    shown = {t.language: push_payload(alert, t) for t in texts}
+    for lang, p in shown.items():
+        data[f"text_{lang}"] = json.dumps({"title": p["title"], "body": p["body"], "lang": lang},
+                                          ensure_ascii=False)  # fmt: skip
+
+    def size() -> int:
+        return len(json.dumps(data, ensure_ascii=False).encode())
+
+    for lang in sorted(shown, key=lambda k: -len(data[f"text_{k}"])):
+        if size() <= FCM_MAX_BYTES:
+            break
+        data[f"text_{lang}"] = json.dumps({"title": shown[lang]["title"], "body": "",
+                                           "lang": lang}, ensure_ascii=False)  # fmt: skip
+    return data
 
 
 def fcm_key_path() -> Path:
@@ -282,23 +314,39 @@ class FcmPush:
 
     def send(self, contact: dict, alert: Alert, text: AlertText, ttl: int,
              raw_body: str | None = None) -> Result:  # fmt: skip
-        import httpx
-
+        token = contact.get("token", "")
         if not self.ready():
             return Result("skipped", "Firebase not set up (NEEDS_FROM_ME item 6)")
-        token = contact.get("token", "")
         if not FCM_TOKEN.fullmatch(token):
             return Result("failed", "not a Firebase registration token", gone=True)
         if raw_body is None:
             raw_body = json.dumps(alert.model_dump(mode="json"), ensure_ascii=False)
+        return self._post({"token": token}, fcm_data(raw_body, alert, text), alert, ttl)
+
+    def send_topic(self, topic: str, alert: Alert, texts: list[AlertText], ttl: int,
+                   raw_body: str) -> Result:  # fmt: skip
+        """Stage 38: the region broadcast; every phone of the region filters it itself."""
+        if not self.ready():
+            return Result("skipped", "Firebase not set up (NEEDS_FROM_ME item 6)")
+        if not TOPIC.fullmatch(topic):
+            return Result("failed", f"bad topic {topic!r}")
+        result = self._post({"topic": topic}, topic_data(raw_body, alert, texts), alert, ttl)
+        result.gone = False  # a topic cannot be uninstalled
+        if result.status == "sent":
+            result.detail = f"{topic} {result.detail or ''}".strip()
+        return result
+
+    def _post(self, target: dict, data: dict, alert: Alert, ttl: int) -> Result:
+        import httpx
+
         try:
             access = self._access_token()
         except Exception as exc:  # credentials or network
             return Result("failed", f"Firebase login: {type(exc).__name__}: {exc}"[:200])
         message = {
             "message": {
-                "token": token,
-                "data": fcm_data(raw_body, alert, text),
+                **target,
+                "data": data,
                 "android": {
                     "priority": "HIGH",
                     "ttl": f"{max(60, ttl)}s",

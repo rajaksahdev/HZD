@@ -23,8 +23,8 @@ android {
         applicationId = "org.hazardlens.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.37.0"
+        versionCode = 3
+        versionName = "0.38.0"
         // The emulator reaches the PC's API at 10.0.2.2; a phone needs the PC's LAN address.
         buildConfigField("String", "API_URL", "\"http://10.0.2.2:8010\"")
     }
@@ -37,9 +37,35 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     packaging {
-        resources { excludes += setOf("META-INF/versions/9/OSGI-INF/MANIFEST.MF") }
+        // h3-java ships its C library as jar resources for every OS; the APK gets the Android
+        // ones as real native libraries instead (h3Jni below), so all those copies are dropped.
+        resources {
+            excludes += setOf(
+                "META-INF/versions/9/OSGI-INF/MANIFEST.MF",
+                "android-*/**", "darwin-*/**", "linux-*/**", "windows-*/**",
+            )
+        }
+    }
+    sourceSets {
+        getByName("main") { jniLibs.directories.add(layout.buildDirectory.dir("generated/h3-jni").get().asFile.path) }
     }
 }
+
+// Stage 38: the phone computes its own H3 cell. Android loads native code only from jniLibs, so
+// the two Android builds inside the h3-java jar are copied there (ARM phones; an x86 emulator
+// has none and falls back to a typed cell).
+val h3Jar: Configuration by configurations.creating
+val h3Jni by tasks.registering(Sync::class) {
+    from({ zipTree(h3Jar.singleFile) }) {
+        include("android-arm/libh3-java.so", "android-arm64/libh3-java.so")
+        eachFile {
+            path = path.replace("android-arm64/", "arm64-v8a/").replace("android-arm/", "armeabi-v7a/")
+        }
+        includeEmptyDirs = false
+    }
+    into(layout.buildDirectory.dir("generated/h3-jni"))
+}
+tasks.named("preBuild") { dependsOn(h3Jni) }
 
 dependencies {
     implementation(project(":core"))
@@ -50,4 +76,5 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    h3Jar(libs.h3) { isTransitive = false }
 }

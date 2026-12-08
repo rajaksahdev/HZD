@@ -90,6 +90,9 @@ def sample_pack(private, sequence: int = 3) -> dict:
                     row[1], row[5] = pmap[row[1]], order[row[5]]
         body = {k: v for k, v in full.items() if k not in ("key_id", "signature")}
         body.update(cells=cells, lines=lines, places=[full["places"][i] for i in places_used])
+        if "areas" in full:  # Stage 38: the signed area map, cut to the slice's cells
+            body["areas"] = {a: [c for c in cs if c in cells] for a, cs in full["areas"].items()
+                             if any(c in cells for c in cs)}  # fmt: skip
     else:
         body = {"format": rp.FORMAT, "format_version": rp.FORMAT_VERSION, "region": "mumbai",
                 "profiles": ["none"], "note": rp.NOTE,
@@ -174,6 +177,68 @@ def alert_vectors(alert_key, pack_key) -> tuple[dict, list[dict]]:
     return {"trusted": trusted, "now": now.isoformat(), "sequence": out}, out
 
 
+def cell_vectors() -> list[dict]:
+    """Stage 38: points and the res-8 H3 cell Python's h3 puts them in; the phone must agree."""
+    import random
+
+    import h3
+
+    import regions
+
+    rng = random.Random(38)
+    out = []
+    for name in regions.names():
+        min_lon, min_lat, max_lon, max_lat = regions.load(name).bbox
+        for _ in range(10):
+            lat = round(rng.uniform(min_lat, max_lat), 6)
+            lon = round(rng.uniform(min_lon, max_lon), 6)
+            out.append({"region": name, "lat": lat, "lon": lon,
+                        "cell": h3.latlng_to_cell(lat, lon, 8)})  # fmt: skip
+    return out
+
+
+def area_vectors(alert_key, pack: dict) -> dict:
+    """Stage 38: one alert (K-W: orange, red, cancel) seen by phones in different places, each
+    with Python's verdict and action (relay/alarm.py). `held` = the phone already shows the
+    alert, so an update or cancel reaches it after a move."""
+    from api.schemas import MessageType, Severity
+    from relay import alarm, attack
+    from relay.device import Packet, Phone
+
+    base = {k: v for k, v in attack.messages(alert_key, test_key("attacker"))["first"].items()
+            if k not in ("signature", "sequence", "severity", "message_type", "action_code",
+                         "schema_version")}  # fmt: skip
+    base["alert_id"] = "flood-K-W-20260708-area"
+    msgs = [attack.signed(alert_key, **base, sequence=n, severity=Severity(sev),
+                          message_type=MessageType(kind), action_code=code)
+            for n, sev, kind, code in ((1, "orange", "alert", "FLOOD_AVOID_LOW_ROADS"),
+                                       (2, "red", "update", "FLOOD_MOVE_UP"),
+                                       (3, "red", "cancel", "ALL_CLEAR"))]  # fmt: skip
+    trusted = {keys.key_id(keys.public_raw(alert_key)): b64(alert_key)}
+    now = attack.START + timedelta(minutes=5)
+    runs = {"in K-W": [["K-W"]] * 3, "in K-W and L": [["K-W", "L"]] * 3,
+            "elsewhere (L)": [["L"]] * 3, "unknown place": [None] * 3,
+            "moved from K-W to L": [["K-W"], ["K-W"], ["L"]],
+            "moved from L to K-W": [["L"], ["K-W"], ["K-W"]]}  # fmt: skip
+    out = []
+    for name, places in runs.items():
+        phone, shown, cases = Phone(9), set(), []
+        for body, areas in zip(msgs, places, strict=True):
+            ok, why = phone.check(Packet(body, 0), trusted, now)
+            act = None
+            if ok:
+                act = alarm.action(body, None if areas is None else set(areas),
+                                   held=body["alert_id"] in shown)  # fmt: skip
+                if act == "clear":
+                    shown.discard(body["alert_id"])
+                elif act != "elsewhere":
+                    shown.add(body["alert_id"])
+            cases.append({"body": body, "areas": areas, "ok": ok, "reason": why, "action": act})
+        out.append({"name": name, "cases": cases})
+    pack_areas = {c: sorted(rp.areas_of(pack, c)) for c in sorted(pack["cells"])}
+    return {"trusted": trusted, "now": now.isoformat(), "runs": out, "pack_areas": pack_areas}
+
+
 def unroll_vectors(pack: dict) -> list[dict]:
     out = []
     for cell, rows in sorted(pack["cells"].items())[:5]:
@@ -195,6 +260,8 @@ def build() -> dict:
         "packs": packs,
         "alerts": alerts,
         "unroll": unroll_vectors(packs[0]["pack"]),
+        "cells": cell_vectors(),
+        "areas": area_vectors(alert_key, packs[0]["pack"]),
     }
 
 

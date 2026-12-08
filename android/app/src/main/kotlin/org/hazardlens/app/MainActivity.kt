@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.io.File
@@ -52,6 +53,7 @@ class MainActivity : ComponentActivity() {
         val trusted = PackStore.trustedKeys(assets.open("pack_keys.json").bufferedReader().readText())
         val store = PackStore(File(filesDir, "packs"), trusted)
         AlarmCenter.channels(this)
+        org.hazardlens.core.Cells.systemLibrary = true // h3 from jniLibs (Stage 38)
         setContent { MaterialTheme { Surface(Modifier.fillMaxSize()) { Screen(store) } } }
     }
 }
@@ -69,10 +71,11 @@ fun TestBanner() {
 @Composable
 fun Screen(store: PackStore) {
     var api by remember { mutableStateOf(BuildConfig.API_URL) }
-    var region by remember { mutableStateOf("mumbai") }
+    val saved = LocalContext.current.getSharedPreferences("hazardlens", android.content.Context.MODE_PRIVATE)
+    var region by remember { mutableStateOf(saved.getString("region", "mumbai") ?: "mumbai") }
     var message by remember { mutableStateOf("") }
     var pack by remember { mutableStateOf<JsonObject?>(null) }
-    var cell by remember { mutableStateOf("") }
+    var cell by remember { mutableStateOf(saved.getString("cell", "") ?: "") }
     var profile by remember { mutableStateOf("none") }
     val scope = rememberCoroutineScope()
 
@@ -113,7 +116,7 @@ fun Screen(store: PackStore) {
                 Button(onClick = { refresh() }) { Text("Show held") }
             }
             Text(message)
-            AlertsSection(api, region, cell)
+            AlertsSection(api, region, cell) { cell = it }
             pack?.let { p ->
                 Text("${p["cells"]?.let { (it as JsonObject).size } ?: 0} cells, ${p["places"]?.jsonArray?.size ?: 0} places")
                 OutlinedTextField(cell, { cell = it.trim() }, label = { Text("Cell (H3 res 8)") }, modifier = Modifier.fillMaxWidth())

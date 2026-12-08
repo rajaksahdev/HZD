@@ -9,6 +9,9 @@ A HazardLens alert now reaches the phone app.
 Every alert is TEST unless an operator ran it live (`ALERTS_LIVE`), and the alarm screen always
 carries the TEST banner.
 
+Stage 38 adds a region broadcast that each phone filters by its own cell: see
+`docs/targeting.md`.
+
 **Status: built and tested, BLOCKED** on a Firebase project (NEEDS_FROM_ME item 6) and the two
 phones (item 7). Without them, delivery to the app is skipped with that reason, and the app gets
 alerts by **pulling** them from the API, through the same check.
@@ -121,8 +124,9 @@ phone B is the 2 GB one if available.
 ## Limits
 
 - **Not run on a phone or an emulator yet:** this is blocked on items 6 and 7.
-- **Ward-level targeting:** registration is by Mumbai ward. Cell targeting that keeps the
-  phone's location private is Stage 38.
+- **Ward-level targeting:** registration is by Mumbai ward. Stage 38 adds the region broadcast
+  with a filter on the phone, which tells the server nothing about where the phone is
+  (`docs/targeting.md`). The app now offers that path instead of registering.
 - **Wording:** the wording sent is the language the phone registered with (en, hi or mr). The
   alarm screen's own labels are English.
 - **No app icon yet** (lint warning); debug builds only.
