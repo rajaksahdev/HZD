@@ -18,6 +18,10 @@ TABLES = {  # table -> (key columns, value columns)
         ("precip_mm", "temp_c"),
     ),
     "river_discharge": (("source", "query_cell", "day"), ("discharge_m3s",)),
+    "forecast_member_days": (  # Stage 33, api/migrations/005_ensemble.sql
+        ("model", "run_time", "member", "query_cell", "day"),
+        ("rain_mm",),
+    ),
 }
 BATCH = 20_000
 

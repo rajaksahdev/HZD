@@ -59,6 +59,8 @@ python -m replay --region mumbai --at 2025-08-19T00:00+05:30   # time machine pe
 python -m replay --events --report docs/replay_cells.md       # replay every labelled event (29b)
 python -m evaluation --card all --register                    # frozen test set -> docs/model_cards/ (30)
 python -m models.flood_v2 --train   # flood v2 (31); landslide_v2 --train (32a); models.upstream --pack P --lakes (32b)
+python -m pipelines.sources.ensemble   # live ECMWF + GEFS members, run DAILY (33: no archive exists)
+python -m models.ensemble --fit --bootstrap   # rain scenarios (2026) + refits; --live --pack P (33)
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -68,7 +70,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 601 tests (2 skips for Nepal by design) at Stage 32b
+pytest -q                                # 626 tests (2 skips for Nepal by design) at Stage 33
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -79,7 +81,7 @@ Never delete, skip or loosen a test to get green. Report real counts and failure
 ```
 api/          FastAPI app (main.py), Pydantic schemas (schemas.py), tables (db.py), settings (config.py)
 pipelines/    raw/clean zones (store.py), pilot grid, sources/ (one fetcher per source), QC, runner
-models/       forecast, tide, flood(_v2), landslide(_v2), monotone, upstream, risk, replay, heat, blend, impact, landslide_risk, registry
+models/       forecast, tide, flood(_v2), landslide(_v2), monotone, upstream, ensemble, risk, replay, heat, blend, impact, landslide_risk, registry
 alerts/       keys (Ed25519), operators (scrypt + TOTP), engine (rules, signing), cap, render, voice, card, templates/
 assistant/    understand, answer (templates, no LLM), retrieve (pgvector), eval, guidance/
 delivery/     keys, seal (sealed contacts), subscribers, channels (CAP feed, web push, simulated SMS), send

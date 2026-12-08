@@ -22,8 +22,8 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 30b | Nepal pack, BIPAD landslide labels, NASA IMERG adapter | done (IMERG **blocked**) | NASA Earthdata login (IMERG only; NEEDS_FROM_ME item 14) | 2026-12-07 (8858493) |
 | 31 | Flood model v2 (Mumbai) | done | — | 2026-12-07 (797e748) |
 | 32a | Landslide model v2: rain against each cell's own normal, region holdout (split from 32, accepted 2026-12-07) | done; targets not met (negative result, see card); GSI zonation **blocked**, slope step used | GSI susceptibility zonation for Chamoli and Rudraprayag (NEEDS_FROM_ME item 3) | 2026-12-07 (9c55d94) |
-| 32b | Upstream countdown: glacier lakes and river travel time (Kedarnath, South Lhonak, Melamchi, Rasuwagadhi) | done (Hi-MAG lakes, CC BY 4.0; Wang et al. 2020 host unreachable); one timed check only | — (GloFAS stays blocked) | 2026-12-08 (this commit) |
-| 33 | Ensemble uncertainty | planned | — | |
+| 32b | Upstream countdown: glacier lakes and river travel time (Kedarnath, South Lhonak, Melamchi, Rasuwagadhi) | done (Hi-MAG lakes, CC BY 4.0; Wang et al. 2020 host unreachable); one timed check only | — (GloFAS stays blocked) | 2026-12-08 (9148895) |
+| 33 | Ensemble uncertainty: live ECMWF + GEFS members (daily, no archive exists) and 50 rain scenarios per past run, fitted on 2026 | done; scenarios beat the single run on rain (Mumbai heavy-day skill 0.27-0.32), very heavy and hills weak | — (the live part needs a daily run) | 2026-12-08 (this commit) |
 | 34 | Safe places | planned | Official shelter lists if you get them (optional) | |
 | 35 | Hazard-aware routing and signed evacuation packs | planned | — | |
 | 36 | Android app skeleton | planned | OK to install the Android SDK here (optional: CI builds without it) | |

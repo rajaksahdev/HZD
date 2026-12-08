@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from evaluation import card, data, run, testset, upstream
+from evaluation import card, data, ensemble, run, testset, upstream
 
 
 def rule_file() -> dict:
@@ -149,6 +149,8 @@ def main(argv: list[str] | None = None) -> int:
     paths.append(v2_card(out, board, registered, a.register))
     paths.append(landslide_card(out, board, registry.read_index(), a.register))
     paths.append(upstream.run())
+    if ensemble.ens.SCENARIO_PATH.exists():  # Stage 33, once python -m models.ensemble --fit ran
+        paths.append(ensemble.run())
     registered = registry.read_index()
     index = card.write_index(board, registered)
     for written in [*paths, path, index]:

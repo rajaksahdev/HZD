@@ -19,6 +19,7 @@ value (rain is the sum over the hour before). Rain 0-300 mm/h and temperature -6
 
 import json
 import re
+import time
 from datetime import UTC, date, datetime, timedelta
 
 import requests
@@ -38,13 +39,64 @@ DAYS_AHEAD = 5  # 3 until Stage 29a; a 2-day lead needs more than 3 days of run
 LIMITS = {"precipitation": ("precip_mm", 0.0, 300.0), "temperature_2m": ("temp_c", -60.0, 55.0)}
 
 
-def raw_name(model: str, pack_name: str) -> str:
-    return f"{model}_{pack_name}_00Z_{DAYS_AHEAD}d.json"
+WAIT_429 = 600  # seconds to wait when Open-Meteo's hourly limit is hit (as era5)
+TRIES_429 = 8
 
 
-def fetch(model: str, pack_name: str, cells: dict, run: date):
+def raw_name(model: str, pack_name: str, sample: int | None = None) -> str:
+    tag = f"_s{sample}" if sample else ""
+    return f"{model}_{pack_name}_00Z_{DAYS_AHEAD}d{tag}.json"
+
+
+def sample_cells(pack_name: str, n: int | None, engine=None) -> dict[str, tuple[float, float]]:
+    """At most n of the pack's query cells, for long runs of days (Stage 33: Open-Meteo counts
+    every location as a call). Cells with the most labelled event days (any year) come first,
+    then cells as far as possible from those already chosen; ties by cell id. n=None: all."""
+    import h3
+    from sqlalchemy import text
+
+    cells = build.query_cells(pack_name)
+    if n is None or len(cells) <= n:
+        return cells
+    counts: dict[str, int] = {}
+    if engine is not None:
+        sql = text(
+            "SELECT coalesce(c.query_cell, CASE WHEN ec.res = 5 THEN ec.cell_id END) AS q, "
+            "count(DISTINCT e.day) FROM events e JOIN event_cells ec USING (event_id) "
+            "LEFT JOIN cells c ON c.cell_id = ec.cell_id AND ec.res = 8 "
+            "WHERE e.region_id = :r AND e.label = 1 GROUP BY 1"
+        )
+        with engine.connect() as conn:
+            counts = {q: k for q, k in conn.execute(sql, {"r": pack_name}) if q in cells}
+    chosen = sorted(counts, key=lambda q: (-counts[q], q))[:n]
+    if not chosen:  # no labels: start from the cell nearest the pack's centre
+        lat0 = sum(v[0] for v in cells.values()) / len(cells)
+        lon0 = sum(v[1] for v in cells.values()) / len(cells)
+        chosen = [min(cells, key=lambda q: ((cells[q][0] - lat0) ** 2
+                                            + (cells[q][1] - lon0) ** 2, q))]  # fmt: skip
+    while len(chosen) < n:
+        rest = [q for q in sorted(cells) if q not in chosen]
+        far = max(rest, key=lambda q: min(h3.grid_distance(q, c) for c in chosen))
+        chosen.append(far)
+    return {q: cells[q] for q in sorted(chosen)}
+
+
+def _get(params: dict):
+    for attempt in range(TRIES_429):
+        try:
+            return store.http_get(URL, params=params, timeout=120)
+        except RuntimeError as exc:  # http_get gave up; on the hourly limit, wait longer
+            if "429" not in str(exc) or attempt == TRIES_429 - 1:
+                raise
+            print(f"single_runs: Open-Meteo limit reached, waiting {WAIT_429 // 60} min",
+                  flush=True)  # fmt: skip
+            time.sleep(WAIT_429)
+    raise AssertionError("unreachable")
+
+
+def fetch(model: str, pack_name: str, cells: dict, run: date, sample: int | None = None):
     """The run's raw file, downloaded once; None when the API does not have that run."""
-    path = store.raw_dir(NAME, run) / raw_name(model, pack_name)
+    path = store.raw_dir(NAME, run) / raw_name(model, pack_name, sample)
     if path.exists():
         return path
     params = {
@@ -57,7 +109,7 @@ def fetch(model: str, pack_name: str, cells: dict, run: date):
         "timezone": "GMT",
     }
     try:
-        resp = store.http_get(URL, params=params, timeout=120)
+        resp = _get(params)
     except requests.HTTPError as exc:
         if getattr(exc.response, "status_code", None) == 400:
             return None  # "The requested model run is not available"
@@ -88,19 +140,29 @@ def parse(payload, cell_ids: list[str], model: str, run: date) -> tuple[list[dic
     return rows, dropped
 
 
-def ingest(pack, engine, start: date, end: date, models=MODELS) -> dict:
+def ingest(pack, engine, start: date, end: date, models=MODELS, sample: int | None = None) -> dict:
+    """sample=n: only n query cells (sample_cells), kept in their own raw file; a day whose
+    full-pack file is already held is read from that instead."""
     build.set_query_cells(pack.name)
-    cells = build.query_cells(pack.name)
-    ids = list(cells)
+    all_cells = build.query_cells(pack.name)
+    use_sample = sample and sample < len(all_cells)
+    cells = sample_cells(pack.name, sample, engine) if use_sample else all_cells
     files, missing, rows_n, dropped = [], [], 0, 0
     day = start
     while day <= end:
         for model in models:
-            path = fetch(model, pack.name, cells, day) if day >= FIRST_RUN[model] else None
+            if day < FIRST_RUN[model]:
+                missing.append(f"{model} {day}")
+                continue
+            full = store.raw_dir(NAME, day) / raw_name(model, pack.name)
+            whole = full.exists() or cells is all_cells
+            use, tag = (all_cells, None) if whole else (cells, sample)
+            path = fetch(model, pack.name, use, day, tag)
             if path is None:
                 missing.append(f"{model} {day}")
                 continue
             files.append(path)
+            ids = list(use)
             rows, bad = parse(json.loads(path.read_text(encoding="utf-8")), ids, model, day)
             rows_n += series.upsert(engine, "forecast_runs", rows)
             dropped += bad
@@ -112,7 +174,7 @@ def ingest(pack, engine, start: date, end: date, models=MODELS) -> dict:
             variables=["rain (mm per hour)", "temperature at 2 m (degC)", "5 days ahead"],
             files=files, region=pack.name,
         )  # fmt: skip
-    out = {"query_cells": len(ids), "runs": len(files), "rows": rows_n, "dropped_values": dropped}
+    out = {"query_cells": len(cells), "runs": len(files), "rows": rows_n, "dropped_values": dropped}
     if missing:
         out["not_available"] = missing
     return out

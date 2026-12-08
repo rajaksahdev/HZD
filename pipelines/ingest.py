@@ -8,8 +8,10 @@ python -m pipelines.ingest --check                     cells, HAND, hospitals, s
 
 Static sources (27b: DEM, terrain, OSM, population) ignore --start/--end and say so; `all`
 runs them, with the pack's own population source (`population:` in region.yaml). Dated
-sources (27a: era5, imd, single_runs, glofas) need --start and --end and are run one by one.
+sources (27a: era5, imd, single_runs, glofas; 33: imd_rt) need --start and --end and are run
+one by one. `ensemble` (33) takes the latest run only and is left out of `all`.
 --cost fetches only the first month of an era5 range and prints its call count.
+--sample N (single_runs) fetches only N query cells per pack (Stage 33: long runs of days).
 Every download is cached in data/raw/ with its SHA-256 and listed in catalog.yaml.
 """
 
@@ -25,6 +27,7 @@ from api.db import engine, init_db
 from pipelines import catalog, terrain
 from pipelines.sources import (
     copdem,
+    ensemble,
     era5,
     glofas,
     himag,
@@ -44,14 +47,17 @@ SOURCES = {
     "worldpop": (worldpop.ingest, True),
     "hrsl": (hrsl.ingest, True),
     "himag": (himag.ingest, True),
+    "ensemble": (ensemble.ingest, True),  # the latest run, whatever --start/--end say
     "era5": (era5.ingest, False),
     "imd": (imd_cells.ingest, False),
+    "imd_rt": (imd_cells.ingest_realtime, False),
     "single_runs": (single_runs.ingest, False),
     "glofas": (glofas.ingest, False),
     "imerg": (imerg.ingest, False),
 }
 POPULATION = ("worldpop", "hrsl")
 OPTIONAL = ("himag",)  # static sources only for packs that list them (glacial lakes)
+NOT_IN_ALL = ("ensemble",)  # live feed (Stage 33): daily, python -m pipelines.sources.ensemble
 
 CHECK = text(
     """
@@ -91,6 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--start", type=date.fromisoformat)
     parser.add_argument("--end", type=date.fromisoformat)
     parser.add_argument("--cost", action="store_true", help="era5: first month only, show calls")
+    parser.add_argument("--sample", type=int, help="single_runs: only this many query cells")
     parser.add_argument("--check", action="store_true", help="print the per-pack check")
     args = parser.parse_args(argv)
     if not args.check and not (args.region and args.source):
@@ -102,6 +109,8 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--end is before --start")
     if args.cost and args.source != "era5":
         parser.error("--cost is for --source era5")
+    if args.sample is not None and (args.source != "single_runs" or args.sample < 1):
+        parser.error("--sample is a positive number for --source single_runs")
     init_db()
     if args.region:
         pack = regions.load(args.region)
@@ -109,7 +118,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.source == "all":
             names = [n for n, (_, static) in SOURCES.items()
                      if static and (n not in POPULATION or n == pack.population)
-                     and (n not in OPTIONAL or n in pack.sources)]  # fmt: skip
+                     and (n not in OPTIONAL or n in pack.sources)
+                     and n not in NOT_IN_ALL]  # fmt: skip
         for name in names:
             function, static = SOURCES[name]
             if static and (args.start or args.end):
@@ -119,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = function(pack, engine)
             elif name == "era5":
                 result = function(pack, engine, args.start, args.end, cost_only=args.cost)
+            elif name == "single_runs" and args.sample:
+                result = function(pack, engine, args.start, args.end, sample=args.sample)
             else:
                 result = function(pack, engine, args.start, args.end)
             print(f"{args.region} {name}: {result} ({time.monotonic() - started:.0f} s)",

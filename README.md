@@ -771,6 +771,36 @@ python -m evaluation.upstream                                  # the card for fo
   worst. Rasuwagadhi's labelled points are ward centres 7-9 km from the river, so 0 of 8 fall in
   its corridor. Card: `docs/model_cards/upstream_countdown.md`; topic doc: `docs/upstream.md`.
 
+## Ensemble uncertainty (Stage 33)
+
+```bash
+python -m pipelines.sources.ensemble             # DAILY: ECMWF ENS (51) + GEFS (31) members, every pack
+python -m models.ensemble --live --pack mumbai   # chance of heavy rain and of orange, latest run (TEST)
+python -m models.ensemble --fit --bootstrap      # rain scenarios fitted on 2026 + 50 model refits
+python -m evaluation.ensemble                    # score on the 2024-2025 monsoons -> model card
+```
+
+- **What it is:** a chance instead of a single answer.
+  - **Live part:** stores every member of two real ensembles each day, as IMD-day rain per
+    query cell (`forecast_member_days`, migration 005). Open-Meteo keeps no past ensemble runs,
+    so collection starts on 2026-12-08 and a missed day is lost.
+  - **Past part:** turns the one ECMWF run held for each day into 50 rain scenarios. The
+    scenarios use that run's errors in the 2026 monsoon (after the frozen test set) and keep
+    the error patterns of real days across cells and leads.
+  - **Through the models:** flood v2 and landslide v2 read the scenarios, and refits on
+    resampled years add model uncertainty.
+- **New sources:** `ensemble` and `imd_rt` (IMD's real-time daily grids, the 2026 truth).
+  Single Runs now take `--sample N` query cells per pack: about 9,500 calls instead of 84,000.
+- **Result:** on the 2024-2025 monsoons (out of sample), the scenarios beat the single run everywhere.
+  - **Mumbai heavy days (64.5 mm):** Brier skill against climatology is 0.27-0.32 at leads
+    1-3, where the single run scores about 0.
+  - **Rain amount:** CRPS is 25-37% below the single run's error in every pack.
+  - **Very heavy days and hill packs:** the scenarios still lose to climatology there, and their
+    chances above 0.7 are overconfident.
+  - **Levels:** in Nepal a chance of 50% or more catches 28-30 of 60 landslide days (single run
+    20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
+- Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
+
 ## Areas on the map (after Stage 29b)
 
 The map now has an area switch: Mumbai keeps its live ward page, and Uttarakhand, Himachal,

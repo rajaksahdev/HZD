@@ -14,7 +14,7 @@ Values above 1,200 mm/day (qc.SPECS) or below 0 are dropped and counted.
 
 import contextlib
 import io
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import imdlib
 import numpy as np
@@ -55,7 +55,7 @@ def nearest_points(lats, lons, valid: np.ndarray, cells: dict[str, tuple[float, 
     return out
 
 
-def sample(rain, cells: dict[str, tuple[float, float]], start: date, end: date):
+def sample(rain, cells: dict[str, tuple[float, float]], start: date, end: date, source=NAME):
     """A year's DataArray (time, lat, lon; -999 missing) -> rows for days in [start, end]."""
     rain = rain.transpose("time", "lat", "lon")
     values = rain.values.astype("float64")
@@ -73,7 +73,7 @@ def sample(rain, cells: dict[str, tuple[float, float]], start: date, end: date):
                 dropped += 1
                 v = np.nan
             rows.append(
-                {"source": NAME, "query_cell": cell, "day": day,
+                {"source": source, "query_cell": cell, "day": day,
                  "rain_mm": float(v) if np.isfinite(v) else None}
             )  # fmt: skip
     return rows, dropped
@@ -119,3 +119,48 @@ def _held_range() -> str:
     gaps = sorted(set(range(years[0], years[-1] + 1)) - set(years))
     note = f", missing {', '.join(map(str, gaps))}" if gaps else ""
     return f"{years[0]}-{years[-1]} daily{note}"
+
+
+# --- Real-time files (Stage 33) --------------------------------------------------------------
+
+RT_NAME = "imd_rt"
+RT_TITLE = "IMD real-time gridded daily rainfall, 0.25 degree (preliminary)"
+
+
+def ingest_realtime(pack, engine, start: date, end: date) -> dict:
+    """The current year's days from IMD's real-time daily files, stored as source `imd_rt`.
+
+    Real-time grids use the stations reported that morning: fewer gauges than the finished
+    yearly file, which replaces them once IMD publishes it. Stage 33 uses them as the observed
+    rain of the 2026 monsoon, the one season after the frozen test set.
+    """
+    if pack.country != "IND":
+        raise ValueError(f"IMD's grid covers India only; {pack.name} is in {pack.country}")
+    build.set_query_cells(pack.name)
+    cells = build.query_cells(pack.name)
+    files, rows_n, dropped, missing = [], 0, 0, []
+    day = start
+    while day <= end:
+        if day.year < datetime.now(UTC).year:
+            missing.append(f"{day} (finished year: use --source imd)")
+        else:
+            imd.fetch(day)
+            ds = imd._open(day)
+            if ds is None:
+                missing.append(str(day))
+            else:
+                rows, bad = sample(ds["rain"], cells, day, day, source=RT_NAME)
+                rows_n += series.upsert(engine, "rain_daily", rows)
+                dropped += bad
+                files += sorted(imd.REALTIME.glob(f"*{day:%y_%m_%d}*"))
+        day += timedelta(days=1)
+    if files:
+        catalog.record(
+            RT_NAME, title=RT_TITLE, url=URL, licence=LICENCE, citation=CITATION,
+            date_range="current-year days held: see files",
+            variables=["rain (mm per day, ending 03:00 UTC), preliminary"], files=files,
+        )  # fmt: skip
+    out = {"query_cells": len(cells), "days": len(files), "rows": rows_n, "dropped_values": dropped}
+    if missing:
+        out["not_available"] = missing
+    return out

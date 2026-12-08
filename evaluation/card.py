@@ -845,6 +845,11 @@ def write_index(board: dict, registered: dict) -> Path:
         "| `upstream_countdown` | Upstream countdown: arrival times below a burst lake or "
         "river point (Stage 32b) | not fitted, not registered | [card](upstream_countdown.md) |"
     )
+    lines.append(
+        "| `ensemble_uncertainty` | Rain scenarios from 2026 errors and live ECMWF + GEFS "
+        "members: chance of heavy rain and of orange (Stage 33) | fitted on 2026 only, not "
+        "registered | [card](ensemble_uncertainty.md) |"
+    )
     lines += [
         "",
         "Mumbai's flood model v1 and landslide risk v1 are also scored, in sample, inside the "

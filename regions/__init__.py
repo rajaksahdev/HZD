@@ -17,7 +17,7 @@ Hazard = Literal["flood", "heat", "landslide", "glof"]
 Language = Literal["en", "hi", "mr"]  # the languages with templates (Stage 16)
 Source = Literal[
     "imd", "openmeteo", "tide", "chirps", "sachet", "copdem", "glofas", "era5", "single_runs",
-    "imerg", "himag",
+    "imerg", "himag", "imd_rt", "ensemble",
 ]  # fmt: skip
 Country = Literal["IND", "NPL"]  # ISO3; picks the population file and who issues warnings
 
