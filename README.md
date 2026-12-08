@@ -801,6 +801,23 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## Offline escape map (Stage 39, blocked on phones for the walk test)
+
+```bash
+python -m models.map_pack --all     # signed street map per region (after the OSM ingest), 0.5-3.5 MB
+```
+
+- **What it is:** the app shows the way to safety with no network. It draws the streets and the
+  route from the phone's cell to a safe place, and guides the person along it.
+- **The guidance:** a you-are-here dot from GPS, an arrow turned by the compass, metres and
+  minutes left, the next turn, an off-route warning with "route from where I am now", and
+  arrival. It opens from the alarm with "Show the way". Nothing is sent anywhere.
+- **The map:** built from the OpenStreetMap data already ingested, and signed with the route
+  pack key under its own format.
+- **The checks:** the guidance matches Python exactly on shared vectors, and the same map scenes
+  are drawn to PNG on the PC for checking.
+- **Topic doc:** `docs/escape_map.md`.
+
 ## Cell targeting that keeps the phone's place private (Stage 38, blocked on Firebase and phones)
 
 - **How it works:** an alert goes to every phone of its region (one Firebase topic per region,

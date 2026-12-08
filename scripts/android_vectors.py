@@ -239,6 +239,107 @@ def area_vectors(alert_key, pack: dict) -> dict:
     return {"trusted": trusted, "now": now.isoformat(), "runs": out, "pack_areas": pack_areas}
 
 
+def sample_map(private, route: list, sequence: int = 2) -> dict:
+    """Stage 39: the built Mumbai map cut to the lines near some routes (300 m around them),
+    re-signed with the test key, or a small synthetic map when none is built."""
+    from models import map_pack as mp
+
+    lats, lons = [p[0] for p in route], [p[1] for p in route]
+    pad = 300 / 111_320
+    box = (min(lons) - pad, min(lats) - pad, max(lons) + pad, max(lats) + pad)
+
+    def near(enc):
+        return any(box[1] <= la <= box[3] and box[0] <= lo <= box[2] for la, lo in rp.decode(enc))
+
+    built = sorted(mp.OUT_DIR.glob("mumbai_*.json.gz"))
+    if built:
+        full = rp.read(built[-1])
+        roads = {c: [s for s in full["roads"][c] if near(s)] for c in mp.CLASSES}
+        water = [s for s in full["water"] if near(s)]
+        areas = [[a, n, [s for s in ls if near(s)]] for a, n, ls in full["areas"]]
+        areas = [a for a in areas if a[2]]
+    else:
+        roads = {"major": [rp.encode(route)], "minor": [], "path": []}
+        water, areas = [], []
+    return rp.sign(mp.body_for("mumbai", roads, water, areas, box, sequence, NOW), private)
+
+
+def map_vectors(pack_key, alert_key, route: list) -> list[dict]:
+    """Maps are checked by the same code as route packs, with their own format."""
+    from models import map_pack as mp
+
+    trusted = {pack_keys.key_id(keys.public_raw(pack_key)): b64(pack_key)}
+    good = sample_map(pack_key, route)
+    as_alert = {k: v for k, v in good.items() if k not in ("key_id", "signature")}
+    as_alert["key_id"] = keys.key_id(keys.public_raw(alert_key))
+    as_alert["signature"] = keys.sign(alert_key, as_alert)
+    tampered = copy.deepcopy(good)
+    tampered["roads"]["minor"] = tampered["roads"]["minor"][1:]  # a street taken away
+    route_pack = sample_pack(pack_key)
+    cases = [
+        ("genuine", good, NOW, 1),
+        ("expired", good, NOW + timedelta(days=mp.EXPIRY_DAYS + 1), 1),
+        ("old", good, NOW, 3),
+        ("tampered street", tampered, NOW, 1),
+        ("unknown key", sample_map(test_key("stranger pack"), route), NOW, 1),
+        ("signed with the alert key", as_alert, NOW, 1),
+        ("a route pack offered as a map", route_pack, NOW, 1),
+    ]
+    out = []
+    for name, pack, now, last in cases:
+        ok, why = mp.check(pack, trusted, now, last)
+        out.append({"name": name, "pack": pack, "now": now.isoformat(), "last_sequence": last,
+                    "ok": ok, "reason": why})  # fmt: skip
+    # And the other way round: a map is never taken for a route pack.
+    ok, why = rp.check(good, trusted, NOW, 1)
+    out.append({"name": "a map offered as a route pack", "pack": good, "now": NOW.isoformat(),
+                "last_sequence": 1, "ok": ok, "reason": why, "as": "route_pack"})  # fmt: skip
+    return out
+
+
+def escape_vectors(pack: dict) -> list[dict]:
+    """Stage 39: people at points on, beside, far from and at the end of a few routes, with
+    Python's guidance (relay/escape.py) for each."""
+    from relay import escape
+
+    routes = []
+    for cell, rows in sorted(pack["cells"].items()):
+        for prof, prof_rows in sorted(rows.items()):
+            for row in prof_rows:
+                routes.append((cell, prof, row[0], row[3], row[5]))
+    picked, seen = [], set()
+    for r in sorted(routes, key=lambda r: (-len(rp.unroll(pack, r[4])), r[0], r[1], r[2])):
+        line = tuple(rp.unroll(pack, r[4]))
+        if line not in seen and r[0] not in {p[0] for p in picked}:
+            picked.append(r)
+            seen.add(line)
+        if len(picked) == 3:
+            break
+    out = []
+    for cell, prof, kind, minutes, line_ix in picked:
+        line = rp.unroll(pack, line_ix)
+        lat0, lon0 = line[0]
+        pts = [escape.to_local(a, b, lat0, lon0) for a, b in line]
+        cum = [0.0]
+        for a, b in zip(pts, pts[1:], strict=False):
+            cum.append(cum[-1] + ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5)
+        places = []
+        for frac in (0.0, 0.1, 0.33, 0.5, 0.8, 0.97, 1.0):
+            x, y = escape.point_at(pts, cum, frac * cum[-1])
+            for side in (0.0, 15.0, -60.0):
+                places.append((x + side, y + side * 0.5))
+        places.append((pts[0][0] - 50.0, pts[0][1] - 50.0))  # behind the start
+        places.append((pts[-1][0] + 400.0, pts[-1][1]))  # far past the end
+        cases = []
+        for x, y in places:
+            lat, lon = escape.from_local(x, y, lat0, lon0)
+            lat, lon = round(lat, 7), round(lon, 7)
+            cases.append({"lat": lat, "lon": lon, **escape.guide(line, lat, lon, minutes)})
+        out.append({"cell": cell, "profile": prof, "kind": kind, "minutes": minutes,
+                    "line": line_ix, "cases": cases})  # fmt: skip
+    return out
+
+
 def unroll_vectors(pack: dict) -> list[dict]:
     out = []
     for cell, rows in sorted(pack["cells"].items())[:5]:
@@ -247,6 +348,18 @@ def unroll_vectors(pack: dict) -> list[dict]:
                 out.append({"cell": cell, "profile": prof, "kind": row[0],
                             "line": [list(p) for p in rp.unroll(pack, row[5])]})  # fmt: skip
     return out
+
+
+def _escape_points(pack: dict) -> list:
+    """Every point of the guidance routes: the map slice covers them all."""
+    return [p for r in escape_vectors(pack) for p in rp.unroll(pack, r["line"])]
+
+
+def _escape_rules() -> dict:
+    from relay import escape
+
+    return {"R": escape.R, "off_route_m": escape.OFF_ROUTE_M, "arrived_m": escape.ARRIVED_M,
+            "ahead_m": escape.AHEAD_M, "turn_deg": escape.TURN_DEG}  # fmt: skip
 
 
 def build() -> dict:
@@ -262,6 +375,9 @@ def build() -> dict:
         "unroll": unroll_vectors(packs[0]["pack"]),
         "cells": cell_vectors(),
         "areas": area_vectors(alert_key, packs[0]["pack"]),
+        "maps": map_vectors(pack_key, alert_key, _escape_points(packs[0]["pack"])),
+        "escape": escape_vectors(packs[0]["pack"]),
+        "escape_rules": _escape_rules(),
     }
 
 

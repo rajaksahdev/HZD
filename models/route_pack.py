@@ -105,10 +105,16 @@ def sign(body: dict, private) -> dict:
     return signed
 
 
-def check(pack: dict, trusted: dict[str, str], now: datetime, last_sequence: int = 0):
-    """(True, "accepted") or (False, reason). `trusted`: the pack keys a phone ships."""
-    if not isinstance(pack, dict) or pack.get("format") != FORMAT:
-        return False, "not a route pack"
+KINDS = {FORMAT: "route pack", "hazardlens.map_pack": "map pack"}  # both signed with the pack key
+
+
+def check(pack: dict, trusted: dict[str, str], now: datetime, last_sequence: int = 0,
+          fmt: str = FORMAT):  # fmt: skip
+    """(True, "accepted") or (False, reason). `trusted`: the pack keys a phone ships. `fmt`: the
+    format the caller expects (Stage 39 maps use the same check), so a map is never taken for a
+    route pack or the other way round."""
+    if not isinstance(pack, dict) or pack.get("format") != fmt:
+        return False, f"not a {KINDS.get(fmt, 'pack')}"
     if pack.get("format_version") != FORMAT_VERSION:
         return False, "unknown format version"
     kid = pack.get("key_id")

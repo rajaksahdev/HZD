@@ -23,8 +23,8 @@ android {
         applicationId = "org.hazardlens.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.38.0"
+        versionCode = 4
+        versionName = "0.39.0"
         // The emulator reaches the PC's API at 10.0.2.2; a phone needs the PC's LAN address.
         buildConfigField("String", "API_URL", "\"http://10.0.2.2:8010\"")
     }

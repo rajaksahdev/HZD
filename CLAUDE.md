@@ -64,6 +64,7 @@ python -m models.ensemble --fit --bootstrap   # rain scenarios (2026) + refits; 
 python -m models.safe_places --all          # safe places per pack (34; after --source osm_buildings)
 python -m models.routing --all               # walking routes per cell and hazard profile (35)
 python -m models.route_pack --all            # signed route packs (35; once: python -m alerts.pack_keys --new)
+python -m models.map_pack --all              # signed offline street maps (39), docs/escape_map.md
 cd android && ./gradlew :core:test :app:assembleDebug   # Android app (36); vectors: python -m scripts.android_vectors
 python -m mcp_server                          # MCP server, stdio (42): read tools + run_replay, docs/mcp.md
 python -m delivery.send                       # also to the app by Firebase (37; skipped until secrets/fcm.json), docs/alarm.md
@@ -77,7 +78,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 721 tests (2 skips for Nepal by design) at Stage 38; Kotlin: 17 in android/core
+pytest -q                                # 731 tests (2 skips for Nepal by design) at Stage 39; Kotlin: 23 in android/core
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -88,13 +89,13 @@ Never delete, skip or loosen a test to get green. Report real counts and failure
 ```
 api/          FastAPI app (main.py), Pydantic schemas (schemas.py), tables (db.py), settings (config.py)
 pipelines/    raw/clean zones (store.py), pilot grid, sources/ (one fetcher per source), QC, runner
-models/       forecast, tide, flood(_v2), landslide(_v2), monotone, upstream, ensemble, safe_places, routing, route_pack, risk, replay, heat, blend, impact, landslide_risk, registry
+models/       forecast, tide, flood(_v2), landslide(_v2), monotone, upstream, ensemble, safe_places, routing, route_pack, map_pack, risk, replay, heat, blend, impact, landslide_risk, registry
 alerts/       keys (Ed25519), pack_keys (route packs, 35), operators (scrypt + TOTP), engine (rules, signing), cap, render, voice, card, templates/
 assistant/    understand, answer (templates, no LLM), retrieve (pgvector), eval, guidance/
 delivery/     keys, seal (sealed contacts), subscribers, channels (CAP feed, web push, simulated SMS, Firebase + region topics), send
 reports/      citizen reports: intake + score, photos (metadata removal), review (operator validation)
 feedback/     cycle.py: compare, drift, retrain, promotion rule
-relay/        offline phone-to-phone relay simulation and attack test
+relay/        phone-side rules: relay simulation and attack test, alarm (37-38), escape guidance (39)
 replay/       time machine per cell (Stage 29a): own database hazardlens_replay, as-of rain,
               baseline rule, synthetic scenarios; reads live tables only, everything TEST
 evaluation/   Stage 30 harness, read only: testset.yaml (frozen split + fingerprint), methods,
@@ -106,7 +107,7 @@ regions/      6 region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
 mcp_server/   MCP server (42, stdio): read tools over the API's GET routes, one run_replay; no alert tools
-android/      phone app (36-38): core (plain Kotlin checks, alarm rule, H3 cells, same as Python) + app (Compose, alarm, own-cell filter), docs/android.md, alarm.md, targeting.md
+android/      phone app (36-39): core (plain Kotlin checks, alarm rule, H3 cells, escape guidance + map, same as Python) + app (Compose, alarm, own-cell filter, escape map), docs/android.md, alarm.md, targeting.md, escape_map.md
 web/          map (React + MapLibre): App.jsx Mumbai wards, Region.jsx hill areas (TEST replays),
               Command.jsx command center (41, read-only TEST), common.jsx, words.js (en/hi/mr UI labels);
               API for areas: api/regions_view.py, command_view.py

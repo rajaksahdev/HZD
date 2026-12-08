@@ -129,6 +129,17 @@ class AlarmActivity : ComponentActivity() {
                             )
                         }
                         Text(route ?: "No route pack or cell saved on this phone: follow official instructions.", color = Color.White, fontSize = 18.sp)
+                        // Stage 39: acknowledge and open the offline map along the route.
+                        Button(
+                            onClick = {
+                                AlarmSound.stop()
+                                NotificationManagerCompat.from(this@AlarmActivity).cancel(alertId, 37)
+                                openEscape(this@AlarmActivity, alert?.let { profileFor(it) }, fromAlarm = true)
+                                finish()
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B7F3B), contentColor = Color.White),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Show the way", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
                         Button(
                             onClick = {
                                 AlarmSound.stop()
@@ -143,6 +154,10 @@ class AlarmActivity : ComponentActivity() {
             }
         }
     }
+
+    /** The hazard profile for an alert: flood or landslide routes when the pack has them. */
+    private fun profileFor(alert: kotlinx.serialization.json.JsonObject): String =
+        alert["hazard"]?.jsonPrimitive?.content?.takeIf { it == "flood" || it == "landslide" } ?: "none"
 
     /** The nearest safe place for the saved cell, from the held (checked) route pack. */
     private fun nearestRoute(alert: kotlinx.serialization.json.JsonObject): String? {

@@ -15,7 +15,11 @@ import kotlinx.serialization.json.jsonPrimitive
  * the held pack stays (offline, a phone must never lose the routes it has to a bad download).
  * The held pack is checked again on every load, so a pack that has expired is reported, not used.
  */
-class PackStore(private val dir: File, private val trusted: Map<String, String>) {
+class PackStore(
+    private val dir: File,
+    private val trusted: Map<String, String>,
+    private val format: String = RoutePack.FORMAT, // Stage 39: RoutePack.MAP_FORMAT for base maps
+) {
     private fun file(region: String): File {
         require(Regex("^[a-z0-9_]{1,32}$").matches(region)) { "bad region name" }
         return File(dir, "$region.json.gz")
@@ -32,10 +36,10 @@ class PackStore(private val dir: File, private val trusted: Map<String, String>)
         val pack = try {
             parse(gz)
         } catch (e: Exception) {
-            return Verdict(false, "not a route pack")
+            return Verdict(false, if (format == RoutePack.MAP_FORMAT) "not a map pack" else "not a route pack")
         }
         if (pack["region"]?.jsonPrimitive?.content != region) return Verdict(false, "wrong region")
-        val verdict = RoutePack.check(pack, trusted, now, heldSequence(region))
+        val verdict = RoutePack.check(pack, trusted, now, heldSequence(region), format)
         if (verdict.ok) {
             dir.mkdirs()
             val tmp = File(dir, "$region.json.gz.part")
@@ -51,7 +55,7 @@ class PackStore(private val dir: File, private val trusted: Map<String, String>)
     /** The held pack's own check now (expired packs are reported, not used). */
     fun status(region: String, now: OffsetDateTime): Verdict {
         val pack = held(region) ?: return Verdict(false, "no pack")
-        return RoutePack.check(pack, trusted, now, 0)
+        return RoutePack.check(pack, trusted, now, 0, format)
     }
 
     companion object {

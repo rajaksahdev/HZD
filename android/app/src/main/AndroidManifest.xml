@@ -34,6 +34,10 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:taskAffinity="org.hazardlens.app.alarm" />
+        <!-- Stage 39: the offline escape map. -->
+        <activity
+            android:name=".EscapeActivity"
+            android:exported="false" />
         <service
             android:name=".HazardMessagingService"
             android:exported="false">

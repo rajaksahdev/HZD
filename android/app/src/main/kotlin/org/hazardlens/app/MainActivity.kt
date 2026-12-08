@@ -52,9 +52,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val trusted = PackStore.trustedKeys(assets.open("pack_keys.json").bufferedReader().readText())
         val store = PackStore(File(filesDir, "packs"), trusted)
+        val maps = PackStore(File(filesDir, "maps"), trusted, RoutePack.MAP_FORMAT) // Stage 39
         AlarmCenter.channels(this)
         org.hazardlens.core.Cells.systemLibrary = true // h3 from jniLibs (Stage 38)
-        setContent { MaterialTheme { Surface(Modifier.fillMaxSize()) { Screen(store) } } }
+        setContent { MaterialTheme { Surface(Modifier.fillMaxSize()) { Screen(store, maps) } } }
     }
 }
 
@@ -69,14 +70,15 @@ fun TestBanner() {
 }
 
 @Composable
-fun Screen(store: PackStore) {
+fun Screen(store: PackStore, maps: PackStore) {
     var api by remember { mutableStateOf(BuildConfig.API_URL) }
     val saved = LocalContext.current.getSharedPreferences("hazardlens", android.content.Context.MODE_PRIVATE)
     var region by remember { mutableStateOf(saved.getString("region", "mumbai") ?: "mumbai") }
     var message by remember { mutableStateOf("") }
     var pack by remember { mutableStateOf<JsonObject?>(null) }
     var cell by remember { mutableStateOf(saved.getString("cell", "") ?: "") }
-    var profile by remember { mutableStateOf("none") }
+    var profile by remember { mutableStateOf(saved.getString("profile", "none") ?: "none") }
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     fun refresh() {
@@ -114,6 +116,27 @@ fun Screen(store: PackStore) {
                     }
                 }) { Text("Download pack") }
                 Button(onClick = { refresh() }) { Text("Show held") }
+            }
+            // Stage 39: the signed street map for the region, and the escape map itself.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = {
+                    scope.launch {
+                        message = "Downloading the street map…"
+                        message = withContext(Dispatchers.IO) {
+                            runCatching {
+                                val conn = URL("$api/v1/regions/$region/map-pack").openConnection() as HttpURLConnection
+                                conn.connectTimeout = 10_000
+                                conn.readTimeout = 120_000
+                                val v = maps.offer(region, conn.inputStream.use { it.readBytes() }, OffsetDateTime.now())
+                                if (v.ok) "Street map ${maps.heldSequence(region)} for $region kept offline." else "Refused the map (${v.reason}); kept what was held."
+                            }.getOrElse { "Map download failed: ${it.message}. Kept what was held." }
+                        }
+                    }
+                }) { Text("Download map") }
+                Button(onClick = {
+                    saved.edit().putString("region", region).putString("cell", cell).putString("profile", profile).apply()
+                    openEscape(context, profile, fromAlarm = false)
+                }) { Text("Escape map") }
             }
             Text(message)
             AlertsSection(api, region, cell) { cell = it }

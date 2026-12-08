@@ -19,9 +19,14 @@ object RoutePack {
     const val FORMAT = "hazardlens.route_pack"
     const val FORMAT_VERSION = 1
     const val KEY_PREFIX = "hzp-"
+    const val MAP_FORMAT = "hazardlens.map_pack" // Stage 39: same key and check, its own format
+    private val KINDS = mapOf(FORMAT to "route pack", MAP_FORMAT to "map pack")
 
-    fun check(pack: Any?, trusted: Map<String, String>, now: OffsetDateTime, lastSequence: Int = 0): Verdict {
-        if (pack !is JsonObject || str(pack, "format") != FORMAT) return Verdict(false, "not a route pack")
+    fun check(
+        pack: Any?, trusted: Map<String, String>, now: OffsetDateTime, lastSequence: Int = 0,
+        format: String = FORMAT,
+    ): Verdict {
+        if (pack !is JsonObject || str(pack, "format") != format) return Verdict(false, "not a ${KINDS[format] ?: "pack"}")
         if ((pack["format_version"] as? JsonPrimitive)?.intOrNull != FORMAT_VERSION) {
             return Verdict(false, "unknown format version")
         }

@@ -24,5 +24,6 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     jvmArgs("--enable-native-access=ALL-UNNAMED") // h3-java loads its C library
+    systemProperty("java.awt.headless", "true") // EscapeTest draws map scenes to PNG (Stage 39)
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
