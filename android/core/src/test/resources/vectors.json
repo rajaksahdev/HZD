@@ -3,6 +3,7 @@
   "now": "2026-07-08T10:05:00+00:00",
   "sequence": [
    {
+    "action": "notify",
     "body": {
      "action_code": "FLOOD_AVOID_LOW_ROADS",
      "alert_id": "flood-K-W-20260708-sim",
@@ -26,6 +27,7 @@
     "reason": "accepted"
    },
    {
+    "action": null,
     "body": {
      "action_code": "FLOOD_AVOID_LOW_ROADS",
      "alert_id": "flood-K-W-20260708-sim",
@@ -49,6 +51,7 @@
     "reason": "repeat"
    },
    {
+    "action": "ring",
     "body": {
      "action_code": "FLOOD_MOVE_UP",
      "alert_id": "flood-K-W-20260708-sim",
@@ -72,6 +75,7 @@
     "reason": "accepted"
    },
    {
+    "action": null,
     "body": {
      "action_code": "FLOOD_AVOID_LOW_ROADS",
      "alert_id": "flood-K-W-20260708-sim",
@@ -95,6 +99,7 @@
     "reason": "old"
    },
    {
+    "action": null,
     "body": {
      "action_code": "ALL_CLEAR",
      "alert_id": "flood-K-W-20260708-sim",
@@ -109,7 +114,7 @@
      "schema_version": "1.6",
      "sequence": 3,
      "severity": "red",
-     "signature": "3xRYyQjUkap/n5GxpW7kQGtiSwUgsNllKbZvtOLjt+Q41NGcV5O3jBzEKNclH2hNX7mX2H8IaM9rizeQPJhDbg==",
+     "signature": "F+kItlXGqkxEu4Qca03JmB/jpuhaQvcf36yVcrJjXHzFg1v11TW33fVNDuTGpItSrx/CZj5Wo7Wb4bGsPkXYYA==",
      "trust": "high",
      "ward_id": "K-W"
     },
@@ -118,6 +123,7 @@
     "reason": "bad signature"
    },
    {
+    "action": null,
     "body": {
      "action_code": "FLOOD_MOVE_UP",
      "alert_id": "flood-K-W-20260708-sim",
@@ -141,6 +147,7 @@
     "reason": "bad signature"
    },
    {
+    "action": null,
     "body": {
      "action_code": "ALL_CLEAR",
      "alert_id": "flood-K-W-20260708-sim",
@@ -164,6 +171,7 @@
     "reason": "unknown key"
    },
    {
+    "action": null,
     "body": {
      "action_code": "FLOOD_MOVE_UP",
      "alert_id": "flood-K-W-20260601-old",
@@ -187,6 +195,7 @@
     "reason": "expired"
    },
    {
+    "action": null,
     "body": {
      "alert": "all clear",
      "hops": 0
@@ -196,6 +205,7 @@
     "reason": "malformed"
    },
    {
+    "action": null,
     "body": {
      "action_code": "FLOOD_AVOID_LOW_ROADS",
      "alert_id": "flood-K-W-20260708-sim",
@@ -217,6 +227,126 @@
     "name": "signed with the pack key",
     "ok": false,
     "reason": "unknown key"
+   },
+   {
+    "action": "notify",
+    "body": {
+     "action_code": "FLOOD_AVOID_LOW_ROADS",
+     "alert_id": "flood-K-W-20260708-alarm",
+     "expires_at": "2026-07-08T22:00:00Z",
+     "hazard": "flood",
+     "is_test": true,
+     "issued_at": "2026-07-08T10:00:00Z",
+     "key_id": "hzd-5de686130e250500",
+     "message_type": "alert",
+     "onset": null,
+     "run_id": null,
+     "schema_version": "1.6",
+     "sequence": 1,
+     "severity": "orange",
+     "signature": "KtwAuj2K4RDjIwXz1poVlDHH0qLeRfh9hBcaYOXQCtjT1ZyVvn5ipS+d1Pwz38RsYVLPx3lu3nFEgtAkn0C/CQ==",
+     "trust": "high",
+     "ward_id": "K-W"
+    },
+    "name": "alarm: orange alert",
+    "ok": true,
+    "reason": "accepted"
+   },
+   {
+    "action": "ring",
+    "body": {
+     "action_code": "FLOOD_MOVE_UP",
+     "alert_id": "flood-K-W-20260708-alarm",
+     "expires_at": "2026-07-08T22:00:00Z",
+     "hazard": "flood",
+     "is_test": true,
+     "issued_at": "2026-07-08T10:00:00Z",
+     "key_id": "hzd-5de686130e250500",
+     "message_type": "update",
+     "onset": null,
+     "run_id": null,
+     "schema_version": "1.6",
+     "sequence": 2,
+     "severity": "red",
+     "signature": "+qxB8f9GaTuKNELinO+eFqoouf/z8CrmH36jcJJVlftH35D0mAnq3fBHId05X1H3mjDZFS/Jk7j5eI6lHz/3Dw==",
+     "trust": "high",
+     "ward_id": "K-W"
+    },
+    "name": "alarm: red update",
+    "ok": true,
+    "reason": "accepted"
+   },
+   {
+    "action": "notify",
+    "body": {
+     "action_code": "FLOOD_AVOID_LOW_ROADS",
+     "alert_id": "flood-K-W-20260708-alarm",
+     "expires_at": "2026-07-08T22:00:00Z",
+     "hazard": "flood",
+     "is_test": true,
+     "issued_at": "2026-07-08T10:00:00Z",
+     "key_id": "hzd-5de686130e250500",
+     "message_type": "update",
+     "onset": null,
+     "run_id": null,
+     "schema_version": "1.6",
+     "sequence": 3,
+     "severity": "orange",
+     "signature": "uQzqPvFGI0GC87aQrO0yOFrLX0wa22DJmonlPDMZVrVl4XgyVt0nyu6foFoO24IpZJaSwIPKIorP7yUQOQ6ACg==",
+     "trust": "high",
+     "ward_id": "K-W"
+    },
+    "name": "alarm: downgraded to orange",
+    "ok": true,
+    "reason": "accepted"
+   },
+   {
+    "action": "clear",
+    "body": {
+     "action_code": "ALL_CLEAR",
+     "alert_id": "flood-K-W-20260708-alarm",
+     "expires_at": "2026-07-08T22:00:00Z",
+     "hazard": "flood",
+     "is_test": true,
+     "issued_at": "2026-07-08T10:00:00Z",
+     "key_id": "hzd-5de686130e250500",
+     "message_type": "cancel",
+     "onset": null,
+     "run_id": null,
+     "schema_version": "1.6",
+     "sequence": 4,
+     "severity": "red",
+     "signature": "X6/H326Qb6fR1TTiUOZEk+vYX0VeLTUjA5Zi45B1ENFNgWhxhMMQBzvJxPaijOoXu9vqEwbS+smcGwYw/HDrCg==",
+     "trust": "high",
+     "ward_id": "K-W"
+    },
+    "name": "alarm: cancel",
+    "ok": true,
+    "reason": "accepted"
+   },
+   {
+    "action": null,
+    "body": {
+     "action_code": "FLOOD_MOVE_UP",
+     "alert_id": "flood-K-W-20260708-alarm",
+     "expires_at": "2026-07-08T22:00:00Z",
+     "hazard": "flood",
+     "is_test": true,
+     "issued_at": "2026-07-08T10:00:00Z",
+     "key_id": "hzd-5de686130e250500",
+     "message_type": "update",
+     "onset": null,
+     "run_id": null,
+     "schema_version": "1.6",
+     "sequence": 5,
+     "severity": "red",
+     "signature": "bt+8vjGTd74WkL90bqULdFjxBOOAoo0EvmH9uk2zDWewunzF59lbKd2foiJ7mnlCxRoQwLRYQG8vjTra9xNdDg==",
+     "trust": "high",
+     "ward_id": "K-W"
+    },
+    "name": "alarm: after the cancel",
+    "ok": false,
+    "reason": "old"
    }
   ],
   "trusted": {

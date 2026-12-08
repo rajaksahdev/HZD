@@ -24,10 +24,10 @@ from sqlalchemy.orm import Session
 from alerts import render
 from api.db import DeliveryKey, SessionLocal, Subscriber, init_db
 from delivery import keys, seal
-from delivery.channels import mask_phone, push_host_allowed
+from delivery.channels import FCM_TOKEN, mask_phone, push_host_allowed
 
 RETENTION = timedelta(days=90)
-CHANNELS = ("sms", "webpush")
+CHANNELS = ("sms", "webpush", "fcm")  # fcm: the phone app (Stage 37)
 WARDS = tuple(render.wards()["areas"])
 
 
@@ -86,6 +86,11 @@ def subscribe(
     if channel == "sms":
         number = normalise_phone(contact.get("number", ""))
         contact, key, hint = {"number": number}, number, mask_phone(number)
+    elif channel == "fcm":
+        token = str(contact.get("token", ""))
+        if not FCM_TOKEN.fullmatch(token):
+            raise Refused("the app's Firebase registration token")
+        contact, key, hint = {"token": token}, token, "android app"
     else:
         contact = check_push(contact)
         key, hint = contact["endpoint"], urlparse(contact["endpoint"]).hostname or "?"

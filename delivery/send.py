@@ -33,7 +33,7 @@ from api.db import AlertMessage, Delivery, SessionLocal, init_db
 from api.schemas import Alert, MessageType
 from delivery import keys, seal
 from delivery import subscribers as subs
-from delivery.channels import CapFeed, Result, SimulatedSMS, WebPush
+from delivery.channels import CapFeed, FcmPush, Result, SimulatedSMS, WebPush
 
 MAX_ATTEMPTS = 3
 PER_HOUR = 10
@@ -114,9 +114,10 @@ def _text(alert: Alert, language: str):
 
 
 class Service:
-    def __init__(self, sms=None, push=None, cap=None, contact_key=None):
+    def __init__(self, sms=None, push=None, cap=None, contact_key=None, fcm=None):
         self.sms = sms or SimulatedSMS()
         self.push = push or WebPush(keys.VAPID_PATH)
+        self.fcm = fcm or FcmPush()
         self.cap = cap or CapFeed()
         self.contact_key = contact_key or keys.load_contact()
 
@@ -132,13 +133,7 @@ class Service:
             done.append(feed)
 
         for sub in subs.for_ward(session, alert.ward_id):
-            channel = (
-                self.sms
-                if sub.channel == "sms"
-                else self.push
-                if sub.channel == "webpush"
-                else None
-            )
+            channel = {"sms": self.sms, "webpush": self.push, "fcm": self.fcm}.get(sub.channel)
             if channel is None:
                 continue
             row = _log(session, alert, sub.channel, sub.id, sub.language)
@@ -157,7 +152,10 @@ class Service:
                 text, note = _text(alert, sub.language)
                 row.language = text.language
                 contact = seal.open_sealed(self.contact_key, sub.sealed)
-                result = channel.send(contact, alert, text, ttl)
+                if sub.channel == "fcm":  # the phone checks the signed body exactly as issued
+                    result = channel.send(contact, alert, text, ttl, raw_body=message.body)
+                else:
+                    result = channel.send(contact, alert, text, ttl)
                 if note and result.status == "sent":
                     result.reason = note
                 if result.gone:

@@ -835,6 +835,20 @@ class PushEnd(BaseModel):
     endpoint: str = Field(min_length=1, max_length=1000)
 
 
+class DeviceRegister(BaseModel):
+    """The phone app (Stage 37): its Firebase registration token and the wards it watches."""
+
+    token: str = Field(min_length=100, max_length=4096)
+    wards: list[str] = Field(min_length=1, max_length=24)
+    lang: str = Field("en", pattern="^(en|hi|mr)$")
+    consent: bool
+    test: bool = True  # take TEST alerts (every alert is TEST until an operator runs it live)
+
+
+class DeviceEnd(BaseModel):
+    token: str = Field(min_length=100, max_length=4096)
+
+
 @app.get("/v1/push/key")
 def push_key(conn: Conn):
     """The VAPID public key a browser needs to subscribe to web push."""
@@ -875,6 +889,31 @@ def push_unsubscribe(body: PushEnd):
 
     with SessionLocal.begin() as session:
         return {"ended": subs.unsubscribe(session, "webpush", body.endpoint)}
+
+
+@app.post("/v1/devices/register")
+def device_register(body: DeviceRegister):
+    """Store the app's Firebase token for some wards, sealed like every contact (Stage 18):
+    this process can store it but not read it back. Alerts then reach the phone as signed data
+    messages that the app checks itself (Stage 37)."""
+    from delivery import subscribers as subs
+
+    try:
+        with SessionLocal.begin() as session:
+            row = subs.subscribe(session, "fcm", {"token": body.token}, body.wards, body.lang,
+                                 body.consent, test=body.test)  # fmt: skip
+            return {"subscriber_id": row.id, "wards": row.wards.split(","), "lang": row.language,
+                    "test": row.test}  # fmt: skip
+    except subs.Refused as exc:
+        raise HTTPException(422, f"needs {exc}") from exc
+
+
+@app.post("/v1/devices/unregister")
+def device_unregister(body: DeviceEnd):
+    from delivery import subscribers as subs
+
+    with SessionLocal.begin() as session:
+        return {"ended": subs.unsubscribe(session, "fcm", body.token)}
 
 
 @app.get("/v1/feed/cap.atom")

@@ -14,9 +14,13 @@ import kotlinx.serialization.json.longOrNull
  * the phone holds for that alert. A cancel ends an alert for good. Alerts stay TEST unless the
  * server says otherwise; this check does not change that.
  */
-class AlertPhone {
-    private val held = HashMap<String, Long>()
-    private val ended = HashSet<String>()
+class AlertPhone(held: Map<String, Long> = emptyMap(), ended: Set<String> = emptySet()) {
+    private val held = HashMap(held)
+    private val ended = HashSet(ended)
+
+    /** What the phone remembers, so a restart cannot be used to replay an old message. */
+    fun heldSequences(): Map<String, Long> = HashMap(held)
+    fun endedAlerts(): Set<String> = HashSet(ended)
 
     fun check(body: Any?, trusted: Map<String, String>, now: OffsetDateTime): Verdict {
         val alert = parse(body) ?: return Verdict(false, "malformed")

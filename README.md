@@ -801,6 +801,20 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## Alarm pipeline (Stage 37, blocked on Firebase and phones)
+
+- **The alarm:** a red alert rings a full-screen alarm on the HazardLens app, over the lock
+  screen and, where the owner allowed it, through silent mode. Orange is a notification, and a
+  cancel clears it.
+- **How an alert gets there:** the server sends the signed alert exactly as issued through
+  Firebase (`POST /v1/devices/register` stores the phone's token, sealed). The app can also pull
+  alerts in force from the API.
+- **The check:** both paths go through one check on the phone (alert key only, signature,
+  expiry, newer sequence, remembered across restarts). That check and the alarm rule match the
+  server's Python on shared vectors.
+- **Blocked:** a Firebase project (NEEDS_FROM_ME item 6) and the two-phone checklist (item 7).
+- **Topic doc:** `docs/alarm.md`.
+
 ## MCP server (Stage 42)
 
 ```bash

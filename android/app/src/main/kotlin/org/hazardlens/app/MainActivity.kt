@@ -42,7 +42,7 @@ import org.hazardlens.core.PackStore
 import org.hazardlens.core.RoutePack
 
 /**
- * Stage 36 skeleton: one screen. Download a region's signed route pack, check it (core module,
+ * Stage 36 skeleton: one screen (Stage 37 adds the alerts section and the alarm). Download a region's signed route pack, check it (core module,
  * the same rules as the server), keep it offline, and look up a cell's routes per hazard profile.
  * The TEST banner is part of every screen and cannot be turned off.
  */
@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val trusted = PackStore.trustedKeys(assets.open("pack_keys.json").bufferedReader().readText())
         val store = PackStore(File(filesDir, "packs"), trusted)
+        AlarmCenter.channels(this)
         setContent { MaterialTheme { Surface(Modifier.fillMaxSize()) { Screen(store) } } }
     }
 }
@@ -112,6 +113,7 @@ fun Screen(store: PackStore) {
                 Button(onClick = { refresh() }) { Text("Show held") }
             }
             Text(message)
+            AlertsSection(api, region, cell)
             pack?.let { p ->
                 Text("${p["cells"]?.let { (it as JsonObject).size } ?: 0} cells, ${p["places"]?.jsonArray?.size ?: 0} places")
                 OutlinedTextField(cell, { cell = it.trim() }, label = { Text("Cell (H3 res 8)") }, modifier = Modifier.fillMaxWidth())

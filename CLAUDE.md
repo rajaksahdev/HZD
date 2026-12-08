@@ -66,6 +66,7 @@ python -m models.routing --all               # walking routes per cell and hazar
 python -m models.route_pack --all            # signed route packs (35; once: python -m alerts.pack_keys --new)
 cd android && ./gradlew :core:test :app:assembleDebug   # Android app (36); vectors: python -m scripts.android_vectors
 python -m mcp_server                          # MCP server, stdio (42): read tools + run_replay, docs/mcp.md
+python -m delivery.send                       # also to the app by Firebase (37; skipped until secrets/fcm.json), docs/alarm.md
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -75,7 +76,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 700 tests (2 skips for Nepal by design) at Stage 42; Kotlin: 11 in android/core
+pytest -q                                # 710 tests (2 skips for Nepal by design) at Stage 37; Kotlin: 14 in android/core
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -104,7 +105,7 @@ regions/      6 region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
 mcp_server/   MCP server (42, stdio): read tools over the API's GET routes, one run_replay; no alert tools
-android/      phone app (36): core (plain Kotlin checks, same as Python) + app (Compose), docs/android.md
+android/      phone app (36-37): core (plain Kotlin checks + alarm rule, same as Python) + app (Compose, alarm), docs/android.md, docs/alarm.md
 web/          map (React + MapLibre): App.jsx Mumbai wards, Region.jsx hill areas (TEST replays),
               Command.jsx command center (41, read-only TEST), common.jsx, words.js (en/hi/mr UI labels);
               API for areas: api/regions_view.py, command_view.py

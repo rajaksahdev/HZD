@@ -4,3 +4,6 @@ local.properties
 *.iml
 .idea/
 .kotlin/
+
+# Firebase project config (NEEDS_FROM_ME item 6): CI gets it as a secret
+app/google-services.json

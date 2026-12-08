@@ -1,4 +1,4 @@
-"""Delivery channels (Stage 18): CAP feed, simulated SMS gateway, web push. Telegram comes later.
+"""Delivery channels: CAP feed, simulated SMS, web push (Stage 18); Firebase for the app (37).
 
 Each channel takes one rendered message (Stage 16 AlertText) for one subscriber and returns a
 Result for the delivery log. Nothing here decides who gets what: that is delivery/send.py.
@@ -208,3 +208,124 @@ class CapFeed:
         path = self.folder / f"{cap.identifier(alert.alert_id, alert.sequence)}.xml"
         path.write_text(xml, "utf-8")
         return Result("sent", detail=path.name)
+
+
+# --- Firebase Cloud Messaging: the phone app's alarm (Stage 37) -------------------------------
+
+FCM_HOST = "fcm.googleapis.com"  # the only host this channel talks to (no address from outside)
+FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
+FCM_DEFAULT_KEY = Path(__file__).resolve().parent.parent / "secrets" / "fcm.json"
+FCM_TOKEN = re.compile(r"[A-Za-z0-9_:\-]{100,4096}")
+FCM_MAX_BYTES = 4000  # Firebase allows 4096 bytes of data
+
+
+def fcm_key_path() -> Path:
+    return Path(os.getenv("FCM_SERVICE_ACCOUNT_PATH") or FCM_DEFAULT_KEY)
+
+
+def fcm_data(raw_body: str, alert: Alert, text: AlertText) -> dict[str, str]:
+    """The data message for the app. `alert` is the signed message exactly as issued: the phone
+    checks it (alert key, signature, expiry, sequence) and decides from it alone whether to ring
+    (relay/alarm.py). `text` is the rendered wording for display only, never for a decision."""
+    shown = push_payload(alert, text)
+    data = {
+        "v": "1",
+        "alert": raw_body,
+        "text": json.dumps(
+            {"title": shown["title"], "body": shown["body"], "lang": text.language},
+            ensure_ascii=False,
+        ),  # fmt: skip
+    }
+    if len(json.dumps(data, ensure_ascii=False).encode()) > FCM_MAX_BYTES:
+        data["text"] = json.dumps({"title": shown["title"], "body": "", "lang": text.language},
+                                  ensure_ascii=False)  # fmt: skip
+    return data
+
+
+class FcmPush:
+    """Data messages to the HazardLens app through Firebase Cloud Messaging (HTTP v1).
+
+    Needs a Firebase service-account key (NEEDS_FROM_ME item 6) at FCM_SERVICE_ACCOUNT_PATH
+    (default secrets/fcm.json, gitignored). Without it every send is skipped with that reason, so
+    the rest of delivery runs. High priority, so Android wakes the app even in Doze; the alert
+    id collapses older messages of the same alert. `token_source` and `client` are for tests (a
+    fake Firebase); this process, like the rest of delivery, is never the API."""
+
+    name = "fcm"
+
+    def __init__(self, key_path: Path | None = None, token_source=None, client=None,
+                 project_id: str | None = None):  # fmt: skip
+        self.key_path = key_path or fcm_key_path()
+        self.token_source = token_source
+        self.client = client
+        self.project_id = project_id
+
+    def ready(self) -> bool:
+        return self.token_source is not None or self.key_path.is_file()
+
+    def _access_token(self) -> str:
+        if self.token_source is not None:
+            return self.token_source()
+        from google.auth.transport.requests import Request
+        from google.oauth2 import service_account
+
+        creds = getattr(self, "_creds", None)
+        if creds is None:
+            creds = service_account.Credentials.from_service_account_file(
+                str(self.key_path), scopes=[FCM_SCOPE]
+            )
+            self._creds = creds
+            self.project_id = self.project_id or creds.project_id
+        if not creds.valid:
+            creds.refresh(Request())
+        return creds.token
+
+    def send(self, contact: dict, alert: Alert, text: AlertText, ttl: int,
+             raw_body: str | None = None) -> Result:  # fmt: skip
+        import httpx
+
+        if not self.ready():
+            return Result("skipped", "Firebase not set up (NEEDS_FROM_ME item 6)")
+        token = contact.get("token", "")
+        if not FCM_TOKEN.fullmatch(token):
+            return Result("failed", "not a Firebase registration token", gone=True)
+        if raw_body is None:
+            raw_body = json.dumps(alert.model_dump(mode="json"), ensure_ascii=False)
+        try:
+            access = self._access_token()
+        except Exception as exc:  # credentials or network
+            return Result("failed", f"Firebase login: {type(exc).__name__}: {exc}"[:200])
+        message = {
+            "message": {
+                "token": token,
+                "data": fcm_data(raw_body, alert, text),
+                "android": {
+                    "priority": "HIGH",
+                    "ttl": f"{max(60, ttl)}s",
+                    "collapse_key": alert.alert_id[:64],
+                },
+            }
+        }
+        url = f"https://{FCM_HOST}/v1/projects/{self.project_id}/messages:send"
+        client = self.client or httpx.Client(timeout=15)
+        try:
+            resp = client.post(url, json=message, headers={"Authorization": f"Bearer {access}"})
+        except Exception as exc:  # network
+            return Result("failed", f"{type(exc).__name__}: {exc}"[:200])
+        finally:
+            if self.client is None:
+                client.close()
+        if resp.status_code == 200:
+            return Result("sent", detail=resp.json().get("name", "")[-60:])
+        try:
+            error = resp.json().get("error", {})
+        except ValueError:
+            error = {}
+        codes = {d.get("errorCode") for d in error.get("details", []) if isinstance(d, dict)}
+        gone = resp.status_code == 404 or "UNREGISTERED" in codes or (
+            resp.status_code == 400 and "INVALID_ARGUMENT" in codes and "token" in
+            str(error.get("message", "")).lower()
+        )  # fmt: skip
+        reason = "app uninstalled or token expired" if gone else (
+            f"Firebase said {resp.status_code} {error.get('status', '')}".strip())  # fmt: skip
+        return Result("failed", reason[:200], gone=gone)

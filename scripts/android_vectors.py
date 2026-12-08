@@ -35,6 +35,7 @@ from models import route_pack as rp
 
 OUT = ROOT / "android" / "core" / "src" / "test" / "resources" / "vectors.json"
 APP_KEYS = ROOT / "android" / "app" / "src" / "main" / "assets" / "pack_keys.json"
+APP_ALERT_KEYS = APP_KEYS.with_name("alert_keys.json")
 TEST_SEED = b"hazardlens test vectors: never trust this key"
 NOW = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
 
@@ -134,7 +135,8 @@ def pack_vectors(pack_key, alert_key) -> list[dict]:
 
 
 def alert_vectors(alert_key, pack_key) -> tuple[dict, list[dict]]:
-    from relay import attack
+    from api.schemas import MessageType, Severity
+    from relay import alarm, attack
     from relay.device import Packet, Phone
 
     trusted = {keys.key_id(keys.public_raw(alert_key)): b64(alert_key)}
@@ -150,10 +152,25 @@ def alert_vectors(alert_key, pack_key) -> tuple[dict, list[dict]]:
            ("altered", msgs["altered"]), ("own key", msgs["own key"]),
            ("expired", msgs["expired"]), ("malformed", msgs["malformed"]),
            ("signed with the pack key", with_pack_key)]  # fmt: skip
+    # Stage 37: one alert through every alarm action (orange, red, downgrade, cancel, after).
+    base = {k: v for k, v in msgs["first"].items() if k not in ("signature", "sequence",
+            "severity", "message_type", "action_code", "schema_version")}  # fmt: skip
+    base["alert_id"] = "flood-K-W-20260708-alarm"
+
+    def step(n, severity, kind, code):
+        return attack.signed(alert_key, **base, sequence=n, severity=Severity(severity),
+                             message_type=MessageType(kind), action_code=code)  # fmt: skip
+
+    seq += [("alarm: orange alert", step(1, "orange", "alert", "FLOOD_AVOID_LOW_ROADS")),
+            ("alarm: red update", step(2, "red", "update", "FLOOD_MOVE_UP")),
+            ("alarm: downgraded to orange", step(3, "orange", "update", "FLOOD_AVOID_LOW_ROADS")),
+            ("alarm: cancel", step(4, "red", "cancel", "ALL_CLEAR")),
+            ("alarm: after the cancel", step(5, "red", "update", "FLOOD_MOVE_UP"))]  # fmt: skip
     out = []
     for name, body in seq:
         ok, why = phone.check(Packet(body, 0), trusted, now)
-        out.append({"name": name, "body": body, "ok": ok, "reason": why})
+        out.append({"name": name, "body": body, "ok": ok, "reason": why,
+                    "action": alarm.action(body) if ok else None})  # fmt: skip
     return {"trusted": trusted, "now": now.isoformat(), "sequence": out}, out
 
 
@@ -188,11 +205,27 @@ def write_vectors(path: Path = OUT) -> Path:
     return path
 
 
-def write_app_keys(path: Path = APP_KEYS) -> Path:
+def alert_keys_trusted() -> dict[str, str]:
+    """The public alert keys (hzd-) in the database: the ones the app checks alerts against."""
+    from sqlalchemy import text
+
+    from api.db import engine
+
+    with engine.connect() as conn:
+        rows = conn.execute(text("SELECT key_id, public_key FROM alert_keys")).fetchall()
+    return {k: v for k, v in rows if k.startswith("hzd-")}
+
+
+def write_app_keys(path: Path = APP_KEYS, alert_path: Path = APP_ALERT_KEYS) -> Path:
+    """The two public trust stores the app ships: pack keys (hzp-) for route packs (Stage 35)
+    and alert keys (hzd-) for alerts (Stage 37). Never the other way round, never a test key."""
     path.parent.mkdir(parents=True, exist_ok=True)
     body = {"note": "Public route pack keys (hzp-) the app trusts. Never alert keys.",
             "keys": pack_keys.trusted()}  # fmt: skip
     path.write_text(json.dumps(body, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    body = {"note": "Public alert keys (hzd-) the app trusts. Never route pack keys.",
+            "keys": alert_keys_trusted()}  # fmt: skip
+    alert_path.write_text(json.dumps(body, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 

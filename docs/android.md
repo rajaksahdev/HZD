@@ -11,7 +11,8 @@ The skeleton can:
 - check it exactly as the server's Python does, and keep it offline;
 - show the routes of a cell for each hazard profile.
 
-Every screen carries a red **TEST** banner. Alerts arrive in Stage 37, and the offline map in
+Every screen carries a red **TEST** banner. Since Stage 37 the app also receives alerts (Firebase or a
+pull from the API) and rings a full-screen alarm for red: `docs/alarm.md`. The offline map comes in
 Stage 39.
 
 ```bash

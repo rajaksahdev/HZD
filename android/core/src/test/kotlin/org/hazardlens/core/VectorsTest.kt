@@ -66,7 +66,11 @@ class VectorsTest {
         for (case in a.getValue("sequence").jsonArray) {
             val c = case.jsonObject
             val want = Verdict(c.getValue("ok").jsonPrimitive.boolean, c.getValue("reason").jsonPrimitive.content)
-            assertEquals(want, phone.check(c.getValue("body"), keys, now), c.getValue("name").jsonPrimitive.content)
+            val got = phone.check(c.getValue("body"), keys, now)
+            assertEquals(want, got, c.getValue("name").jsonPrimitive.content)
+            val action = c["action"]?.let { if (it is kotlinx.serialization.json.JsonNull) null else it.jsonPrimitive.content }
+            assertEquals(action, if (got.ok) AlarmRule.action(c.getValue("body").jsonObject) else null,
+                c.getValue("name").jsonPrimitive.content)
         }
     }
 

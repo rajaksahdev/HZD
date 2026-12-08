@@ -15,6 +15,7 @@ Telegram is left for when a bot token is in `.env`.
 |---|---|---|
 | CAP feed | Writes each signed message as a CAP 1.2 file (en, hi, mr `<info>` blocks, Stage 16) and lists it in an Atom feed at `/v1/feed/cap.atom`, the way SACHET publishes its own. Other alerting systems can poll it. | Working |
 | Web push | Browser notifications through the browser's own push service (RFC 8030), payload encrypted for that browser (RFC 8291), signed with our VAPID key (RFC 8292). `web/public/sw.js` shows them; an update or cancel replaces the earlier notification for the same alert, and an older message is dropped. | Working, checked in Chrome |
+| App (Stage 37) | Firebase data messages to the HazardLens Android app (`fcm`): the signed alert as issued plus the wording; the app checks it and rings for red (`docs/alarm.md`). | Built, tested on a fake Firebase; BLOCKED on a Firebase project |
 | SMS | A simulated gateway: what would be handed to a provider goes to `data/delivery/sms_outbox.jsonl`, number masked. The text is built to fit 3 SMS segments: the headline always, then validity, instruction (or its first sentence) and the emergency number while they fit. English stays in GSM-7 (160 characters a segment); Hindi and Marathi need UCS-2 (70). | Simulated |
 | Telegram | | Waits for a bot token |
 
