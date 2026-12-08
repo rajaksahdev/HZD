@@ -749,6 +749,28 @@ python -m evaluation --card all --register          # each pack scored by the mo
   Card: `docs/model_cards/landslide_v2.md`. The GSI susceptibility zonation that should
   replace the slope step is still blocked (NEEDS_FROM_ME item 3).
 
+## Upstream countdown (Stage 32b)
+
+```bash
+python -m pipelines.ingest --region sikkim --source himag      # Hi-MAG glacial lakes (58.7 MB zip, once)
+python -m models.upstream --pack sikkim --lakes                # who lives below each lake of 0.1 km2+
+python -m models.upstream --pack sikkim --lake GL088195E27912N --at "2023-10-03 22:13" --places
+python -m evaluation.upstream                                  # the card for four past floods
+```
+
+- **What it is:** Kedarnath 2013, Melamchi 2021, South Lhonak 2023 and Rasuwagadhi 2025 stayed
+  green under every rain rule, because their water came from upstream. HazardLens cannot see a
+  lake burst. Once a burst is known, the countdown gives every place below it an earliest and
+  latest arrival: the D8 river path on the 30 m terrain, at a fixed 10 to 2.5 m/s, and a corridor
+  within 1 km of the river and up to 20 m above it. Output is TEST; nothing reaches the alert
+  engine.
+- **Lakes:** Hi-MAG, 2008-2017, CC BY 4.0 (459 in Sikkim, 140 in Nepal Bagmati, 77 in
+  Uttarakhand, 63 in Kullu + Mandi).
+- **Result:** in the one timed check, Chungthang 2023, the reported 00:30 fell inside the window
+  (00:10 to 06:04). Kedarnath town gets minutes; Chungthang and Bhumlu about two hours at
+  worst. Rasuwagadhi's labelled points are ward centres 7-9 km from the river, so 0 of 8 fall in
+  its corridor. Card: `docs/model_cards/upstream_countdown.md`; topic doc: `docs/upstream.md`.
+
 ## Areas on the map (after Stage 29b)
 
 The map now has an area switch: Mumbai keeps its live ward page, and Uttarakhand, Himachal,

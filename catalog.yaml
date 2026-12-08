@@ -1395,6 +1395,23 @@ sources:
     - temperature at 2 m (degC)
     - relative humidity at 2 m (%)
     - wind speed at 10 m (m/s)
+  himag:
+    citation: Chen et al. (2021), Annual 30 m dataset for glacial lakes in High Mountain Asia from 2008
+      to 2017, Earth Syst. Sci. Data 13, 741-766, doi:10.5194/essd-13-741-2021; data doi:10.5281/zenodo.4275164
+    date_range: 2008-2017 (annual)
+    files:
+    - bytes: 58732230
+      downloaded_at: '2026-12-07T12:23:04+00:00'
+      path: himag/2026/12/07/Hi-MAG_database.zip
+      sha256: b7abd8ed1ae452961e7826418104c896db7e8a8dec329d6d7353d1e469e9085c
+    licence: CC BY 4.0 (Zenodo record 4275164)
+    title: Hi-MAG annual glacial lake database, High Mountain Asia 2008-2017 (version 3.0)
+    url: https://zenodo.org/records/4275164/files/Hi-MAG%20database.zip?download=1
+    variables:
+    - glacial lake outline
+    - area (m2)
+    - elevation (m)
+    - lake type
   hrsl:
     citation: Facebook Connectivity Lab and CIESIN, Columbia University (2016), High Resolution Settlement
       Layer; Data for Good at Meta

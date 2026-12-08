@@ -841,6 +841,10 @@ def write_index(board: dict, registered: dict) -> Path:
             report = reports.get(name, "../README.md")
             link = f"[report]({report}) (generated in its stage; no full card yet)"
         lines.append(f"| `{name}` | {what} | {v} | {link} |")
+    lines.append(
+        "| `upstream_countdown` | Upstream countdown: arrival times below a burst lake or "
+        "river point (Stage 32b) | not fitted, not registered | [card](upstream_countdown.md) |"
+    )
     lines += [
         "",
         "Mumbai's flood model v1 and landslide risk v1 are also scored, in sample, inside the "

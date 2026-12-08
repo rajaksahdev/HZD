@@ -10,7 +10,7 @@ country: NPL
 bbox: [84.55, 27.3, 86.06, 28.4]     # the eight districts (84.59-86.02 E, 27.35-28.36 N) + margin
 hazards: [landslide, flood, glof]
 languages: [en]                      # no Nepali templates yet
-sources: [copdem, era5, single_runs, imerg]   # no IMD: its grid stops at India's border
+sources: [copdem, era5, single_runs, imerg, himag]   # no IMD: its grid stops at India's border
 population: worldpop
 blocked_sources:
   imerg: EARTHDATA_TOKEN in .env (docs/NEEDS_FROM_ME.md, item 14)

@@ -27,6 +27,7 @@ from pipelines.sources import (
     copdem,
     era5,
     glofas,
+    himag,
     hrsl,
     imd_cells,
     imerg,
@@ -42,6 +43,7 @@ SOURCES = {
     "osm": (osm_geofabrik.ingest, True),
     "worldpop": (worldpop.ingest, True),
     "hrsl": (hrsl.ingest, True),
+    "himag": (himag.ingest, True),
     "era5": (era5.ingest, False),
     "imd": (imd_cells.ingest, False),
     "single_runs": (single_runs.ingest, False),
@@ -49,6 +51,7 @@ SOURCES = {
     "imerg": (imerg.ingest, False),
 }
 POPULATION = ("worldpop", "hrsl")
+OPTIONAL = ("himag",)  # static sources only for packs that list them (glacial lakes)
 
 CHECK = text(
     """
@@ -105,7 +108,8 @@ def main(argv: list[str] | None = None) -> int:
         names = [args.source]
         if args.source == "all":
             names = [n for n, (_, static) in SOURCES.items()
-                     if static and (n not in POPULATION or n == pack.population)]  # fmt: skip
+                     if static and (n not in POPULATION or n == pack.population)
+                     and (n not in OPTIONAL or n in pack.sources)]  # fmt: skip
         for name in names:
             function, static = SOURCES[name]
             if static and (args.start or args.end):

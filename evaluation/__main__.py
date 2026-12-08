@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from evaluation import card, data, run, testset
+from evaluation import card, data, run, testset, upstream
 
 
 def rule_file() -> dict:
@@ -148,6 +148,7 @@ def main(argv: list[str] | None = None) -> int:
             paths = [card.write_card(h, out, board, version) for h in ("flood", "landslide")]
     paths.append(v2_card(out, board, registered, a.register))
     paths.append(landslide_card(out, board, registry.read_index(), a.register))
+    paths.append(upstream.run())
     registered = registry.read_index()
     index = card.write_index(board, registered)
     for written in [*paths, path, index]:

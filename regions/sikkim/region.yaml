@@ -7,7 +7,7 @@ timezone: Asia/Kolkata
 bbox: [87.95, 27.01, 89.0, 28.2]     # the state (88.02-88.93 E, 27.08-28.13 N) + margin
 hazards: [glof, flood, landslide]
 languages: [en, hi]                  # Nepali has no templates yet (Stage 16 has en/hi/mr)
-sources: [imd, copdem, glofas, era5, single_runs]
+sources: [imd, copdem, glofas, era5, single_runs, himag]
 population: worldpop
 blocked_sources:
   glofas: EWDS_API_KEY in .env (docs/NEEDS_FROM_ME.md, item 1)
