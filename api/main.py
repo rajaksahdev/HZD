@@ -63,7 +63,7 @@ from sqlalchemy.exc import OperationalError
 
 from alerts import card, render, voice
 from alerts.engine import cap_xml, messages
-from api import regions_view, safe_places_view
+from api import regions_view, routes_view, safe_places_view
 from api.db import SessionLocal, engine
 from api.schemas import (
     SCHEMA_VERSION,
@@ -1166,6 +1166,7 @@ def official_alerts(
 
 app.include_router(regions_view.router)  # region packs and their replays (read-only)
 app.include_router(safe_places_view.router)  # Stage 34 safe places (read-only)
+app.include_router(routes_view.router)  # Stage 35 routes and signed route packs (read-only)
 
 if WEB_DIST.exists():  # the built map (cd web && npm run build); mounted last so /v1 wins
     app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")

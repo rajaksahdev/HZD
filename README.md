@@ -801,6 +801,39 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## Routes and signed route packs (Stage 35)
+
+```bash
+python -m models.routing --all              # walking routes per cell and hazard profile
+python -m alerts.pack_keys --new            # once: the route pack key (never the alert key)
+python -m models.route_pack --all           # signed packs in data/processed/route_packs/
+curl "localhost:8010/v1/regions/mumbai/cells/<cell_id>/routes?profile=flood"
+```
+
+- **What it is:** every populated res-8 cell gets a walking route by road to its nearest safe
+  shelter and nearest safe hospital (Stage 34), for each hazard profile of its pack.
+  - **Profiles** (built ahead of time, so a phone needs no connection):
+    - `none`;
+    - `flood`: avoids road less than 3 m above drainage or in a glacial-lake corridor;
+    - `landslide`: avoids road on, or below, 25-degree ground within 100 m.
+  - **When no other way exists,** a route crosses flagged road and says how many metres.
+  - **Walking time:** Tobler's hiking function on the DEM.
+  - **Hills:** where a safe shelter is more than an hour away, the cell also gets a quicker
+    route to the nearest least exposed place, never called safe.
+- **Packs:** each region is one gzip JSON file, signed with Ed25519.
+  - The key is separate from the alert key (`hzp-` key ids, own table `pack_keys`); the code
+    refuses the alert key.
+  - Packs expire after 30 days.
+  - A phone checks the format, the key, the signature, the expiry and the sequence.
+  - Read-only API: `/v1/regions/{pack}/route-pack`, `/route-pack/info`,
+    `/cells/{cell}/routes`, `/v1/pack-keys`.
+- **Result:** Mumbai 93% of people within 30 minutes of a safe shelter (80% when
+  avoiding low roads); Wayanad 80%; Nepal Bagmati 76%. In the Himalayan packs almost no one is
+  within an hour of a safe shelter, and least exposed places bring 2–21% within an hour. Packs
+  are 97 KB (Mumbai) to 2.3 MB (Nepal), because shared stretches of route are stored once.
+
+  Topic doc: `docs/routing.md`.
+
 ## Safe places (Stage 34)
 
 ```bash
