@@ -801,6 +801,22 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## Command center (Stage 41)
+
+Open `/?area=sikkim&view=command`, or use the Map / Command center switch in the area bar.
+
+- **What it shows:** a read-only TEST planning picture for every area:
+  - people, safe shelters and their capacity, gaps over 2 km, safe hospitals;
+  - the share of people within 30 and 60 minutes of a safe shelter, per hazard profile;
+  - the routes from any clicked point;
+  - the busiest shelters against their capacity;
+  - glacial lakes, with a burst's what-if corridor coloured by arrival time;
+  - the phones' route pack and the live ensemble.
+- **No actions:** nothing on it sends or approves an alert. That stays in the operator console,
+  with a password and a second factor.
+- **API:** `GET /v1/regions/{name}/command`, `/lakes`, `/lakes/{gl_id}/countdown`, `/cell`.
+- **Topic doc:** `docs/command_center.md`.
+
 ## Android app skeleton (Stage 36)
 
 ```bash

@@ -74,7 +74,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 686 tests (2 skips for Nepal by design) at Stage 36; Kotlin: 11 in android/core
+pytest -q                                # 692 tests (2 skips for Nepal by design) at Stage 41; Kotlin: 11 in android/core
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -104,7 +104,8 @@ console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second fac
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
 android/      phone app (36): core (plain Kotlin checks, same as Python) + app (Compose), docs/android.md
 web/          map (React + MapLibre): App.jsx Mumbai wards, Region.jsx hill areas (TEST replays),
-              common.jsx, words.js (en/hi/mr UI labels); API for areas: api/regions_view.py
+              Command.jsx command center (41, read-only TEST), common.jsx, words.js (en/hi/mr UI labels);
+              API for areas: api/regions_view.py, command_view.py
 docker/db/    database image: PostGIS 16-3.4 + pgvector
 labels/       flood_events.csv (Mumbai wards), hill_events.csv (16 hill events), upstream_starts.csv (32b)
 tests/        pytest suite

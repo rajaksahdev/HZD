@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { T, LANGS, fill } from "./words.js";
 import { AreaBar, COLOR, EMPTY, LEVELS, Level, NO_DATA, RANK, baseMap, getJson, people, remember, remembered, when } from "./common.jsx";
 import RegionPage from "./Region.jsx";
+import CommandPage from "./Command.jsx";
 
 const HAZARDS = ["flood", "heat", "landslide"];
 const PLACES = { shelter: "#0b6a8a", hospital: "#7b3fa0" };
@@ -1179,6 +1180,7 @@ export default function App() {
   });
   const [areas, setAreas] = useState([]);
   const [area, setAreaRaw] = useState(() => params.get("area") || "mumbai");
+  const [view, setView] = useState(() => (params.get("view") === "command" ? "command" : "map"));
   const t = T[lang];
 
   useEffect(() => {
@@ -1196,8 +1198,9 @@ export default function App() {
     const url = new URL(location.href);
     lang !== "en" ? url.searchParams.set("lang", lang) : url.searchParams.delete("lang");
     area !== "mumbai" ? url.searchParams.set("area", area) : url.searchParams.delete("area");
+    view === "command" ? url.searchParams.set("view", "command") : url.searchParams.delete("view");
     history.replaceState(null, "", url);
-  }, [lang, area]);
+  }, [lang, area, view]);
 
   const setArea = (next) => {
     if (next === area) return;
@@ -1211,8 +1214,11 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
-  const areaBar = <AreaBar areas={areas} area={area} setArea={setArea} t={t} />;
+  const areaBar = <AreaBar areas={areas} area={area} setArea={setArea} t={t} view={view} setView={setView} />;
   const pack = areas.find((a) => a.name === area);
+  if (view === "command") {
+    return <CommandPage key={area} name={area} pack={pack} lang={lang} setLang={setLang} areaBar={areaBar} />;
+  }
   if (area !== "mumbai" && (pack || !areas.length)) {
     return <RegionPage key={area} name={area} pack={pack} lang={lang} setLang={setLang} areaBar={areaBar} />;
   }

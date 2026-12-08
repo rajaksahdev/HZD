@@ -80,7 +80,7 @@ export function baseMap(container, view) {
 }
 
 // The area switch above both pages: Mumbai's live wards, then the packs with past events only.
-export function AreaBar({ areas, area, setArea, t }) {
+export function AreaBar({ areas, area, setArea, t, view, setView }) {
   if (!areas?.length) return null;
   return (
     <nav className="areas" aria-label={t.areaNav}>
@@ -91,6 +91,15 @@ export function AreaBar({ areas, area, setArea, t }) {
           <span className={a.live ? "area-tag live" : "area-tag"}>{a.live ? t.areaLive : t.areaPast}</span>
         </button>
       ))}
+      {setView && (
+        <span className="views" role="group" aria-label={t.viewNav || "View"}>
+          {["map", "command"].map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+              {(t.viewName || { map: "Map", command: "Command center" })[v]}
+            </button>
+          ))}
+        </span>
+      )}
     </nav>
   );
 }

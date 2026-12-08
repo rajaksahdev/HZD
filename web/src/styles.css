@@ -1154,3 +1154,124 @@ table.wards {
     scroll-behavior: auto;
   }
 }
+
+/* Command center (Stage 41): read-only planning picture per area. */
+.areas .views {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.cmd-loading {
+  padding: 12px var(--gutter);
+}
+.cmd-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  padding: 12px var(--gutter) 0;
+}
+.cmd-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.cmd-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cmd-label {
+  font-weight: 500;
+}
+.cmd-layers label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.cmd-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.cmd-profiles button {
+  padding: 5px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.cmd-profiles button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.cmd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+}
+.cmd-table th,
+.cmd-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+.cmd-table th:first-child,
+.cmd-table td:first-child {
+  text-align: left;
+}
+.cmd-table tr.current td {
+  background: var(--calm, rgba(26, 163, 196, 0.12));
+}
+.cmd-routes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.cmd-routes li {
+  padding-left: 10px;
+  border-left: 4px solid #2e7d4f;
+}
+.cmd-routes li.route-hospital {
+  border-color: #1f5fa8;
+}
+.cmd-routes li.route-least_exposed {
+  border-color: #c77700;
+}
+.cmd-warn {
+  color: #b3261e;
+  font-weight: 500;
+}
+.linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+.cmd-steps {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+.cmd-steps i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}

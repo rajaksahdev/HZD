@@ -26,12 +26,12 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 33 | Ensemble uncertainty: live ECMWF + GEFS members (daily, no archive exists) and 50 rain scenarios per past run, fitted on 2026 | done; scenarios beat the single run on rain (Mumbai heavy-day skill 0.27-0.32), very heavy and hills weak | — (the live part needs a daily run) | 2026-12-08 (a53ab3c) |
 | 34 | Safe places: OSM candidates checked against HAND, slope, steep ground above, lake corridors and roads; capacity from floor area (Sphere 3.5 m²); nearest per cell, least-exposed tier for the hills | done; Mumbai 522 of 920 safe, Himalayan packs rely on the least-exposed tier; official lists optional (NEEDS_FROM_ME item 12) | Official shelter lists if you get them (optional) | 2026-12-08 (62ece70) |
 | 35 | Hazard-aware routing and signed evacuation packs: walking routes per cell for fixed hazard profiles (flood: HAND < 3 m or lake corridor; landslide: 25° slope or above), Tobler walking time, least-exposed routes in the hills; route packs signed with a separate pack key (hzp-), 30-day expiry, shared route fragments (packs 0.1–2.3 MB) | done; most people in Mumbai, Wayanad and Nepal within an hour of a safe shelter, the Himalayan packs far from one | — | 2026-12-08 (e2f3984) |
-| 36 | Android app skeleton: Kotlin core (canonical JSON, Ed25519, pack and alert checks identical to Python, tested on shared vectors), Compose app that downloads, checks and keeps route packs, TEST banner; CI builds the APK | done | — (Android SDK installed 2026-12-08) | 2026-12-08 (this commit) |
+| 36 | Android app skeleton: Kotlin core (canonical JSON, Ed25519, pack and alert checks identical to Python, tested on shared vectors), Compose app that downloads, checks and keeps route packs, TEST banner; CI builds the APK | done | — (Android SDK installed 2026-12-08) | 2026-12-08 (02e0de3) |
 | 37 | Alarm pipeline | planned | Firebase project files; 2 Android phones for the manual checklist | |
 | 38 | Privacy-preserving cell targeting | planned | Firebase project files | |
 | 39 | Offline escape map | planned | 2 Android phones (a 2 GB one if available) | |
 | 40 | After-alert status, SMS fallback, drills | planned | Inbound SMS number and provider; Firebase project files | |
-| 41 | Advanced web UI and command center | planned | — | |
+| 41 | Advanced web UI and command center: read-only TEST view per area (safe places, gaps, walking times per hazard profile, routes on click, busiest shelters, glacial lakes with burst what-if, route pack, live ensemble); done before 37–40, which wait for Firebase, phones and SMS | done | — | 2026-12-08 (this commit) |
 | 42 | Read-only MCP server | planned | — | |
 | 43 | Final drill, demo and report | planned | 2 Android phones; team names and institution for the poster | |
 
