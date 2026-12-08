@@ -34,6 +34,7 @@ from pipelines.sources import (
     hrsl,
     imd_cells,
     imerg,
+    osm_buildings,
     osm_geofabrik,
     single_runs,
     worldpop,
@@ -44,6 +45,7 @@ SOURCES = {
     "copdem": (copdem.ingest, True),
     "terrain": (terrain.ingest, True),
     "osm": (osm_geofabrik.ingest, True),
+    "osm_buildings": (osm_buildings.ingest, True),  # Stage 34: floor area for capacity
     "worldpop": (worldpop.ingest, True),
     "hrsl": (hrsl.ingest, True),
     "himag": (himag.ingest, True),

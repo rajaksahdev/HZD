@@ -801,6 +801,35 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## Safe places (Stage 34)
+
+```bash
+python -m pipelines.ingest --region mumbai --source osm_buildings   # floor area under each candidate
+python -m models.safe_places --all                                  # checks, nearest per cell, store
+curl "localhost:8010/v1/regions/sikkim/cells/<cell_id>/safe-places" # nearest safe + least exposed
+```
+
+- **What it is:** every OSM school, hall, shelter and assembly point in every pack is checked,
+  with a reason for every failure:
+  - flood: at least 5 m above drainage and outside glacial-lake corridors;
+  - landslide: slope under 15 degrees and no 25-degree ground above it within 200 m;
+  - reachable: a road within 250 m.
+
+  Capacity is floor area / 3.5 m2 (Sphere). Each res-8 cell gets its 3 nearest safe shelters and
+  the nearest safe hospital. Hospitals are listed but not counted as shelters. Where nothing safe
+  is within 2 km, the cell gets the 3 least exposed places, labelled "not safe by the rule".
+  Read-only API under `/v1/regions/{pack}/safe-places`. Not an official list (NEEDS_FROM_ME
+  item 12).
+- **Result:**
+  - Mumbai: 522 of 920 candidates are safe, with known capacity for about 211,000 people out of
+    13.2 million.
+  - Wayanad: 712 of 1,070. Nepal Bagmati: 1,882 of 6,853.
+  - Himalayan packs: almost nothing passes (Sikkim 1 of 60, Uttarakhand 1 of 43, Kullu + Mandi
+    38 of 478), because nearly every place has steep ground above it. The least-exposed tier is
+    the practical answer there.
+
+  Topic doc: `docs/safe_places.md`.
+
 ## Areas on the map (after Stage 29b)
 
 The map now has an area switch: Mumbai keeps its live ward page, and Uttarakhand, Himachal,

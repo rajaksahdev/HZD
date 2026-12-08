@@ -23,8 +23,8 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 31 | Flood model v2 (Mumbai) | done | — | 2026-12-07 (797e748) |
 | 32a | Landslide model v2: rain against each cell's own normal, region holdout (split from 32, accepted 2026-12-07) | done; targets not met (negative result, see card); GSI zonation **blocked**, slope step used | GSI susceptibility zonation for Chamoli and Rudraprayag (NEEDS_FROM_ME item 3) | 2026-12-07 (9c55d94) |
 | 32b | Upstream countdown: glacier lakes and river travel time (Kedarnath, South Lhonak, Melamchi, Rasuwagadhi) | done (Hi-MAG lakes, CC BY 4.0; Wang et al. 2020 host unreachable); one timed check only | — (GloFAS stays blocked) | 2026-12-08 (9148895) |
-| 33 | Ensemble uncertainty: live ECMWF + GEFS members (daily, no archive exists) and 50 rain scenarios per past run, fitted on 2026 | done; scenarios beat the single run on rain (Mumbai heavy-day skill 0.27-0.32), very heavy and hills weak | — (the live part needs a daily run) | 2026-12-08 (this commit) |
-| 34 | Safe places | planned | Official shelter lists if you get them (optional) | |
+| 33 | Ensemble uncertainty: live ECMWF + GEFS members (daily, no archive exists) and 50 rain scenarios per past run, fitted on 2026 | done; scenarios beat the single run on rain (Mumbai heavy-day skill 0.27-0.32), very heavy and hills weak | — (the live part needs a daily run) | 2026-12-08 (a53ab3c) |
+| 34 | Safe places: OSM candidates checked against HAND, slope, steep ground above, lake corridors and roads; capacity from floor area (Sphere 3.5 m²); nearest per cell, least-exposed tier for the hills | done; Mumbai 522 of 920 safe, Himalayan packs rely on the least-exposed tier; official lists optional (NEEDS_FROM_ME item 12) | Official shelter lists if you get them (optional) | 2026-12-08 (this commit) |
 | 35 | Hazard-aware routing and signed evacuation packs | planned | — | |
 | 36 | Android app skeleton | planned | OK to install the Android SDK here (optional: CI builds without it) | |
 | 37 | Alarm pipeline | planned | Firebase project files; 2 Android phones for the manual checklist | |
