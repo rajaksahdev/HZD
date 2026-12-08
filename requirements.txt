@@ -31,6 +31,7 @@ h3  # Stage 26: the H3 grid of the region packs
 pyyaml  # Stage 26: region.yaml
 pysheds==0.5  # Stage 27b: HAND (fill, flow direction, accumulation)
 osmium==4.3.2  # Stage 27b: clip Geofabrik OSM extracts
+mcp==2.3.0  # Stage 42: MCP server (stdio), python -m mcp_server
 # torch: start.sh installs it from the CPU-only index (download.pytorch.org/whl/cpu)
 pytest
 ruff

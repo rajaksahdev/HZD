@@ -801,6 +801,22 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## MCP server (Stage 42)
+
+```bash
+python -m mcp_server     # stdio; add to Claude Code: claude mcp add hazardlens -- <venv python> <repo>/mcp_server
+```
+
+- **What it is:** an assistant such as Claude can ask HazardLens questions through 15 read
+  tools: regions, the command-center picture, Mumbai risk and alerts, safe places, walking
+  routes, glacial lakes, and past-event replays. The tools call the API's own GET routes, so
+  the answers match the map.
+- **The one write tool:** `run_replay` (`readOnlyHint: false`) runs the time machine into the
+  separate replay database.
+- **No alert actions:** no tool approves, sends or cancels an alert, nothing imports `alerts`,
+  and every answer carries the TEST note.
+- **Topic doc:** `docs/mcp.md`.
+
 ## Command center (Stage 41)
 
 Open `/?area=sikkim&view=command`, or use the Map / Command center switch in the area bar.

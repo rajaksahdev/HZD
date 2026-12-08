@@ -65,6 +65,7 @@ python -m models.safe_places --all          # safe places per pack (34; after --
 python -m models.routing --all               # walking routes per cell and hazard profile (35)
 python -m models.route_pack --all            # signed route packs (35; once: python -m alerts.pack_keys --new)
 cd android && ./gradlew :core:test :app:assembleDebug   # Android app (36); vectors: python -m scripts.android_vectors
+python -m mcp_server                          # MCP server, stdio (42): read tools + run_replay, docs/mcp.md
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -74,7 +75,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 692 tests (2 skips for Nepal by design) at Stage 41; Kotlin: 11 in android/core
+pytest -q                                # 700 tests (2 skips for Nepal by design) at Stage 42; Kotlin: 11 in android/core
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -102,6 +103,7 @@ regions/      6 region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells
               (pipelines/ingest.py + terrain.py add HAND, OSM and population per pack; catalog.yaml lists downloads)
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
+mcp_server/   MCP server (42, stdio): read tools over the API's GET routes, one run_replay; no alert tools
 android/      phone app (36): core (plain Kotlin checks, same as Python) + app (Compose), docs/android.md
 web/          map (React + MapLibre): App.jsx Mumbai wards, Region.jsx hill areas (TEST replays),
               Command.jsx command center (41, read-only TEST), common.jsx, words.js (en/hi/mr UI labels);

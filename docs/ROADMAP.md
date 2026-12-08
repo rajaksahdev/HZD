@@ -31,8 +31,8 @@ Status: **done** (committed) · **next** · **blocked** · **planned**
 | 38 | Privacy-preserving cell targeting | planned | Firebase project files | |
 | 39 | Offline escape map | planned | 2 Android phones (a 2 GB one if available) | |
 | 40 | After-alert status, SMS fallback, drills | planned | Inbound SMS number and provider; Firebase project files | |
-| 41 | Advanced web UI and command center: read-only TEST view per area (safe places, gaps, walking times per hazard profile, routes on click, busiest shelters, glacial lakes with burst what-if, route pack, live ensemble); done before 37–40, which wait for Firebase, phones and SMS | done | — | 2026-12-08 (this commit) |
-| 42 | Read-only MCP server | planned | — | |
+| 41 | Advanced web UI and command center: read-only TEST view per area (safe places, gaps, walking times per hazard profile, routes on click, busiest shelters, glacial lakes with burst what-if, route pack, live ensemble); done before 37–40, which wait for Firebase, phones and SMS | done | — | 2026-12-08 (3af6fed) |
+| 42 | Read-only MCP server (stdio): 15 read tools over the public API's GET routes (regions, command center, Mumbai risk and alerts, safe places, routes, lakes, replays) and one `run_replay` tool marked readOnlyHint false; no alert actions | done | — | 2026-12-08 (this commit) |
 | 43 | Final drill, demo and report | planned | 2 Android phones; team names and institution for the poster | |
 
 Outside the numbered stages (2026-12-07, asked for by the user): **area pages** on the map for
