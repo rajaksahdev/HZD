@@ -801,6 +801,28 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## Android app skeleton (Stage 36)
+
+```bash
+cd android && ./gradlew :core:test :app:assembleDebug   # needs the Android SDK (docs/android.md)
+```
+
+- **What it is:** `android/` holds the phone app (`org.hazardlens.app`: Android 8.0 and up,
+  Jetpack Compose). It downloads a region's signed route pack, checks it, keeps it offline, and
+  shows a cell's routes per hazard profile, under a permanent TEST banner.
+- **How the checks are kept identical:** the checks live in a plain Kotlin `core` module:
+  - canonical JSON byte-identical to Python's;
+  - Ed25519 through BouncyCastle;
+  - the route pack and alert checks.
+
+  `core` is tested against vectors that `scripts/android_vectors.py` writes from the Python
+  code. They cover a real Mumbai pack slice, tampered, expired and wrong-key packs, and a run of
+  alerts. Kotlin and Python must agree on every verdict.
+- **CI:** GitHub Actions builds the APK on every push to `android/`.
+- **Not yet:** run on a phone (NEEDS_FROM_ME item 7).
+
+  Topic doc: `docs/android.md`.
+
 ## Routes and signed route packs (Stage 35)
 
 ```bash
