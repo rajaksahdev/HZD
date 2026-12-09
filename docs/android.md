@@ -49,13 +49,23 @@ python -m scripts.android_vectors --app-keys   # the public pack keys the app tr
     check against the held sequence; a bad or old download never costs the phone its routes.
     The held pack is re-checked on load, so an expired one is reported, not used. Only `hzp-`
     keys are trusted.
+  - **`Gateway`** (Stage 40): the signature the SMS gateway puts on its requests to the bridge,
+    identical to `delivery/gateway.py` (HMAC-SHA256; vectors under `gateway`).
 - **`app`:** one Compose screen.
+  - **Stage 40:** opt-in check-ins (consent box, optional backup number), a receipt for every
+    alert shown, "I am safe" / "I need help" on the alarm screen and under each alert
+    (`CheckIn.kt`, `docs/status.md`).
   - **Inputs:** an API address (debug default `http://10.0.2.2:8010`, the emulator's view of
     the PC) and a region.
   - **Buttons:** Download pack, Show held.
   - **Routes:** a cell id and profile chips list its routes. Least exposed places are always
     labelled "NOT safe by the rule".
   - **Network:** plain http is allowed in debug builds only (`src/debug/AndroidManifest.xml`).
+- **`gateway`** (Stage 40): a small app for phone B, the SMS gateway. A foreground service asks
+  the SMS bridge for queued texts every 15 s and sends them from the SIM (at most 95 a day on
+  the phone, 80 on the server); received texts go to the bridge. Plain Android views, `core`
+  without H3. Paired over USB with `python -m delivery.gateway --pair SERIAL`; the bridge is
+  reached at `127.0.0.1:8030` through `adb reverse`, the only plain-http address it allows.
 
 ## Cross-language vectors
 
@@ -78,13 +88,12 @@ The vector keys come from a public seed and are **test-only**: they are in neith
 
 ## CI
 
-`.github/workflows/android.yml` runs `:core:test` and `:app:assembleDebug` on every push that
+`.github/workflows/android.yml` runs `:core:test`, `:app:assembleDebug` and `:gateway:assembleDebug` on every push that
 touches `android/`, and keeps the APK as an artifact for 7 days. It needs no secrets; Firebase
 comes with Stage 37.
 
 ## Not done yet
 
-- **Not run on a phone or an emulator.** The two phones are NEEDS_FROM_ME item 7, for Stages 37
-  and 39. An emulator image would be another ~1.5 GB.
-- **No GPS-to-cell lookup yet:** the cell id is typed. H3 on the phone comes with Stage 38.
+- **Phone checks:** the app is installed on both phones (2026-12-09); the checklists of Stages
+  37-40 (`docs/alarm.md`, `targeting.md`, `escape_map.md`, `drills.md`) are still to run.
 - **No release signing:** debug builds only.

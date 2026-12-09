@@ -15,4 +15,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "hazardlens-android"
-include(":core", ":app")
+include(":core", ":app", ":gateway")

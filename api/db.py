@@ -351,6 +351,9 @@ class Subscriber(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     ended_reason: Mapped[str | None] = mapped_column(String(100))
+    # Stage 40: the app device this SMS subscriber backs up (texted only if that phone does not
+    # confirm an alert in time); None for an ordinary subscriber. Added by migration 009.
+    fallback_for: Mapped[str | None] = mapped_column(String(32))
 
 
 class Delivery(Base):

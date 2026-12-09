@@ -801,6 +801,28 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## After an alert: status, SMS fallback, drills (Stage 40, phone drill next)
+
+```bash
+python -m delivery.sms_bridge                       # SMS bridge for the gateway phone, 127.0.0.1:8030
+python -m delivery.gateway --pair R9ZNC04GP3J       # once: key into the gateway app (after --new-key)
+python -m drills run --ward K-W --level red --watch 15   # a TEST drill end to end, report in docs/drills/
+```
+
+- **Check-ins (opt-in):** a phone that agrees confirms every alert it shows, and its owner can
+  answer "I am safe" or "I need help" from the alarm. Only "need help" carries the phone's cell.
+- **SMS fallback:** no confirmation within 3 minutes (red) or 10 (orange), and the optional
+  backup number gets the alert by SMS. Updates and cancels follow by SMS.
+- **The SMS number is a phone:** a small gateway app on phone B sends queued texts from its SIM
+  and hands replies to the PC over USB. Every request is signed; at most 80 texts a day.
+- **Replies by SMS** in English, Hindi or Marathi (one typo allowed; "not safe" means help).
+  Only people who subscribed get an answer.
+- **Console:** check-ins per alert and a list of calls for help. A number is revealed only with a
+  fresh authenticator code, and every reveal is logged.
+- **Drills:** the drill operator approves through the real approval with its own TOTP secret, and
+  can act only on TEST `drill-` alerts. Forecast runs ignore drills.
+- **Topic docs:** `docs/status.md`, `docs/drills.md`.
+
 ## Offline escape map (Stage 39, blocked on phones for the walk test)
 
 ```bash

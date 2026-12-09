@@ -32,6 +32,9 @@ LOCKOUT = timedelta(minutes=15)
 MIN_PASSWORD = 10
 SCRYPT = {"n": 2**14, "r": 8, "p": 1}
 ISSUER = "HazardLens"
+# Stage 40: the automatic drill operator (drills/operator.py). It approves TEST drills only
+# (alerts/engine.py drill_guard) and can never log in to the console (console/auth.py).
+DRILL_OPERATOR = "drill-operator"
 
 
 class LoginError(Exception):

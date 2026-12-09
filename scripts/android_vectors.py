@@ -362,6 +362,25 @@ def _escape_rules() -> dict:
             "ahead_m": escape.AHEAD_M, "turn_deg": escape.TURN_DEG}  # fmt: skip
 
 
+def gateway_vectors() -> dict:
+    """Stage 40: the gateway phone signs and checks requests as delivery/gateway.py does."""
+    from delivery import gateway
+
+    key = hashlib.sha256(b"hazardlens test gateway key").digest()  # public seed: test only
+    cases = []
+    for method, path, time, body in [
+        ("POST", "/gateway/outbox", 1796800000, b'{"max":5}'),
+        ("POST", "/gateway/inbound", 1796800042,
+         '{"from":"+919800000001","body":"मदत हवी","received_at":"2026-12-09T10:00:00Z"}'.encode()),
+        ("GET", "/gateway/ping", 1796800100, b""),
+    ]:  # fmt: skip
+        cases.append({"method": method, "path": path, "time": time,
+                      "body": body.decode("utf-8"),
+                      "string": gateway.string_to_sign(method, path, time, body),
+                      "sign": gateway.sign(key, method, path, time, body)})  # fmt: skip
+    return {"key": key.hex(), "window": gateway.WINDOW, "cases": cases}
+
+
 def build() -> dict:
     pack_key, alert_key = test_key("pack"), test_key("alert")
     packs = pack_vectors(pack_key, alert_key)
@@ -378,6 +397,7 @@ def build() -> dict:
         "maps": map_vectors(pack_key, alert_key, _escape_points(packs[0]["pack"])),
         "escape": escape_vectors(packs[0]["pack"]),
         "escape_rules": _escape_rules(),
+        "gateway": gateway_vectors(),
     }
 
 

@@ -916,6 +916,76 @@ def device_unregister(body: DeviceEnd):
         return {"ended": subs.unsubscribe(session, "fcm", body.token)}
 
 
+# --- Stage 40: check-ins after an alert (opt-in; status/checkins.py) -----------------------------
+
+
+class CheckinRegister(BaseModel):
+    wards: list[str] = Field(min_length=1, max_length=24)
+    lang: str = Field("en", pattern="^(en|hi|mr)$")
+    consent: bool
+    test: bool = True
+    sms: str | None = Field(None, max_length=20)  # optional: texted if the app misses an alert
+
+
+class CheckinDevice(BaseModel):
+    device_id: str = Field(min_length=16, max_length=32)
+    secret: str = Field(min_length=20, max_length=100)
+
+
+class CheckinReceipt(CheckinDevice):
+    alert_id: str = Field(min_length=1, max_length=40)
+    sequence: int = Field(ge=1)
+    via: str = Field("push", pattern="^(push|pull)$")
+
+
+class CheckinStatus(CheckinDevice):
+    alert_id: str = Field(min_length=1, max_length=40)
+    status: str = Field(pattern="^(safe|help)$")
+    cell: str | None = Field(None, min_length=15, max_length=16)  # sent with "help" only
+
+
+def _checkin(call):
+    from status import checkins
+
+    try:
+        with SessionLocal.begin() as session:
+            return call(session, checkins)
+    except checkins.Refused as exc:
+        raise HTTPException(422, f"needs {exc}") from exc
+
+
+@app.post("/v1/checkin/register")
+def checkin_register(body: CheckinRegister):
+    """Turn on check-ins for this phone: a device id and a secret, shown once. With a number,
+    that number is texted if the app does not confirm an orange or red alert in time."""
+    return _checkin(lambda s, c: c.register(s, body.wards, body.lang, body.consent, body.test,
+                                            datetime.now(UTC), body.sms))  # fmt: skip
+
+
+@app.post("/v1/checkin/receipt")
+def checkin_receipt(body: CheckinReceipt):
+    """The app accepted this alert message (after its own signature check)."""
+    new = _checkin(lambda s, c: c.receipt(s, body.device_id, body.secret, body.alert_id,
+                                          body.sequence, body.via, datetime.now(UTC)))  # fmt: skip
+    return {"stored": new}
+
+
+@app.post("/v1/checkin/status")
+def checkin_status(body: CheckinStatus):
+    """Safe or need help, for an alert of this phone's wards."""
+    now = datetime.now(UTC)
+    return _checkin(
+        lambda s, c: c.app_status(
+            s, body.device_id, body.secret, body.alert_id, body.status, now, body.cell
+        )
+    )
+
+
+@app.post("/v1/checkin/unregister")
+def checkin_unregister(body: CheckinDevice):
+    return {"ended": _checkin(lambda s, c: c.unregister(s, body.device_id, body.secret))}
+
+
 @app.get("/v1/feed/cap.atom")
 def cap_feed(conn: Conn, request: Request, limit: int = Query(50, ge=1, le=200)):
     """Atom feed of signed alert messages, newest first, each linking to its CAP 1.2 file, as

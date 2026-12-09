@@ -136,6 +136,47 @@ class SimulatedSMS:
         return Result("sent", detail=f"{record['segments']} {record['encoding']} segment(s)")
 
 
+class GatewaySMS:
+    """Stage 40: real texts through the gateway phone (android/gateway, its own SIM). The text is
+    queued with the subscriber's sealed number (delivery/outbox.py, daily cap); the gateway app
+    takes it through the SMS bridge and reports back when the phone has sent it. "sent" here
+    means handed to the gateway, as SimulatedSMS means written to its outbox file. Chosen with
+    SMS_CHANNEL=gateway in .env; the default stays the simulation."""
+
+    name = "sms"
+    needs_session = True
+
+    def send(
+        self,
+        contact: dict,
+        alert: Alert,
+        text: AlertText,
+        ttl: int,
+        session=None,
+        subscriber=None,
+        purpose: str = "alert",
+        now: datetime | None = None,
+    ) -> Result:
+        from delivery import outbox
+
+        if session is None or subscriber is None:
+            return Result("failed", "gateway SMS needs the database session and subscriber")
+        body = sms_text(text, alert.is_test)
+        try:
+            n = outbox.queue(session, purpose, subscriber.sealed, subscriber.hint, body,
+                             alert.is_test, now or datetime.now(UTC), alert.alert_id,
+                             alert.sequence, subscriber.id)  # fmt: skip
+        except (outbox.CapReached, outbox.NotLive) as exc:
+            return Result("skipped", str(exc)[:200])
+        segments = sms_segments(body)
+        return Result("sent", detail=f"queued for the gateway #{n}, {segments} segment(s)")
+
+
+def sms_channel():
+    """The SMS channel .env asks for: SMS_CHANNEL=gateway, else the simulation."""
+    return GatewaySMS() if os.getenv("SMS_CHANNEL", "").strip() == "gateway" else SimulatedSMS()
+
+
 # --- Web push ---------------------------------------------------------------------------------
 
 

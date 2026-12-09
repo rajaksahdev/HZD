@@ -15,6 +15,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -50,7 +56,7 @@ import kotlinx.serialization.json.put
 import org.hazardlens.core.Cells
 
 /**
- * Stages 37-38 on the main screen. What the alarm needs (permissions); where this phone is, as an
+ * Stages 37-38 (and 40: check-ins, safe / need help) on the main screen. What the alarm needs (permissions); where this phone is, as an
  * H3 cell worked out on the phone and its wards from the signed route pack (never sent
  * anywhere); subscribing to the region's alerts (a Firebase topic: the server learns nothing,
  * Firebase only the region); pulling the region's alerts in force (the same checked path); and
@@ -85,7 +91,7 @@ fun AlertsSection(api: String, region: String, cell: String, onCell: (String) ->
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Alerts (TEST)", fontWeight = FontWeight.Bold)
         Text(permissionLine(context, refresh))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (Build.VERSION.SDK_INT >= 33) {
                 OutlinedButton(onClick = { askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Text("Notifications") }
             }
@@ -105,7 +111,8 @@ fun AlertsSection(api: String, region: String, cell: String, onCell: (String) ->
                 else -> "Cell $cell is in ward(s) ${areas.sorted().joinToString(", ")}: only their alerts ring or notify."
             },
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Stage 40: these wrap onto a second line on narrow phones instead of squeezing "Check now".
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             OutlinedButton(onClick = { askLocation.launch(Manifest.permission.ACCESS_FINE_LOCATION) }) { Text("Use my location") }
             Button(onClick = {
                 scope.launch {
@@ -124,11 +131,68 @@ fun AlertsSection(api: String, region: String, cell: String, onCell: (String) ->
         if (status.isNotEmpty()) Text(status)
         val active = remember(refresh) { AlarmCenter.inbox(context).active(OffsetDateTime.now()) }
         if (active.isEmpty()) Text("No alerts shown on this phone.")
+        val device = remember(refresh) { CheckIn.device(context) }
         active.forEach { a ->
             val f = { k: String -> a[k]?.jsonPrimitive?.content ?: "" }
             Text("${if (f("is_test") != "false") "TEST · " else ""}${f("severity")} ${f("hazard")} · ward ${f("ward_id")} · #${f("sequence")} · until ${f("expires_at")}")
+            if (device != null && f("message_type") != "cancel") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        scope.launch { status = withContext(Dispatchers.IO) { CheckIn.answer(context, f("alert_id"), "safe") } }
+                    }) { Text("I am safe") }
+                    Button(onClick = {
+                        scope.launch { status = withContext(Dispatchers.IO) { CheckIn.answer(context, f("alert_id"), "help") } }
+                    }) { Text("I need help") }
+                }
+            }
         }
+        CheckInBox(api, areas, device, onChange = { status = it; refresh++ })
     }
+}
+
+/**
+ * Stage 40: opt-in check-ins. Off until the owner ticks the consent box; the optional number gets
+ * a TEST text only if this phone misses an alert, and is kept sealed on the server.
+ */
+@Composable
+private fun CheckInBox(api: String, areas: Set<String>?, device: CheckIn.Device?, onChange: (String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var consent by remember { mutableStateOf(false) }
+    var number by remember { mutableStateOf("") }
+    Text("Check-ins after an alert (optional, TEST)", fontWeight = FontWeight.Bold)
+    if (device != null) {
+        Text("Checked in for ward(s) ${device.wards.joinToString(", ")}." + (device.sms?.let { " Backup SMS to $it." } ?: " No backup SMS."))
+        OutlinedButton(onClick = {
+            scope.launch { onChange(withContext(Dispatchers.IO) { CheckIn.unregister(context) }) }
+        }) { Text("Stop check-ins") }
+        return
+    }
+    Text(
+        "This phone tells the server it got each alert for your ward(s), so you can answer 'safe' or " +
+            "'need help'. Your place is sent only with 'need help'. The number below is optional: it gets " +
+            "a TEST text if this phone misses an alert.",
+    )
+    if (areas.isNullOrEmpty()) {
+        Text("Save your cell first (Use my location): check-ins need your ward.")
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = consent, onCheckedChange = { consent = it })
+        Text("I agree to check-ins for ward(s) ${areas.sorted().joinToString(", ")}")
+    }
+    OutlinedTextField(
+        value = number, onValueChange = { number = it.take(16) },
+        label = { Text("Backup mobile number (optional)") },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+        singleLine = true,
+    )
+    Button(enabled = consent, onClick = {
+        scope.launch {
+            val lang = context.getSharedPreferences("hazardlens", Context.MODE_PRIVATE).getString("lang", "en") ?: "en"
+            onChange(withContext(Dispatchers.IO) { CheckIn.register(context, api, areas, lang, number.ifBlank { null }) })
+        }
+    }) { Text("Check in") }
 }
 
 private fun permissionLine(context: Context, @Suppress("UNUSED_PARAMETER") refresh: Int): String {

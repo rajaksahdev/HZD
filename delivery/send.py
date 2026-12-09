@@ -10,6 +10,10 @@ Rules:
 - The text is rendered in the subscriber's language (Stage 16). A live message in a language no
   native speaker has signed off goes out in English instead, and the log says so.
 - A push subscription the browser has dropped (404 or 410) is ended.
+- Stage 40: an SMS subscriber that backs up an app device (fallback_for) is not texted here; the
+  fallback pass after the deliveries texts it only if that phone has not confirmed an orange or
+  red alert in time (delivery/fallback.py). SMS_CHANNEL=gateway sends real texts through the
+  gateway phone (delivery/sms_bridge.py); the default is the simulation.
 
 This process reads the private keys in secrets/ (contact and VAPID); the API never does.
 
@@ -33,7 +37,7 @@ from api.db import AlertMessage, Delivery, SessionLocal, init_db
 from api.schemas import Alert, MessageType
 from delivery import keys, seal
 from delivery import subscribers as subs
-from delivery.channels import CapFeed, FcmPush, Result, SimulatedSMS, WebPush, topic_for
+from delivery.channels import CapFeed, FcmPush, Result, WebPush, sms_channel, topic_for
 
 MAX_ATTEMPTS = 3
 PER_HOUR = 10
@@ -139,7 +143,7 @@ def region_texts(alert: Alert, region: str) -> list:
 
 class Service:
     def __init__(self, sms=None, push=None, cap=None, contact_key=None, fcm=None):
-        self.sms = sms or SimulatedSMS()
+        self.sms = sms or sms_channel()
         self.push = push or WebPush(keys.VAPID_PATH)
         self.fcm = fcm or FcmPush()
         self.cap = cap or CapFeed()
@@ -178,7 +182,7 @@ class Service:
 
         for sub in subs.for_ward(session, alert.ward_id):
             channel = {"sms": self.sms, "webpush": self.push, "fcm": self.fcm}.get(sub.channel)
-            if channel is None:
+            if channel is None or sub.fallback_for:  # Stage 40: fallbacks wait (fallback.py)
                 continue
             row = _log(session, alert, sub.channel, sub.id, sub.language)
             if row.status in ("sent", "skipped") or row.attempts >= MAX_ATTEMPTS:
@@ -198,6 +202,9 @@ class Service:
                 contact = seal.open_sealed(self.contact_key, sub.sealed)
                 if sub.channel == "fcm":  # the phone checks the signed body exactly as issued
                     result = channel.send(contact, alert, text, ttl, raw_body=message.body)
+                elif getattr(channel, "needs_session", False):  # Stage 40: the gateway queue
+                    result = channel.send(contact, alert, text, ttl, session=session,
+                                          subscriber=sub, now=now)  # fmt: skip
                 else:
                     result = channel.send(contact, alert, text, ttl)
                 if note and result.status == "sent":
@@ -210,12 +217,16 @@ class Service:
         return done
 
     def run(self, now: datetime | None = None, alert_id: str | None = None) -> Counter:
+        from delivery import fallback
+
         now = now or datetime.now(UTC)
         counts = Counter()
         with SessionLocal.begin() as session:
             for message in due(session, now, alert_id):
                 for row in self.deliver(session, message, now):
                     counts[(row.channel, row.status)] += 1
+            for row in fallback.run(session, now, self.sms, alert_id):
+                counts[(row.channel, row.status)] += 1
         return counts
 
 

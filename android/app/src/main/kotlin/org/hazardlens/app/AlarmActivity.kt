@@ -17,6 +17,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -149,10 +150,33 @@ class AlarmActivity : ComponentActivity() {
                             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF7F0000)),
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("Acknowledge", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+                        // Stage 40: answer from the alarm, when this phone checked in.
+                        if (CheckIn.device(this@AlarmActivity) != null && alertId.isNotEmpty()) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                Button(
+                                    onClick = { answer(alertId, "safe") },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1B5E20), contentColor = Color.White),
+                                    modifier = Modifier.weight(1f),
+                                ) { Text("I am safe", fontSize = 18.sp) }
+                                Button(
+                                    onClick = { answer(alertId, "help") },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFEB3B), contentColor = Color.Black),
+                                    modifier = Modifier.weight(1f),
+                                ) { Text("I need help", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+
+    private fun answer(alertId: String, status: String) {
+        AlarmSound.stop()
+        Thread {
+            val line = CheckIn.answer(this, alertId, status)
+            runOnUiThread { android.widget.Toast.makeText(this, line, android.widget.Toast.LENGTH_LONG).show() }
+        }.start()
     }
 
     /** The hazard profile for an alert: flood or landslide routes when the pack has them. */

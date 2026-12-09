@@ -90,6 +90,10 @@ object AlarmCenter {
         if (!decision.verdict.ok) return decision
         if (decision.action == "elsewhere") return decision // Stage 38: for another ward; checked, not shown
         val alert = body.jsonObject
+        // Stage 40: a phone that checked in confirms what it showed, so no backup SMS is needed.
+        alert["sequence"]?.jsonPrimitive?.content?.toIntOrNull()?.let { seq ->
+            CheckIn.receipt(context, decision.alertId!!, seq, source)
+        }
         val shown = Shown.of(alert, textJson)
         when (decision.action) {
             "ring" -> ring(context, decision.alertId!!, alert, shown)

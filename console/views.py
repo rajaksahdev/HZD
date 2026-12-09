@@ -10,6 +10,8 @@
   happened: confirmed by a validated flood report, cancelled by an operator as a false alarm,
   only 'no flooding' reports, or no outcome at all.
 - log: the console's action log.
+- check-ins (Stage 40): per active alert, phones that confirmed it, safe / need help / no answer,
+  SMS fallbacks; and the calls for help to follow up, numbers masked.
 """
 
 from datetime import datetime, timedelta
@@ -64,8 +66,10 @@ def active(conn: Connection, at: datetime) -> list[dict]:
         at=at,
     )
     found = reach(conn, [r["alert_id"] for r in rows], at)
+    answers = checkins(conn, [r["alert_id"] for r in rows], at)
     for r in rows:
         r["reach"] = found.get(r["alert_id"])
+        r["checkins"] = answers.get(r["alert_id"])
     return rows
 
 
@@ -226,6 +230,62 @@ def false_alarms(conn: Connection, at: datetime, days: int = RECENT_DAYS) -> dic
         "ended": len(ended),
         "by_outcome": summary,
     }
+
+
+def checkins(conn: Connection, alert_ids: list[str], at: datetime) -> dict[str, dict]:
+    """Stage 40, per alert: phones with check-ins for its ward, how many confirmed it, the
+    latest answer of each person (safe or help), who has not answered, and SMS fallbacks.
+    People are counted once: by their phone, or by their number for texted answers."""
+    if not alert_ids:
+        return {}
+    out = {}
+    for a in _rows(conn, "SELECT DISTINCT ON (alert_id) alert_id, ward_id, is_test FROM "
+                   "alert_messages WHERE alert_id = ANY(:ids) AND status = 'issued' ORDER BY "
+                   "alert_id, sequence", ids=alert_ids):  # fmt: skip
+        phones = conn.execute(text(
+            "SELECT count(*) FROM app_devices WHERE active AND created_at <= :at AND (test OR NOT "
+            ":t) AND :w = ANY(string_to_array(wards, ','))"),
+            {"at": at, "t": a["is_test"], "w": a["ward_id"]}).scalar()  # fmt: skip
+        confirmed = conn.execute(text(
+            "SELECT count(DISTINCT device_id) FROM delivery_receipts WHERE alert_id = :a AND "
+            "received_at <= :at"), {"a": a["alert_id"], "at": at}).scalar()  # fmt: skip
+        answers = _rows(conn, "SELECT DISTINCT ON (coalesce(device_id, subscriber_id, hint)) "
+                        "status, device_id FROM alert_status WHERE alert_id = :a AND received_at "
+                        "<= :at ORDER BY coalesce(device_id, subscriber_id, hint), received_at "
+                        "DESC", a=a["alert_id"], at=at)  # fmt: skip
+        texted = conn.execute(text(
+            "SELECT count(*) FROM sms_outbox WHERE alert_id = :a AND purpose = 'fallback' AND "
+            "created_at <= :at"), {"a": a["alert_id"], "at": at}).scalar()  # fmt: skip
+        answered_phones = {x["device_id"] for x in answers if x["device_id"]}
+        out[a["alert_id"]] = {
+            "phones": phones,
+            "confirmed": confirmed,
+            "safe": sum(x["status"] == "safe" for x in answers),
+            "help": sum(x["status"] == "help" for x in answers),
+            "no_answer": max(0, phones - len(answered_phones)),
+            "sms_fallbacks": texted,
+        }
+    return out
+
+
+def help_requests(conn: Connection, at: datetime, alert_id: str | None = None,
+                  hours: int = 24) -> list[dict]:  # fmt: skip
+    """Calls for help to follow up, newest first: from the app or by SMS, linked to an alert or
+    not. Numbers stay masked here; the console reveals one only after a fresh second factor."""
+    return _rows(
+        conn,
+        """
+        SELECT s.id, s.alert_id, s.ward_id, s.source, s.hint, s.cell, s.received_at, s.is_test,
+               (s.sealed IS NOT NULL) AS has_number
+        FROM alert_status s
+        WHERE s.status = 'help' AND s.received_at <= :at AND s.received_at > :since
+          AND (CAST(:a AS varchar) IS NULL OR s.alert_id = :a)
+        ORDER BY s.received_at DESC LIMIT 100
+        """,
+        at=at,
+        since=at - timedelta(hours=hours),
+        a=alert_id,
+    )
 
 
 def action_log(conn: Connection, limit: int = 30) -> list[dict]:

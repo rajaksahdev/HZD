@@ -1,6 +1,7 @@
 // HazardLens Android app (Stage 36): downloads a region's signed route pack, checks it with the
 // core module exactly as the server's Python does, keeps it offline and shows a cell's routes.
 // Stage 37: signed alerts by Firebase (or pulled from the API) ring a full-screen alarm for red.
+// Stage 40: opt-in check-ins (receipts, safe / need help) and the gateway app in android/gateway.
 // Every screen carries a TEST banner: nothing here is an official warning.
 plugins {
     alias(libs.plugins.android.application)
@@ -23,8 +24,8 @@ android {
         applicationId = "org.hazardlens.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.39.0"
+        versionCode = 5
+        versionName = "0.40.0"
         // The emulator reaches the PC's API at 10.0.2.2; a phone needs the PC's LAN address.
         buildConfigField("String", "API_URL", "\"http://10.0.2.2:8010\"")
     }

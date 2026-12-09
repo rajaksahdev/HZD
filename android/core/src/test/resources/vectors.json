@@ -114,7 +114,7 @@
      "schema_version": "1.6",
      "sequence": 3,
      "severity": "red",
-     "signature": "nIU7FzQ6AQ/27zFRMJ/tTC5qlpj9F2ScKb+vTLkrMGbzb7rmzgn63pEpqCJI6yRO0ScM71w/lMdHoIdscRNKRw==",
+     "signature": "4hT+75zlWJBXx0lmHvoyGeU5lLfQ8rtP6HmEM8vCxxw+sCFA2/wcp5dzRALHtaJqDQ1LKQ93O8MTN6rxmu7xmw==",
      "trust": "high",
      "ward_id": "K-W"
     },
@@ -2241,6 +2241,36 @@
   "arrived_m": 25.0,
   "off_route_m": 40.0,
   "turn_deg": 35.0
+ },
+ "gateway": {
+  "cases": [
+   {
+    "body": "{\"max\":5}",
+    "method": "POST",
+    "path": "/gateway/outbox",
+    "sign": "b7ef6bdb5493b872af8185ed5f5801bd34cfa63b503586812b101267d38d8d24",
+    "string": "POST\n/gateway/outbox\n1796800000\n17757150fe6a8ad9a7c02fd450ed75d5440ead4d039bf3e5f70373867eab9fc6",
+    "time": 1796800000
+   },
+   {
+    "body": "{\"from\":\"+919800000001\",\"body\":\"मदत हवी\",\"received_at\":\"2026-12-09T10:00:00Z\"}",
+    "method": "POST",
+    "path": "/gateway/inbound",
+    "sign": "df899522e105e4b4ef3b5127ea1bc196597d111ae744687a6ae9e018a6bcd157",
+    "string": "POST\n/gateway/inbound\n1796800042\n8cdbd2d1265df27058a71bcd2a7249a8907dbab40ef9a089dbb327c5ff145f60",
+    "time": 1796800042
+   },
+   {
+    "body": "",
+    "method": "GET",
+    "path": "/gateway/ping",
+    "sign": "46bacb683d4350d9dfff329d618adee4872da9f934068d195628ccdcd6755e1d",
+    "string": "GET\n/gateway/ping\n1796800100\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "time": 1796800100
+   }
+  ],
+  "key": "e057a7115c614038d9fff0a200e4b5b42c36a6eec24e919046f55b2fa6dff34c",
+  "window": 300
  },
  "maps": [
   {

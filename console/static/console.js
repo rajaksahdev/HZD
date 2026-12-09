@@ -144,6 +144,7 @@ function render() {
   renderStats();
   renderWaiting();
   renderActive();
+  renderHelp();
   renderFalseAlarms();
   renderLog();
 }
@@ -357,6 +358,68 @@ function reachCell(r) {
   );
 }
 
+// Stage 40: check-ins after an alert.
+function checkinCell(c) {
+  if (!c) return h("span", { class: "muted" }, "–");
+  return h(
+    "div",
+    { class: "reach" },
+    h("div", {}, h("b", {}, `${c.confirmed} of ${c.phones}`), " phones confirmed"),
+    h(
+      "div",
+      { class: "chips" },
+      h("span", { class: c.safe ? "chip ok" : "chip" }, `safe ${c.safe}`),
+      h("span", { class: c.help ? "chip bad" : "chip" }, `need help ${c.help}`),
+      h("span", { class: "chip" }, `no answer ${c.no_answer}`),
+      c.sms_fallbacks ? h("span", { class: "chip" }, `SMS fallback ${c.sms_fallbacks}`) : null,
+    ),
+  );
+}
+
+function revealNumber(r) {
+  confirmAction({
+    title: `Reveal the number for call #${r.id}?`,
+    body: [h("p", {}, "Use it only to call this person back. The reveal is logged with your name.")],
+    go: "Reveal",
+    needsCode: true,
+    run: async (_reason, code) => {
+      const out = await call("POST", "/api/reveal", { status_id: r.id, code });
+      flash(`Call #${r.id}: ${out.number}`);
+    },
+  });
+}
+
+function helpTable(rows) {
+  if (!rows.length) return h("p", { class: "empty" }, "No calls for help.");
+  return h(
+    "table",
+    {},
+    h("thead", {}, h("tr", {}, ["When (IST)", "Ward", "From", "Where", "Alert", ""].map((t) => h("th", {}, t)))),
+    h(
+      "tbody",
+      {},
+      rows.map((r) =>
+        h(
+          "tr",
+          {},
+          h("td", { class: "nowrap" }, when(r.received_at)),
+          h("td", {}, r.ward_id ? h("b", {}, r.ward_id) : h("span", { class: "muted" }, "not linked")),
+          h("td", {}, `${r.source} · ${r.hint || "–"}`, r.is_test ? h("div", { class: "muted small" }, "TEST") : null),
+          h("td", { class: "small" }, r.cell ? `cell ${r.cell}` : "–"),
+          h("td", { class: "small" }, r.alert_id || "–"),
+          h("td", {}, r.has_number ? h("button", { class: "ghost", onclick: () => revealNumber(r) }, "Reveal number") : h("span", { class: "muted small" }, "no number")),
+        ),
+      ),
+    ),
+  );
+}
+
+function renderHelp() {
+  const rows = state.help || [];
+  $("help-count").textContent = rows.length ? `(${rows.length})` : "";
+  $("help").replaceChildren(helpTable(rows));
+}
+
 function renderActive() {
   const rows = state.active;
   $("active-count").textContent = rows.length ? `(${rows.length})` : "";
@@ -374,6 +437,7 @@ function renderActive() {
       h("td", { class: "nowrap" }, when(r.issued_at), h("div", { class: "muted small" }, r.approved_by ? `by ${r.approved_by}` : "sent by the rules")),
       h("td", { class: "nowrap" }, when(r.expires_at)),
       h("td", {}, reachCell(r.reach)),
+      h("td", {}, checkinCell(r.checkins)),
       h(
         "td",
         {},
@@ -395,7 +459,7 @@ function renderActive() {
     h(
       "table",
       {},
-      h("thead", {}, h("tr", {}, ["Level", "Ward", "Alert", "Sent (IST)", "Expires", "Reach", ""].map((t) => h("th", {}, t)))),
+      h("thead", {}, h("tr", {}, ["Level", "Ward", "Alert", "Sent (IST)", "Expires", "Reach", "Check-ins", ""].map((t) => h("th", {}, t)))),
       h("tbody", {}, body),
     ),
   );
@@ -475,6 +539,10 @@ async function showDetail(alertId) {
   $("detail-body").replaceChildren(
     h("h4", {}, "Reach"),
     reachCell(d.reach),
+    h("h4", {}, "Check-ins"),
+    checkinCell(d.checkins),
+    h("h4", {}, "Calls for help"),
+    h("div", { class: "table-wrap" }, helpTable(d.help || [])),
     h("h4", {}, "Signed messages"),
     h("div", { class: "table-wrap" }, msgs),
     h("h4", {}, "Delivery log"),

@@ -72,6 +72,10 @@ DEFAULT_MAX_FALSE_ALARM = 0.5
 MIN_ALERT_DAYS = 5  # fewer measured alert-days than this: the target is not judged
 TARGET_YEARS = (2024, 2025)
 TARGET_LEAD = 1  # day-ahead runs, the lead an alert would normally be sent at
+# Stage 40 (decision 1 of 2026-12-01): drills are approved by an automatic drill operator through
+# approve_as with a real TOTP code (drills/operator.py). It may act on TEST drill messages only.
+DRILL_OPERATOR = operators.DRILL_OPERATOR
+DRILL_RUN_PREFIX = "drill-"
 
 
 def live() -> bool:
@@ -199,6 +203,8 @@ def active_alerts(session: Session, hazard: Hazard, now: datetime) -> dict[str, 
             AlertMessage.hazard == hazard.value,
             AlertMessage.status == "issued",
             AlertMessage.issued_at <= now,
+            # Stage 40: a drill alert is not the ward's alert; forecast runs never update or end it
+            func.coalesce(AlertMessage.run_id, "").not_like(f"{DRILL_RUN_PREFIX}%"),
         )
         .group_by(AlertMessage.alert_id)
         .subquery()
@@ -386,6 +392,16 @@ def process_run(
 # --- Operator actions -----------------------------------------------------------------------
 
 
+class DrillOnly(ValueError):
+    """The drill operator tried to act on something that is not a TEST drill message."""
+
+
+def drill_guard(operator: str, is_test: bool, run_id: str | None) -> None:
+    """The drill operator acts on TEST drill messages only; every other operator is unaffected."""
+    if operator == DRILL_OPERATOR and not (is_test and (run_id or "").startswith(DRILL_RUN_PREFIX)):
+        raise DrillOnly("the drill operator acts on TEST drill messages only")
+
+
 def _login(session: Session, name: str, password: str, code: str, now: datetime):
     try:
         return operators.login(session, name, password, code, now)
@@ -402,6 +418,7 @@ def approve_as(
     row = session.get(AlertMessage, message_id, with_for_update=True)
     if row is None or row.status != "pending":
         raise ValueError(f"message {message_id} is not waiting for approval")
+    drill_guard(operator, row.is_test, row.run_id)
     return issue(session, row, private, now, approved_by=operator)
 
 
@@ -409,6 +426,7 @@ def reject_as(session: Session, message_id: int, operator: str, reason: str, now
     row = session.get(AlertMessage, message_id, with_for_update=True)
     if row is None or row.status != "pending":
         raise ValueError(f"message {message_id} is not waiting for approval")
+    drill_guard(operator, row.is_test, row.run_id)
     row.status, row.approved_by, row.closed_at = "rejected", operator, now
     row.reason = f"{row.reason or ''}; rejected: {reason}".strip("; ")[:300]
 
@@ -425,6 +443,7 @@ def cancel_as(
     current = latest_issued(session, alert_id)
     if not is_active(current, now) or current.issued_at > now:
         raise ValueError(f"alert {alert_id} is not active")
+    drill_guard(operator, current.is_test, current.run_id)
     session.execute(
         text(
             "UPDATE alert_messages SET status = 'superseded', closed_at = :now "

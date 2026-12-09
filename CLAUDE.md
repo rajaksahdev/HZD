@@ -65,10 +65,13 @@ python -m models.safe_places --all          # safe places per pack (34; after --
 python -m models.routing --all               # walking routes per cell and hazard profile (35)
 python -m models.route_pack --all            # signed route packs (35; once: python -m alerts.pack_keys --new)
 python -m models.map_pack --all              # signed offline street maps (39), docs/escape_map.md
-cd android && ./gradlew :core:test :app:assembleDebug   # Android app (36); vectors: python -m scripts.android_vectors
+cd android && ./gradlew :core:test :app:assembleDebug :gateway:assembleDebug   # Android (36, 40); vectors: python -m scripts.android_vectors
 python -m mcp_server                          # MCP server, stdio (42): read tools + run_replay, docs/mcp.md
 python -m delivery.send                       # also to the app by Firebase (37; skipped until secrets/fcm.json), docs/alarm.md
                                               # + region topic per alert, phones filter by own cell (38), docs/targeting.md
+                                              # + SMS fallback when a checked-in phone did not confirm (40), docs/status.md
+python -m delivery.sms_bridge                 # SMS bridge for the gateway phone, 127.0.0.1:8030 (40); --pair: delivery.gateway
+python -m drills run --ward K-W --level red --watch 15   # TEST drill end to end (40), docs/drills.md
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -78,7 +81,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 731 tests (2 skips for Nepal by design) at Stage 39; Kotlin: 23 in android/core
+pytest -q                                # 771 tests (2 skips for Nepal by design) at Stage 40; Kotlin: 25 in android/core
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -92,7 +95,10 @@ pipelines/    raw/clean zones (store.py), pilot grid, sources/ (one fetcher per 
 models/       forecast, tide, flood(_v2), landslide(_v2), monotone, upstream, ensemble, safe_places, routing, route_pack, map_pack, risk, replay, heat, blend, impact, landslide_risk, registry
 alerts/       keys (Ed25519), pack_keys (route packs, 35), operators (scrypt + TOTP), engine (rules, signing), cap, render, voice, card, templates/
 assistant/    understand, answer (templates, no LLM), retrieve (pgvector), eval, guidance/
-delivery/     keys, seal (sealed contacts), subscribers, channels (CAP feed, web push, simulated SMS, Firebase + region topics), send
+delivery/     keys, seal (sealed contacts), subscribers, channels (CAP feed, web push, simulated/gateway SMS, Firebase + region topics), send,
+              outbox + fallback (SMS after a missed receipt), gateway (signing, pairing) + sms_bridge (40)
+status/       after-alert check-ins (checkins), SMS replies (replies: en/hi/mr, sms: receive) (40)
+drills/       drill operator (real approval, own TOTP), run, report -> docs/drills/ (40)
 reports/      citizen reports: intake + score, photos (metadata removal), review (operator validation)
 feedback/     cycle.py: compare, drift, retrain, promotion rule
 relay/        phone-side rules: relay simulation and attack test, alarm (37-38), escape guidance (39)
@@ -107,7 +113,7 @@ regions/      6 region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/
 scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
 mcp_server/   MCP server (42, stdio): read tools over the API's GET routes, one run_replay; no alert tools
-android/      phone app (36-39): core (plain Kotlin checks, alarm rule, H3 cells, escape guidance + map, same as Python) + app (Compose, alarm, own-cell filter, escape map), docs/android.md, alarm.md, targeting.md, escape_map.md
+android/      phone app (36-40): core (plain Kotlin checks, alarm rule, H3 cells, escape guidance + map, gateway signing, same as Python) + app (Compose, alarm, own-cell filter, escape map, check-ins) + gateway (SMS gateway app for phone B), docs/android.md, alarm.md, targeting.md, escape_map.md, status.md
 web/          map (React + MapLibre): App.jsx Mumbai wards, Region.jsx hill areas (TEST replays),
               Command.jsx command center (41, read-only TEST), common.jsx, words.js (en/hi/mr UI labels);
               API for areas: api/regions_view.py, command_view.py

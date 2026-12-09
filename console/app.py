@@ -83,6 +83,11 @@ class Reject(BaseModel):
     reason: str = Field(min_length=3, max_length=200)
 
 
+class Reveal(BaseModel):
+    status_id: int
+    code: str = Field(min_length=6, max_length=8)  # always a fresh code, however recent the login
+
+
 class Cancel(BaseModel):
     alert_id: str = Field(min_length=1, max_length=40)
     reason: str = Field(min_length=3, max_length=200)
@@ -207,6 +212,7 @@ def create_app(
                 "waiting": views.waiting(conn, at),
                 "active": views.active(conn, at),
                 "false_alarms": views.false_alarms(conn, at),
+                "help": views.help_requests(conn, at),
                 "log": views.action_log(conn),
             }
 
@@ -235,6 +241,8 @@ def create_app(
                 "alert_id": alert_id,
                 "messages": history,
                 "reach": views.reach(conn, [alert_id], at).get(alert_id),
+                "checkins": views.checkins(conn, [alert_id], at).get(alert_id),
+                "help": views.help_requests(conn, at, alert_id, hours=24 * 30),
                 "deliveries": deliveries,
             }
 
@@ -335,6 +343,39 @@ def create_app(
             "sequence": alert.sequence,
             "delivery": _deliver([alert.alert_id], at),
         }
+
+    @app.post("/api/reveal")
+    def reveal(body: Reveal, token: Token = None):
+        """Stage 40: the full number behind one call for help, to call the person back. Needs a
+        fresh authenticator code every time, and every reveal (refused ones too) is logged."""
+        from sqlalchemy import text
+
+        from delivery import keys as delivery_keys
+        from delivery import seal
+
+        now = clock.wall()
+        with SessionLocal() as session:
+            row = operator_of(session, token)
+            try:
+                operators.confirm(session, row.operator, body.code, now)
+            except operators.LoginError as exc:
+                auth.log(session, now, row.operator, "reveal", False, str(body.status_id), str(exc))
+                session.commit()
+                raise HTTPException(403, str(exc)) from exc
+            row.verified_at = now
+            found = session.execute(
+                text("SELECT sealed, hint, status FROM alert_status WHERE id = :i"),
+                {"i": body.status_id},
+            ).first()  # fmt: skip
+            if found is None or not found.sealed or found.status != "help":
+                auth.log(session, now, row.operator, "reveal", False, str(body.status_id),
+                         "no number for this answer")  # fmt: skip
+                session.commit()
+                raise HTTPException(404, "no number for this answer")
+            number = seal.open_sealed(delivery_keys.load_contact(), found.sealed)["number"]
+            auth.log(session, now, row.operator, "reveal", True, str(body.status_id), found.hint)
+            session.commit()
+        return {"status_id": body.status_id, "number": number}
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return app

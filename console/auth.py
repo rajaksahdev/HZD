@@ -53,6 +53,8 @@ def start(session: Session, name: str, password: str, code: str, now: datetime) 
     """Check both factors and open a session; return the cookie token. The caller commits even
     when this raises, so that failures are counted and logged."""
     try:
+        if name == operators.DRILL_OPERATOR:  # Stage 40: an automatic account, never a person
+            raise operators.LoginError("the drill operator cannot use the console")
         op = operators.login(session, name, password, code, now)
     except operators.LoginError as exc:
         log(session, now, name[:64], "login", False, detail=str(exc))
