@@ -580,8 +580,8 @@ retraining takes about 3 minutes. Public API calls take 10 to 50 ms.
 - `docs/e2e.md`: the run;
 - `docs/report_final.md`: the Semester 3 and final report, including the security
   checklist;
-- `docs/poster/poster.pdf`: an A1 poster, made from `poster.html`; put the team names in
-  `[Team names · Institution]`.
+- `docs/poster/poster.pdf`: an A1 poster, made from `poster.html`; team names, guide and institution
+  are in its header (filled in 2026-12-09).
 
 ## Region packs and the H3 grid (Stage 26)
 

@@ -39,9 +39,13 @@ in `catalog.yaml`; running a range again downloads nothing and rewrites the same
   2024-01): `ecmwf_ifs` from **2024-05**; `ecmwf_ifs025`, `gfs_global`, `icon_global` only
   from **2026-05**. Wayanad (30 Jul 2024) is covered; Sikkim (4 Oct 2023) is not. Event packs
   come with Stage 29.
-- **GloFAS** (`pipelines/sources/glofas.py`): **blocked** on `EWDS_API_KEY`
-  (`docs/NEEDS_FROM_ME.md`, item 1). Built and tested on a fixture in the real NetCDF layout;
-  without the key it reports "blocked" and sends nothing. The live download is untested.
+- **GloFAS** (`pipelines/sources/glofas.py`): key received 2026-12-09 (`EWDS_API_KEY`,
+  `docs/NEEDS_FROM_ME.md` item 1; the GloFAS licence must also be accepted on the dataset page).
+  EWDS had renamed the request fields (`hyear/hmonth/hday` -> `year/month/day`, new
+  `timespan: time_mean`) and the variable (`dis24` -> `avg_dis`); the adapter now uses the new
+  names and still reads old files. Live check on the Alaknanda near Rudraprayag: the 24 h mean
+  flow rose from 158 m³/s (14 Jun 2013) to 691 m³/s (18 Jun), far below the real peak because
+  GloFAS is driven by ERA5 rain. Without the key it still reports "blocked" and sends nothing.
 
 ## Held after this stage
 

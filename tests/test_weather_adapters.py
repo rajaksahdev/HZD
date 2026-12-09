@@ -221,7 +221,7 @@ def test_imd_impossible_values_dropped_and_days_filtered():
 # --- GloFAS ----------------------------------------------------------------------------------
 
 
-def _glofas_month(cell: str) -> xr.Dataset:
+def _glofas_month(cell: str, variable: str = "avg_dis") -> xr.Dataset:
     lat, lon = h3.cell_to_latlng(cell)
     lats = np.round(np.arange(lat + 0.1, lat - 0.1, -0.05), 3)
     lons = np.round(np.arange(lon - 0.1, lon + 0.1, 0.05), 3)
@@ -231,7 +231,7 @@ def _glofas_month(cell: str) -> xr.Dataset:
     data[:, j, i] = [800.0, 4200.0, np.nan]  # the main river through the cell
     data[0, 0, 0] = -1.0
     return xr.Dataset(
-        {"dis24": (("valid_time", "latitude", "longitude"), data, {"units": "m**3 s**-1"})},
+        {variable: (("valid_time", "latitude", "longitude"), data, {"units": "m**3 s**-1"})},
         coords={"valid_time": times, "latitude": lats, "longitude": lons},
     )
 
@@ -252,8 +252,16 @@ def test_glofas_request_is_cropped_and_complete():
     pack = regions.load("uttarakhand_alaknanda")
     req = glofas.request(pack, 2024, 2)
     assert req["area"] == [31.15, 78.75, 29.85, 80.15]  # N, W, S, E
-    assert len(req["hday"]) == 29 and req["hmonth"] == ["02"]
-    assert req["variable"] == ["river_discharge_in_the_last_24_hours"]
+    assert len(req["day"]) == 29 and req["month"] == ["02"] and req["year"] == ["2024"]
+    assert req["variable"] == ["average_river_discharge_in_the_last_24_hours"]
+    assert req["timespan"] == ["time_mean"]
+    assert not {"hyear", "hmonth", "hday"} & set(req), "EWDS rejects the old field names"
+
+
+def test_glofas_reads_files_in_the_old_variable_name():
+    cell = h3.latlng_to_cell(30.4, 79.5, 5)
+    rows, _ = glofas.per_cell(_glofas_month(cell, "dis24"), [cell])
+    assert rows[1]["discharge_m3s"] == 4200.0
 
 
 def test_glofas_without_a_key_is_blocked_and_asks_nothing(monkeypatch):
