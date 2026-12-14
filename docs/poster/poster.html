@@ -63,7 +63,7 @@
   .muted { color: var(--muted); }
   .small { font-size: 5.2mm; }
   figure { margin: 0; }
-  figure img { width: 100%; display: block; border-radius: 2.5mm; border: 0.4mm solid var(--line); }
+  figure img { width: 100%; height: 100mm; object-fit: contain; background: #fff; display: block; border-radius: 2.5mm; border: 0.4mm solid var(--line); }
   figcaption { font-size: 5mm; color: var(--muted); margin-top: 2mm; }
   .chain { width: 100%; height: auto; display: block; }
   /* timeline */
@@ -118,14 +118,14 @@
 <header>
   <div>
     <h1>HazardLens</h1>
-    <div class="sub">Flood, heat and landslide warnings for each of Mumbai's 24 wards, from forecast
-      to a signed alert on a phone in Marathi, Hindi or English, and back through citizen
-      reports to the model.</div>
+    <div class="sub">Flood, heat and landslide warnings for Mumbai's wards and five hill regions,
+      cell by cell: from forecast to a signed alert on a phone in Marathi, Hindi or English, the
+      way out offline, and back through check-ins and citizen reports.</div>
   </div>
   <div class="meta">
     Sahdev Rajak (188) · Shreyansh Thakur (187)<br />
     Guide: Mira Ma'am · Thakur College · 2026<br />
-    Three semesters · 23 stages · 292 tests<br />
+    Two plans · 43 stages · 795 tests<br />
     Decision-support prototype · every alert marked TEST
   </div>
 </header>
@@ -260,13 +260,13 @@
       <h2>What we measured</h2>
       <div class="stats" style="grid-template-columns:1fr 1fr">
         <div class="stat"><b>0.9 °C</b><span>mean error of the corrected day-ahead heat forecast, 2025</span></div>
-        <div class="stat"><b>18 → 57</b><span>orange heat days a year, 1991-95 to 2021-25</span></div>
-        <div class="stat"><b>14 / 25</b><span>held-out landslide cells in the top 10% of land</span></div>
-        <div class="stat"><b>17% vs 4%</b><span>heavy-rain forecasts that bust at low vs high trust</span></div>
+        <div class="stat ok"><b>7 / 7 at 10%</b><span>Mumbai flood days 2015-25 caught by flood v2 (cells), warning on 10% of monsoon days; v1 (wards): 62%</span></div>
+        <div class="stat warn"><b>78% · 84-99%</b><span>hill landslide days caught by v2, but days warned: no better than "steep slope"</span></div>
+        <div class="stat ok"><b>2.3 h in 2.0-7.9 h</b><span>South Lhonak burst to Chungthang (2023): reported arrival inside the countdown window</span></div>
+        <div class="stat ok"><b>3 min 05 s</b><span>a backup SMS when a phone has not confirmed a red alert; replies read in 3 languages</span></div>
         <div class="stat ok"><b>57 / 60</b><span>assistant test questions right, frozen before coding</span></div>
         <div class="stat ok"><b>0 / 405</b><span>fake, altered or old packets any phone accepted in the relay attack test</span></div>
-        <div class="stat warn"><b>43-60%</b><span>monsoon ward-days the flood model flags: it over-warns</span></div>
-        <div class="stat warn"><b>24 / 24</b><span>wards over the false-alarm target, so a person sees every flood alert</span></div>
+        <div class="stat warn"><b>2 / 7</b><span>Mumbai flood days the rain rule catches on ERA5 (6 on IMD): ERA5 under-counts extreme rain</span></div>
       </div>
     </div>
     <div>
@@ -279,7 +279,8 @@
         <li>Reports become labels only after a person checks them</li>
         <li>Photos re-encoded: GPS and all metadata gone</li>
         <li>Contacts sealed; consent kept; 90-day purge</li>
-        <li>Rate limits per device, not per IP</li>
+        <li>The phone decides from its own cell; its place is never sent</li>
+        <li>Route packs and maps signed with their own key</li>
         <li>Relay: re-broadcasts capped; hop count not trusted</li>
         <li>New model only if a fixed rule says better</li>
       </ul>
@@ -296,24 +297,24 @@
       <figcaption>The operator console: drafts waiting and why, active alerts with their reach, false alarms per ward.</figcaption>
     </figure>
     <figure>
-      <img src="../relay/coverage_by_range.svg" alt="Relay coverage by radio range" style="background:#fff" />
-      <figcaption>Offline relay: coverage is all or nothing. Enough app users within range reach almost everyone; too few reach almost nobody.</figcaption>
+      <img src="escape.png" alt="The phone's offline escape map" />
+      <figcaption>The phone's offline escape map, drawn by the app's own code: a signed street map, the walking route from the phone's cell to a safe place, and "follow the line" guidance.</figcaption>
     </figure>
   </section>
 </main>
 
 <footer>
   <div>
-    <b>Limits.</b> Flood labels are few and hand-built from news, with no heavy-rain days
-    without flooding; the fix is BMC waterlogging records and "no flooding here" reports from a
-    real monsoon. Rain grids are 11-25 km wide. SMS is simulated; Telegram waits for a token.
-    Relay results are a simulation. Shelters are OpenStreetMap candidates. Hindi and Marathi
-    text is not yet reviewed by a native speaker.
+    <b>Limits.</b> Few flood days to test on (7 in Mumbai); landslide v2 warns almost every
+    day, so it shows where, not when. Rain grids are 11-25 km wide. The countdown has one timed
+    check. The phone app is tested on the PC against shared vectors; the checks on real phones
+    are pending. SMS goes from one ordinary SIM (about 100 a day). Shelters are OpenStreetMap
+    candidates. Hindi and Marathi text is not yet reviewed by a native speaker.
   </div>
   <div>
     <b>Reproduce.</b> <code>bash start.sh</code> then <code>python -m scripts.demo</code>
     builds and checks every stage from a fresh clone; <code>python -m scripts.e2e</code> runs
-    the loop above. Official warnings: IMD, NDMA (SACHET) and the Maharashtra state authorities.
+    the loop above, <code>python -m scripts.e2e2</code> the second plan's chain to a call for help. Official warnings: IMD, NDMA (SACHET) and the Maharashtra state authorities.
   </div>
 </footer>
 </body>

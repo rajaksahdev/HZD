@@ -9,3 +9,5 @@ __pycache__/
 .vscode/
 node_modules/
 *.pem
+
+android/core/bin/

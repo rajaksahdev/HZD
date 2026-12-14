@@ -41,10 +41,12 @@ def _signed_in(session: Session, now: datetime):
 
 
 def _approve(session: Session, message_id: int, now: datetime, private) -> Alert:
-    _signed_in(session, now)
+    """Approve a draft stored in this session; the caller signed in first, so a refused login
+    never leaves a draft behind. A refused approval drops the draft and logs the refusal."""
     try:
         alert = engine.approve_as(session, message_id, operator.NAME, now, private)
     except ValueError as exc:
+        session.rollback()
         _log(session, now, "approve", False, str(message_id), str(exc))
         session.commit()
         raise
@@ -92,6 +94,7 @@ def start(
         reasons=["drill: approved by the drill operator"],
     )
     with SessionLocal() as session:
+        _signed_in(session, now)
         row = engine.store(session, draft, is_test=True, now=now)
         alert = _approve(session, row.id, now, private)
         session.commit()
@@ -121,6 +124,7 @@ def update(alert_id: str, level: str, now: datetime | None = None, private=None)
             alert_id=alert_id,
             reasons=["drill: approved by the drill operator"],
         )
+        _signed_in(session, now)
         row = engine.store(session, draft, is_test=True, now=now)
         alert = _approve(session, row.id, now, private)
         session.commit()

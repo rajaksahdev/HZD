@@ -1,0 +1,19 @@
+<section id="safety" class="dark">
+<div class="head">
+<p class="eyebrow">Safe by design</p>
+<h2>What cannot be skipped, even in a demo</h2>
+</div>
+<div class="checks">
+<div class="check in" style="--i:0"><x-icon name="Check"></x-icon><p>Every alert signed (Ed25519), numbered, with an expiry, and marked TEST</p></div>
+<div class="check in" style="--i:1"><x-icon name="Check"></x-icon><p>Operators need password and one-time code; red alerts always wait for one</p></div>
+<div class="check in" style="--i:2"><x-icon name="Check"></x-icon><p>Drills go through the same approval, with a drill operator’s own code</p></div>
+<div class="check in" style="--i:3"><x-icon name="Check"></x-icon><p>The phone decides from its own cell; its place is never sent</p></div>
+<div class="check in" style="--i:4"><x-icon name="Check"></x-icon><p>Route packs and maps signed with their own key, never the alert key</p></div>
+<div class="check in" style="--i:5"><x-icon name="Check"></x-icon><p>Phone numbers sealed and masked; showing one needs a fresh code</p></div>
+<div class="check in" style="--i:6"><x-icon name="Check"></x-icon><p>Answers from templates: no free AI text reaches the public</p></div>
+<div class="check in" style="--i:7"><x-icon name="Check"></x-icon><p>Reports become labels only after a person checks them</p></div>
+<div class="check in" style="--i:8"><x-icon name="Check"></x-icon><p>A new model only if a fixed rule says it is better</p></div>
+<div class="check in" style="--i:9"><x-icon name="Check"></x-icon><p>The AI tool server can read and replay, never approve or send</p></div>
+</div>
+<aside>These are enforced in code and by tests, not by habit. The signing key never sits on the public API. The MCP server (Stage 42) has no alert tools at all.</aside>
+</section>

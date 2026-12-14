@@ -1,0 +1,14 @@
+<section id="phone" class="dark">
+<div class="head">
+<p class="eyebrow">The phone decides · Stages 36–38</p>
+<h2>One message for the region; each phone checks it for itself</h2>
+</div>
+<div class="stats3">
+<div class="card in" style="--i:0; gap:16px"><p class="small">Phone in ward F-N</p><h3 style="font-size:44px">Rings</h3><p class="small">Signature good, its own cell is in the alert: full-screen red alarm, even on silent.</p></div>
+<div class="card in" style="--i:1; gap:16px"><p class="small">Phone in ward K-W</p><h3 style="font-size:44px">Stays quiet</h3><p class="small">Signature good, its cell is elsewhere: the alert is kept, no alarm.</p></div>
+<div class="card in" style="--i:2; gap:16px"><p class="small">One field changed</p><h3 style="font-size:44px">Rejected</h3><p class="small">“Bad signature”: a forged or altered alert never rings.</p></div>
+</div>
+<p class="lead in" style="--i:3; color:#F7F5EF">The server sends one 2,123-byte message to the region and never learns where a phone is. The phone decides in under a millisecond.</p>
+<p class="small in" style="--i:4">The Kotlin checks on the phone give the same answers as the Python ones, byte for byte, on shared test vectors.</p>
+<aside>From the end-to-end run on 9 Dec 2026. The alarm on real phones (vivo and Samsung) is the phone sitting still to come; on the PC the Kotlin core is tested against the same vectors as Python.</aside>
+</section>

@@ -3,7 +3,8 @@
 Multilingual early-warning prototype for floods, heat and landslides. Pilot: Mumbai's 24 BMC
 wards (`A`, `F-N`, `K-W`, ...), messages in English, Hindi and Marathi. Decision support only:
 official warnings stay with IMD, NDMA and the state. The full story is in `README.md` (a section
-per stage); results and limits are in `docs/report_sem1.md`, `report_sem2.md`, `report_final.md`.
+per stage); results and limits are in `docs/report_sem1.md`, `report_sem2.md`, `report_final.md`, and for
+the second plan `docs/report_plan2.md` (viva: `docs/demo.md`, `docs/slides/`).
 
 ## Status
 
@@ -72,6 +73,8 @@ python -m delivery.send                       # also to the app by Firebase (37;
                                               # + SMS fallback when a checked-in phone did not confirm (40), docs/status.md
 python -m delivery.sms_bridge                 # SMS bridge for the gateway phone, 127.0.0.1:8030 (40); --pair: delivery.gateway
 python -m drills run --ward K-W --level red --watch 15   # TEST drill end to end (40), docs/drills.md
+python -m scripts.e2e2 --report docs/e2e2.md  # second plan's chain, cell risk to a call for help (43)
+python -m scripts.report_tables --write       # report_plan2.md score tables from the scoreboard (43)
 ```
 
 Fresh machine: `bash start.sh` (venv, hooks, database, wards, map). Secrets: copy `.env.example`
@@ -81,7 +84,7 @@ to `.env`; keys are made with `python -m alerts.keys --new` and `python -m deliv
 
 ```bash
 docker compose up -d db redis            # without the database, pytest hangs on DB tests
-pytest -q                                # 771 tests (2 skips for Nepal by design) at Stage 40; Kotlin: 25 in android/core
+pytest -q                                # 797 tests (2 skips for Nepal by design) at Stage 43; Kotlin: 25 in android/core
 ruff check . && ruff format --check .    # pre-commit runs ruff on every commit
 ```
 
@@ -111,7 +114,7 @@ regions/      6 region packs (<name>/region.yaml) and build.py: H3 res-7/8 cells
               nepal_bagmati (30b: country NPL, geoBoundaries districts, BIPAD labels, no IMD)
               (pipelines/ingest.py + terrain.py add HAND, OSM and population per pack; catalog.yaml lists downloads)
 console/      operator console (FastAPI, 127.0.0.1:8020), auth (fresh second factor), views, static/
-scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report
+scripts/      load_wards, demo (whole demo), e2e (Stage 23 run) and e2e_report, e2e2 (Stage 43 run), report_tables
 mcp_server/   MCP server (42, stdio): read tools over the API's GET routes, one run_replay; no alert tools
 android/      phone app (36-40): core (plain Kotlin checks, alarm rule, H3 cells, escape guidance + map, gateway signing, same as Python) + app (Compose, alarm, own-cell filter, escape map, check-ins) + gateway (SMS gateway app for phone B), docs/android.md, alarm.md, targeting.md, escape_map.md, status.md
 web/          map (React + MapLibre): App.jsx Mumbai wards, Region.jsx hill areas (TEST replays),

@@ -8,6 +8,10 @@ model. Stages 16 to 23 of the project plan, and the project as a whole. Written 
 HazardLens is a decision-support prototype. Official warnings come from IMD, NDMA and the
 Maharashtra state authorities. Every run and alert the prototype has made is marked TEST.
 
+> **Second plan (Stages 24–43):** cells and five hill regions, flood v2, the landslide and
+> lake-burst work, the phone app, check-ins and SMS fallback are reported in
+> `docs/report_plan2.md` (9 December 2026), with the end-to-end run in `docs/e2e2.md`.
+
 ## Summary
 
 - **The whole chain runs in one command.** `python -m scripts.e2e` replays 19 August 2025, a

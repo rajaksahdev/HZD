@@ -140,6 +140,13 @@ def db(monkeypatch):
         )
         conn.execute(text("DELETE FROM deliveries WHERE alert_id = ANY(:a)"), {"a": a})
         conn.execute(text("DELETE FROM alert_messages WHERE alert_id = ANY(:a)"), {"a": a})
+        conn.execute(  # a drill whose approval failed leaves its draft behind
+            text(
+                "DELETE FROM alert_messages WHERE run_id LIKE 'drill-%' AND status <> 'issued' "
+                "AND created_at >= :t"
+            ),
+            {"t": made["since"]},
+        )
         conn.execute(text("DELETE FROM app_devices WHERE device_id = ANY(:d)"), {"d": d})
         conn.execute(
             text("DELETE FROM subscribers WHERE id = ANY(:s) OR fallback_for = ANY(:d)"),
@@ -687,4 +694,59 @@ def test_the_drill_operator_waits_when_its_codes_are_spent(db, drill_key):
         session.get(Operator, operators.DRILL_OPERATOR).last_step = spent
         with pytest.raises(operators.LoginError, match="wait 30 s"):
             operator.login(session, creds, now)
+        session.rollback()
+
+
+def test_a_refused_drill_login_leaves_no_draft(db, drill_key):
+    from api.db import Operator
+    from drills import operator, run
+
+    now = datetime.now(UTC).replace(microsecond=0)
+    with SessionLocal() as session:
+        operator.ensure(session, now)
+        op = session.get(Operator, operators.DRILL_OPERATOR)
+        old, op.last_step = op.last_step, operators.step_of(now) + operators.DRIFT
+        session.commit()
+    try:
+        with pytest.raises(operators.LoginError, match="wait 30 s"):
+            run.start("F-N", "flood", "red", 30, now=now, private=drill_key)
+        with engine.connect() as conn:
+            drafts = conn.execute(
+                text(
+                    "SELECT count(*) FROM alert_messages WHERE run_id LIKE 'drill-%' "
+                    "AND created_at >= :t"
+                ),
+                {"t": db["since"]},
+            ).scalar()
+            refused = conn.execute(
+                text(
+                    "SELECT count(*) FROM operator_actions WHERE operator = :o AND "
+                    "action = 'login' AND NOT ok AND at >= :t"
+                ),
+                {"o": operators.DRILL_OPERATOR, "t": db["since"]},
+            ).scalar()
+        assert drafts == 0 and refused == 1
+    finally:
+        with SessionLocal.begin() as session:
+            session.get(Operator, operators.DRILL_OPERATOR).last_step = old
+
+
+def test_the_drill_operator_is_ready_once_an_unused_code_comes(db, drill_key):
+    from api.db import Operator
+    from drills import operator
+
+    now = datetime(2026, 12, 9, 12, 0, 10, tzinfo=UTC)
+    step = operators.step_of(now)
+    with SessionLocal() as session:
+        operator.ensure(session, now)
+        op = session.get(Operator, operators.DRILL_OPERATOR)
+        op.last_step = step - 5
+        assert operator.ready_at(session, now) == now
+        op.last_step = step + operators.DRIFT  # this step's and the next step's codes are used
+        ready = operator.ready_at(session, now)
+        assert ready == datetime.fromtimestamp((step + 1) * operators.STEP, UTC)
+        creds = operator.ensure(session, now)
+        with pytest.raises(operators.LoginError):
+            operator.login(session, creds, now)
+        assert operator.login(session, creds, ready).name == operators.DRILL_OPERATOR
         session.rollback()

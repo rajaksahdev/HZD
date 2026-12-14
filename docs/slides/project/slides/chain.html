@@ -1,0 +1,17 @@
+<section id="chain">
+<div class="head">
+<p class="eyebrow">The chain</p>
+<h2>Eight links from rain to a call for help</h2>
+</div>
+<div class="cards4">
+<div class="card in" style="--i:0"><p class="step">1</p><h3>Cell risk</h3><p class="small">Flood v2 for each 0.7 km² cell</p></div>
+<div class="card in" style="--i:1"><p class="step">2</p><h3>Approval</h3><p class="small">Password and one-time code; red always waits</p></div>
+<div class="card in" style="--i:2"><p class="step">3</p><h3>Signed alert</h3><p class="small">Ed25519, CAP 1.2, numbered, with expiry</p></div>
+<div class="card in" style="--i:3"><p class="step">4</p><h3>One broadcast</h3><p class="small">One Firebase topic for the whole region</p></div>
+<div class="card in" style="--i:4"><p class="step">5</p><h3>Phone decides</h3><p class="small">From its own cell; its place is never sent</p></div>
+<div class="card in" style="--i:5"><p class="step">6</p><h3>Alarm, way out</h3><p class="small">Full-screen ring; route and map offline</p></div>
+<div class="card in" style="--i:6"><p class="step">7</p><h3>Check-in</h3><p class="small">“Safe” or “need help”, with the cell</p></div>
+<div class="card in" style="--i:7"><p class="step">8</p><h3>SMS backup</h3><p class="small">No receipt in 3 min: the backup number gets a text</p></div>
+</div>
+<aside>Walk left to right, top then bottom. Links 1–4 run on the server, 5–7 on the phone, 8 goes back through the SMS gateway phone to the operator console. Every link has its own stage and tests; one command runs them all (later slide).</aside>
+</section>

@@ -43,6 +43,7 @@ def test_steps_run_inputs_before_models_before_runs():
         "relay",  # needs nothing before it; a simulation
         "console",  # after replay (red drafts) and delivery (keys): an operator drill
         "e2e",  # after everything it chains: forecast to alert to report to model
+        "e2e2",  # after e2e: the second plan's chain, cells to a phone's call for help
         "registry",  # last: registers whatever the steps above trained
     ]
 

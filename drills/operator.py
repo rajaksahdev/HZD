@@ -54,6 +54,18 @@ def ensure(session: Session, now: datetime, path: Path | None = None) -> dict:
     return {"name": NAME, "password": password, "totp_secret": secret}
 
 
+def ready_at(session: Session, now: datetime) -> datetime:
+    """When the drill operator can next sign in: now, or the start of the first 30 s step whose
+    code (or the next one, within the drift) has not been used. Codes are used once, so a run
+    that acts twice within seconds waits for the next step, as a person would."""
+    op = session.get(Operator, NAME)
+    last = op.last_step if op is not None else 0
+    first = last - operators.DRIFT + 1  # the first step at which step or step + DRIFT is unused
+    if operators.step_of(now) >= first:
+        return now
+    return datetime.fromtimestamp(first * operators.STEP, tz=now.tzinfo)
+
+
 def login(session: Session, creds: dict, now: datetime) -> Operator:
     """Both factors through operators.login, like any operator. Raises LoginError."""
     op = session.get(Operator, NAME)

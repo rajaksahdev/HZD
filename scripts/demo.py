@@ -374,6 +374,7 @@ def check() -> list[str]:
     problems += check_relay()
     problems += check_console()
     problems += check_e2e()
+    problems += check_e2e2()
     if not (ROOT / "web" / "dist" / "index.html").exists():
         problems.append("map not built: cd web && npm ci && npm run build")
     elif client.get("/").status_code != 200:
@@ -829,6 +830,49 @@ def check_e2e() -> list[str]:
     return [f"Stage 23: {p}" for p in end_to_end.problems(r)]
 
 
+def e2e2_inputs() -> list[str]:
+    """What the second plan's run needs that this demo does not build (Stages 26-39)."""
+    from models import flood_v2, map_pack, route_pack, upstream
+
+    need = []
+    if not list(route_pack.OUT_DIR.glob("mumbai_*.json.gz")):
+        need.append("a Mumbai route pack (python -m models.route_pack --pack mumbai)")
+    if not list(map_pack.OUT_DIR.glob("mumbai_*.json.gz")):
+        need.append("a Mumbai street map (python -m models.map_pack --pack mumbai)")
+    if not flood_v2.MODEL_PATH.exists():
+        need.append("flood v2 (python -m models.flood_v2 --train)")
+    if not upstream.lakes_path("sikkim").exists():
+        need.append("Sikkim lakes (python -m models.upstream --pack sikkim --lakes)")
+    return need
+
+
+def e2e2() -> None:
+    """Stage 43: the second plan's chain, cell risk to a phone's call for help, in one run.
+    Skipped while its inputs are missing: they come from the long second-plan builds."""
+    need = e2e2_inputs()
+    if need:
+        print("  e2e2 skipped; it needs " + "; ".join(need))
+        return
+    run("scripts.e2e2", "--report", (OUT / "e2e2.md").as_posix())
+
+
+def check_e2e2() -> list[str]:
+    """Stage 43: every link of the second plan's chain happened, when it could run."""
+    import json
+
+    from scripts import e2e2 as second
+
+    path = settings.data_dir / "e2e2" / "e2e2.json"
+    if e2e2_inputs() or not path.exists():
+        return []  # not built here: nothing to check
+    r = json.loads(path.read_text("utf-8"))
+    print(
+        f"  e2e2: {r['drill']['alert_id']}, phone {r['phones']['in F-N']['action']}, fallback "
+        f"{r['fallback']['at_3m05s']} text, reply {r['reply']['verdict']}; {r['total_seconds']} s"
+    )
+    return [f"Stage 43: {p}" for p in second.problems(r)]
+
+
 def check_delivery(client) -> list[str]:
     """Stage 18: one alert reached three channels, and every delivery is in the log."""
     sent = sent_heat_alert()
@@ -965,6 +1009,7 @@ STEPS = [
     ("relay", lambda: False, relay),
     ("console", lambda: False, console),
     ("e2e", lambda: False, e2e),
+    ("e2e2", lambda: False, e2e2),
     ("registry", lambda: False, models_registered),
 ]
 

@@ -801,6 +801,25 @@ python -m evaluation.ensemble                    # score on the 2024-2025 monsoo
     20-28), at the price of more warned days. Landslide v2 still warns most hill days (Stage 32a).
 - Card: `docs/model_cards/ensemble_uncertainty.md`; topic doc: `docs/ensemble.md`.
 
+## Final demo and report (Stage 43, phone drill next)
+
+```bash
+python -m scripts.e2e2 --report docs/e2e2.md     # the second plan's chain: cell risk to a call for help
+python -m scripts.report_tables --write          # the report's score tables, from the scoreboard
+```
+
+- **One run, the whole second plan:** flood v2 per cell on 19 Aug 2025, the South Lhonak
+  countdown, a drill alert through the real approval, the region broadcast, two phones deciding
+  from their own cells, the offline route and map, check-ins, the SMS fallback after 3 minutes,
+  a Marathi reply read as a call for help, the console, and the all-clear. All TEST; no model
+  touched; no real phone or number reached (`docs/e2e2.md`).
+- **The report:** `docs/report_plan2.md`. Its score tables are generated from
+  `docs/model_cards/scoreboard.json`, and a test fails if they drift apart.
+- **The viva:** a 10-minute runbook in `docs/demo.md`; the poster (`docs/poster/`) and slides
+  (`docs/slides/`) cover both plans.
+- **Still to do:** the phone checks of Stages 37-40 in one sitting with both phones; their
+  measured times go into the report.
+
 ## After an alert: status, SMS fallback, drills (Stage 40, phone drill next)
 
 ```bash
